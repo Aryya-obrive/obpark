@@ -407,14 +407,20 @@ class MechanicService {
     return null;
   }
 
-  /// Approves a mechanic repair quotation using the 4-digit OTP (`POST /mechanic/quote/:bookingId/approve`).
+  /// Approves a mechanic repair quotation (`POST /mechanic/quote/:bookingId/approve`).
+  /// [approvalOtp] is optional; when omitted or empty, the authenticated customer
+  /// approves the quotation directly without requiring an OTP.
   Future<void> approveQuote({
     required String bookingId,
-    required String approvalOtp,
+    String? approvalOtp,
   }) async {
+    final trimmedOtp = approvalOtp?.trim();
+    final body = (trimmedOtp != null && trimmedOtp.isNotEmpty)
+        ? <String, dynamic>{'approvalOtp': trimmedOtp}
+        : <String, dynamic>{};
     final response = await _apiClient.post(
       '/mechanic/quote/$bookingId/approve',
-      body: {'approvalOtp': approvalOtp.trim()},
+      body: body,
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw MechanicServiceException(

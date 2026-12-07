@@ -78,6 +78,11 @@ void main() {
           expect(body['approvalOtp'], '7219');
           return http.Response(jsonEncode({'success': true}), 200);
         }
+        if (req.url.path == '/mechanic/quote/b-2/approve') {
+          final body = jsonDecode(req.body) as Map<String, dynamic>;
+          expect(body.containsKey('approvalOtp'), isFalse);
+          return http.Response(jsonEncode({'success': true}), 200);
+        }
         if (req.url.path == '/mechanic/quote/b-1/reject') {
           final body = jsonDecode(req.body) as Map<String, dynamic>;
           expect(body['rejectionReason'], 'Too expensive');
@@ -99,6 +104,8 @@ void main() {
 
       final service = MechanicService(apiClient: _TestApiClient(client));
       await service.approveQuote(bookingId: 'b-1', approvalOtp: '7219');
+      await service.approveQuote(bookingId: 'b-2');
+      await service.approveQuote(bookingId: 'b-2', approvalOtp: '  ');
       await service.rejectQuote(bookingId: 'b-1', rejectionReason: 'Too expensive');
       final warranty = await service.getWarranty('b-1');
       expect(warranty.status, 'ACTIVE');

@@ -40,19 +40,30 @@ class _BookMechanicServiceInProgressScreenState
   final DriverBookingService _bookingService = DriverBookingService();
 
   MechanicQuoteDto? _quote;
-  String? _approvalOtp;
   String? _bookingCode;
   String? _mechanicName;
   double? _estimatedFare;
+  double? _finalFare;
   bool _isSubmittingQuote = false;
-  bool _hasAutoApprovedQuote = false;
   bool _hasHandledCancellation = false;
   bool _isPaying = false;
   bool _isPaid = false;
   String? _activeOrderId;
   late final Razorpay _razorpay;
 
+  double get _resolvedQuoteAmount {
+    if (_quote != null &&
+        _quote!.status != 'REJECTED' &&
+        _quote!.totalAmount > 0) {
+      return _quote!.totalAmount;
+    }
+    return _resolvedTotalAmount;
+  }
+
   double get _resolvedTotalAmount {
+    if (_finalFare != null && _finalFare! > 0) {
+      return _finalFare!;
+    }
     if (_quote != null &&
         _quote!.status != 'REJECTED' &&
         _quote!.totalAmount > 0) {
@@ -95,7 +106,7 @@ class _BookMechanicServiceInProgressScreenState
       debugPrint(
         '[MECHANIC_QUOTE] booking=${widget.bookingId} status=${latest.status} '
         'hasRawQuote=${latest.rawQuote != null} fetchedQuote=${quote != null} '
-        'approvalOtp=${latest.approvalOtp ?? quote?.approvalOtp}',
+        'quoteStatus=${quote?.status}',
       );
       if (!mounted) return;
       setState(() {
@@ -106,8 +117,9 @@ class _BookMechanicServiceInProgressScreenState
           _bookingCode = latest.bookingCode;
         }
         if (latest.finalFare != null && latest.finalFare! > 0) {
-          _estimatedFare = latest.finalFare;
-        } else if (latest.estimatedFare > 0) {
+          _finalFare = latest.finalFare;
+        }
+        if (latest.estimatedFare > 0) {
           _estimatedFare = latest.estimatedFare;
         }
         if (quote != null) {
@@ -116,15 +128,7 @@ class _BookMechanicServiceInProgressScreenState
         if (paymentStatus != null && paymentStatus.isPaid) {
           _isPaid = true;
         }
-        _approvalOtp = latest.approvalOtp ?? quote?.approvalOtp ?? _approvalOtp;
       });
-      if (quote != null &&
-          quote.status != 'APPROVED' &&
-          quote.status != 'REJECTED' &&
-          !_hasAutoApprovedQuote &&
-          !_isSubmittingQuote) {
-        await _autoApproveQuote(quote, latest.approvalOtp ?? quote.approvalOtp);
-      }
       if (latest.status == 'COMPLETED') {
         _pollTimer?.cancel();
         final resolvedAmount = (latest.finalFare != null && latest.finalFare! > 0)
@@ -168,17 +172,15 @@ class _BookMechanicServiceInProgressScreenState
     });
   }
 
-  Future<void> _autoApproveQuote(MechanicQuoteDto quote, String? otp) async {
-    if (widget.bookingId == null || _isSubmittingQuote) return;
-    _hasAutoApprovedQuote = true;
-    if (mounted) setState(() => _isSubmittingQuote = true);
+  Future<void> _approveQuote() async {
+    final bookingId = widget.bookingId;
+    final quote = _quote;
+    if (bookingId == null || quote == null || _isSubmittingQuote) return;
+    setState(() => _isSubmittingQuote = true);
     try {
-      await _mechanicService.approveQuote(
-        bookingId: widget.bookingId!,
-        approvalOtp: (otp ?? _approvalOtp ?? '').trim(),
-      );
+      await _mechanicService.approveQuote(bookingId: bookingId);
       if (!mounted) return;
-      final refreshedQuote = await _mechanicService.getQuote(widget.bookingId!);
+      final refreshedQuote = await _mechanicService.getQuote(bookingId);
       if (!mounted) return;
       setState(() {
         _quote = refreshedQuote ??
@@ -192,8 +194,97 @@ class _BookMechanicServiceInProgressScreenState
               notes: quote.notes,
             );
       });
+      await _syncBookingAndQuote();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Quotation approved successfully.'),
+          backgroundColor: primaryDark,
+        ),
+      );
     } catch (e) {
-      debugPrint('[MECHANIC_QUOTE] auto-approve failed: $e');
+      debugPrint('[MECHANIC_QUOTE] approve failed: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmittingQuote = false);
+    }
+  }
+
+  Future<void> _showRejectQuoteDialog() async {
+    if (widget.bookingId == null || _quote == null || _isSubmittingQuote) return;
+    final reasonController = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reject Quotation'),
+        content: TextField(
+          controller: reasonController,
+          maxLines: 2,
+          decoration: const InputDecoration(
+            hintText: 'Optional reason for rejecting quote',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              final text = reasonController.text.trim();
+              Navigator.of(dialogContext).pop(
+                text.isEmpty ? 'Customer rejected quotation' : text,
+              );
+            },
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            child: const Text('Reject Quote'),
+          ),
+        ],
+      ),
+    );
+    reasonController.dispose();
+    if (reason != null) {
+      await _rejectQuote(reason);
+    }
+  }
+
+  Future<void> _rejectQuote(String reason) async {
+    final bookingId = widget.bookingId;
+    final quote = _quote;
+    if (bookingId == null || quote == null || _isSubmittingQuote) return;
+    setState(() => _isSubmittingQuote = true);
+    try {
+      await _mechanicService.rejectQuote(
+        bookingId: bookingId,
+        rejectionReason: reason,
+      );
+      if (!mounted) return;
+      setState(() {
+        _quote = MechanicQuoteDto(
+          status: 'REJECTED',
+          approvalOtp: quote.approvalOtp,
+          totalAmount: quote.totalAmount,
+          partsTotal: quote.partsTotal,
+          laborTotal: quote.laborTotal,
+          items: quote.items,
+          notes: quote.notes,
+        );
+      });
+      await _syncBookingAndQuote();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Quotation rejected.')),
+      );
+    } catch (e) {
+      debugPrint('[MECHANIC_QUOTE] reject failed: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
     } finally {
       if (mounted) setState(() => _isSubmittingQuote = false);
     }
@@ -556,11 +647,86 @@ class _BookMechanicServiceInProgressScreenState
                             if (widget.bookingId != null &&
                                 widget.bookingId!.isNotEmpty) ...[
                               const SizedBox(height: 16),
-                              if (_quote != null) _buildQuoteCard(),
+                              if (_quote != null) ...[
+                                _buildQuoteCard(),
+                                if (_quote!.status != 'APPROVED' &&
+                                    _quote!.status != 'REJECTED') ...[
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: SizedBox(
+                                          height: 46,
+                                          child: OutlinedButton(
+                                            onPressed: _isSubmittingQuote
+                                                ? null
+                                                : _showRejectQuoteDialog,
+                                            style: OutlinedButton.styleFrom(
+                                              side: const BorderSide(
+                                                color: Colors.redAccent,
+                                              ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                              ),
+                                            ),
+                                            child: const FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                'Reject Quote',
+                                                maxLines: 1,
+                                                style: TextStyle(
+                                                  fontFamily: 'Microgramma',
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.redAccent,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: SizedBox(
+                                          height: 46,
+                                          child: ElevatedButton(
+                                            onPressed: _isSubmittingQuote
+                                                ? null
+                                                : _approveQuote,
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: primaryDark,
+                                              foregroundColor: Colors.white,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                              ),
+                                            ),
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                _isSubmittingQuote
+                                                    ? 'Approving...'
+                                                    : 'Approve Quote',
+                                                maxLines: 1,
+                                                style: const TextStyle(
+                                                  fontFamily: 'Microgramma',
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ],
                               const SizedBox(height: 12),
                               if (_resolvedTotalAmount > 0 &&
-                                  (_quote?.status == 'APPROVED' ||
-                                      _quote != null))
+                                  (_quote == null ||
+                                      _quote!.status == 'APPROVED'))
                                 SizedBox(
                                   width: double.infinity,
                                   height: 48,
@@ -878,7 +1044,7 @@ class _BookMechanicServiceInProgressScreenState
               ),
             ),
           ],
-          if (_resolvedTotalAmount > 0 && quote?.status != 'REJECTED') ...[
+          if (_resolvedQuoteAmount > 0 && quote?.status != 'REJECTED') ...[
             const Divider(height: 14),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -893,7 +1059,7 @@ class _BookMechanicServiceInProgressScreenState
                   ),
                 ),
                 Text(
-                  '₹${_resolvedTotalAmount.toStringAsFixed(0)}',
+                  '₹${_resolvedQuoteAmount.toStringAsFixed(0)}',
                   style: const TextStyle(
                     fontFamily: 'Microgramma',
                     fontSize: 14,
