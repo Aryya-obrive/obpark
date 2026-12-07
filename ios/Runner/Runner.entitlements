@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Required for Sign In with Apple (fixes ASAuthorizationError error 1000) -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+	<!-- Required for Firebase Phone Auth OTP via silent APNs push (fixes crash) -->
+	<key>aps-environment</key>
+	<string>production</string>
+</dict>
+</plist>

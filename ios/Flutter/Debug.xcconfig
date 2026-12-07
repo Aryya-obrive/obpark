@@ -1,0 +1,3 @@
+#include "Generated.xcconfig"
+GOOGLE_MAPS_IOS_API_KEY=AIzaSyBRS9DBQw2gzUr_D89d31ZAkGSDVB1kN_Y
+REVERSED_CLIENT_ID=com.googleusercontent.apps.264429038315-oeqc3i5ef9t9h1l3to1vimuifulue8cl
