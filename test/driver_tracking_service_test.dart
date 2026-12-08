@@ -40,11 +40,11 @@ void main() {
 
     test('handleLocationEvent and handleStatusEvent emit matching jobId updates and ignore mismatched jobs', () async {
       final service = DriverTrackingService(
-        mapsBaseUrl: 'https://obpark-maps.onrender.com',
+        mapsBaseUrl: 'https://maps.obpark.in',
       );
       expect(
         service.trackingNamespaceUrl,
-        'https://obpark-maps.onrender.com/tracking',
+        'https://maps.obpark.in/tracking',
       );
 
       final locations = <DriverLocationUpdate>[];

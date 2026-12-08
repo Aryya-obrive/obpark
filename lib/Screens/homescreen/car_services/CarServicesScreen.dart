@@ -17,7 +17,6 @@ class CarServicesScreen extends StatefulWidget {
 }
 
 class _CarServicesScreenState extends State<CarServicesScreen> {
-  GoogleMapController? _mapController;
   Position? _currentPosition;
   bool _isLoading = true;
   final Set<Marker> _markers = {};
@@ -253,9 +252,6 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
                           Factory<OneSequenceGestureRecognizer>(
                             () => EagerGestureRecognizer(),
                           ),
-                        },
-                        onMapCreated: (GoogleMapController controller) {
-                          _mapController = controller;
                         },
                       ),
                     ),

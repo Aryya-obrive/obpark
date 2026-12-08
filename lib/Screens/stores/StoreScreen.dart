@@ -133,7 +133,8 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                   onRefresh: () async {
                     ref.invalidate(categoriesProvider);
                     ref.invalidate(featuredProductsProvider);
-                    await ref.refresh(productsProvider(filter).future);
+                    ref.invalidate(productsProvider(filter));
+                    await ref.read(productsProvider(filter).future);
                   },
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),

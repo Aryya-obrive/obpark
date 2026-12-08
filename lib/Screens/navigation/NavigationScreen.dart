@@ -105,7 +105,12 @@ class _NavigationScreenState extends State<NavigationScreen>
   @override
   void initState() {
     super.initState();
-    _maps = GoogleMapsService(dotenv.env['MAPS_API_KEY'] ?? '');
+    final envKey = dotenv.isInitialized
+        ? (dotenv.maybeGet('MAPS_API_KEY')?.trim() ?? '')
+        : '';
+    _maps = GoogleMapsService(
+      envKey.isNotEmpty ? envKey : const String.fromEnvironment('MAPS_API_KEY'),
+    );
     _cardAnim = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),

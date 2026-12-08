@@ -607,8 +607,4 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
       ),
     );
   }
-
-  Widget _buildDivider() {
-    return Divider(color: Colors.grey.shade200, height: 1);
-  }
 }

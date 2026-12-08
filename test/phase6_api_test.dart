@@ -166,17 +166,17 @@ void main() {
           jsonEncode({
             'success': true,
             'url': '/uploads/general/photo.jpg',
-            'publicUrl': 'https://ob-park-backend.onrender.com/uploads/general/photo.jpg',
+            'publicUrl': 'https://api.obpark.in/uploads/general/photo.jpg',
           }),
         ),
-        'https://ob-park-backend.onrender.com/uploads/general/photo.jpg',
+        'https://api.obpark.in/uploads/general/photo.jpg',
       );
       expect(
         MediaUploadService.extractPublicUrl(
           jsonEncode({'url': '/uploads/general/a.png'}),
-          baseUrl: 'https://ob-park-backend.onrender.com',
+          baseUrl: 'https://api.obpark.in',
         ),
-        'https://ob-park-backend.onrender.com/uploads/general/a.png',
+        'https://api.obpark.in/uploads/general/a.png',
       );
     });
 

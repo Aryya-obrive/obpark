@@ -148,38 +148,6 @@ class _BookDriverPreferenceScreenState
     );
   }
 
-  Widget _buildDetailRow(IconData icon, String label, String value) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 16, color: primaryDark),
-        const SizedBox(width: 10),
-        SizedBox(
-          width: 80,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 11,
-              color: Color(0xFF78909C),
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: primaryDark,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

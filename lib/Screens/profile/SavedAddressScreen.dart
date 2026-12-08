@@ -14,7 +14,6 @@ class SavedAddressScreen extends ConsumerStatefulWidget {
 
 class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
   final CustomerGarageService _garageService = CustomerGarageService();
-  bool _isLoadingRemote = false;
 
   @override
   void initState() {
@@ -24,7 +23,6 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
 
   Future<void> _loadRemoteAddresses() async {
     if (!mounted) return;
-    setState(() => _isLoadingRemote = true);
     try {
       final remote = await _garageService.getAddresses();
       if (!mounted) return;
@@ -44,8 +42,6 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
       }
     } catch (_) {
       // Fall back silently to locally persisted addresses if offline
-    } finally {
-      if (mounted) setState(() => _isLoadingRemote = false);
     }
   }
 

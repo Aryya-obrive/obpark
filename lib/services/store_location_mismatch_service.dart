@@ -266,12 +266,21 @@ class StoreLocationMismatchService {
     }
   }
 
+  static String _resolveMapsApiKey() {
+    final envKey = dotenv.isInitialized
+        ? (dotenv.maybeGet('MAPS_API_KEY')?.trim() ?? '')
+        : '';
+    return envKey.isNotEmpty
+        ? envKey
+        : const String.fromEnvironment('MAPS_API_KEY');
+  }
+
   /// Reverse geocodes coordinates via Google Geocoding API with Nominatim fallback
   static Future<Map<String, String>> _reverseGeocode(double lat, double lon) async {
-    final apiKey = dotenv.env['MAPS_API_KEY']?.trim();
+    final apiKey = _resolveMapsApiKey();
 
     // 1. Try Google Reverse Geocoding API
-    if (apiKey != null && apiKey.isNotEmpty) {
+    if (apiKey.isNotEmpty) {
       try {
         final uri = Uri.parse(
           'https://maps.googleapis.com/maps/api/geocode/json?latlng=$lat,$lon&key=$apiKey',
@@ -367,10 +376,10 @@ class StoreLocationMismatchService {
     final cleanQuery = query.trim();
     if (cleanQuery.isEmpty) return null;
 
-    final apiKey = dotenv.env['MAPS_API_KEY']?.trim();
+    final apiKey = _resolveMapsApiKey();
 
     // 1. Google Places Text Search (New API)
-    if (apiKey != null && apiKey.isNotEmpty) {
+    if (apiKey.isNotEmpty) {
       try {
         final uri = Uri.parse('https://places.googleapis.com/v1/places:searchText');
         final response = await http.post(

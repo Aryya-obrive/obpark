@@ -433,9 +433,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                               width: 48,
                               height: 48,
                               color: Colors.white,
-                              child: (product.fullImageUrl != null && product.fullImageUrl!.isNotEmpty)
+                              child: product.fullImageUrl.isNotEmpty
                                   ? Image.network(
-                                      product.fullImageUrl!,
+                                      product.fullImageUrl,
                                       fit: BoxFit.cover,
                                       errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, color: Color(0xFFCCCCCC)),
                                     )

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'BookDriverPreferenceScreen.dart';
 import 'BookDriverConfirmedScreen.dart';
-import '../HomeScreen.dart';
 
 class PaymentMethodItem {
   final String id;
@@ -67,7 +66,6 @@ class BookDriverPaymentScreen extends StatefulWidget {
 
 class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
   static const Color primaryDark = Color(0xFF00392F);
-  static const Color accentGreen = Color(0xFFE8F7F0);
   static const Color borderColor = Color(0xFFE5ECE9);
 
   String _selectedMethodId = 'upi';
@@ -157,10 +155,6 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
         ),
       ),
     );
-  }
-
-  String _selectedMethodTitle() {
-    return _methods.firstWhere((m) => m.id == _selectedMethodId).title;
   }
 
   @override

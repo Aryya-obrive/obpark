@@ -14,8 +14,9 @@ void main() {
       final client = MockClient((req) async {
         calledUris.add(req.url);
         expect(req.method, 'GET');
-        expect(req.url.host, 'obpark-maps.onrender.com');
+        expect(req.url.host, 'maps.obpark.in');
         expect(req.url.path, '/routing/directions');
+        expect(req.headers['Authorization'], 'Bearer test-jwt-token');
         expect(req.url.queryParameters, {
           'originLat': '28.6315',
           'originLng': '77.2167',
@@ -45,7 +46,11 @@ void main() {
         );
       });
 
-      final service = GoogleMapsService('', client: client);
+      final service = GoogleMapsService(
+        '',
+        client: client,
+        accessTokenProvider: () async => 'test-jwt-token',
+      );
       final route = await service.getRoute(
         origin: const LatLng(28.6315, 77.2167),
         destination: const LatLng(28.5562, 77.1000),
@@ -83,7 +88,11 @@ void main() {
         );
       });
 
-      final service = GoogleMapsService('', client: client);
+      final service = GoogleMapsService(
+        '',
+        client: client,
+        accessTokenProvider: () async => 'test-jwt-token',
+      );
       final route = await service.getRoute(
         origin: const LatLng(12.9352, 77.6245),
         destination: const LatLng(12.9756, 77.6094),
@@ -101,7 +110,7 @@ void main() {
 
       final client = MockClient((req) async {
         calledHosts.add(req.url.host);
-        if (req.url.host == 'obpark-maps.onrender.com') {
+        if (req.url.host == 'maps.obpark.in') {
           return http.Response('Service Unavailable', 503);
         }
         expect(req.url.host, 'routes.googleapis.com');
@@ -126,7 +135,7 @@ void main() {
         destination: const LatLng(12.9756, 77.6094),
       );
 
-      expect(calledHosts, ['obpark-maps.onrender.com', 'routes.googleapis.com']);
+      expect(calledHosts, ['maps.obpark.in', 'routes.googleapis.com']);
       expect(route, isNotNull);
       expect(route!.distanceMeters, 3200);
       expect(route.durationSeconds, 480);
@@ -183,6 +192,55 @@ void main() {
       expect(route, isNotNull);
       expect(route!.steps, hasLength(1));
       expect(route.steps.first.instruction, 'Turn right onto MG Road');
+    });
+
+    test('getRoute refreshes token and retries /routing/directions once on HTTP 401', () async {
+      final authHeaders = <String?>[];
+      var refreshCalls = 0;
+
+      final client = MockClient((req) async {
+        expect(req.url.host, 'maps.obpark.in');
+        expect(req.url.path, '/routing/directions');
+        authHeaders.add(req.headers['Authorization']);
+        if (authHeaders.length == 1) {
+          return http.Response('Unauthorized', 401);
+        }
+        return http.Response(
+          jsonEncode({
+            'distanceMeters': 2400,
+            'durationSeconds': 360,
+            'geometry': {
+              'type': 'LineString',
+              'coordinates': [
+                [77.2167, 28.6315],
+                [77.1000, 28.5562],
+              ],
+            },
+          }),
+          200,
+        );
+      });
+
+      final service = GoogleMapsService(
+        '',
+        client: client,
+        accessTokenProvider: () async => 'expired-jwt',
+        onUnauthorizedRefresh: () async {
+          refreshCalls++;
+          return 'refreshed-jwt';
+        },
+      );
+
+      final route = await service.getRoute(
+        origin: const LatLng(28.6315, 77.2167),
+        destination: const LatLng(28.5562, 77.1000),
+      );
+
+      expect(refreshCalls, 1);
+      expect(authHeaders, ['Bearer expired-jwt', 'Bearer refreshed-jwt']);
+      expect(route, isNotNull);
+      expect(route!.distanceMeters, 2400);
+      expect(route.durationSeconds, 360);
     });
   });
 }

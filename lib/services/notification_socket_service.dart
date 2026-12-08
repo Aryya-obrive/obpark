@@ -17,25 +17,47 @@ class NotificationSocketService {
   io.Socket? _socket;
   io.Socket? _notificationsSocket;
   String? _connectedUserId;
+  String? _connectedToken;
+  Future<void>? _authRefreshInFlight;
+  DateTime? _lastAuthRefreshAt;
+
+  @visibleForTesting
+  io.Socket Function(String url, Map<dynamic, dynamic> opts)? socketFactory;
+
+  @visibleForTesting
+  Future<bool> Function()? refreshTokenOverride;
+
+  @visibleForTesting
+  Future<String?> Function()? accessTokenOverride;
+
   final Set<String> _seenAlertIds = <String>{};
   final StreamController<Map<String, dynamic>> _alertController =
       StreamController<Map<String, dynamic>>.broadcast();
 
   Stream<Map<String, dynamic>> get onAlert => _alertController.stream;
   bool get isConnected =>
-      _socket?.connected == true || _notificationsSocket?.connected == true;
+      _socket?.connected == true &&
+      (_notificationsSocket == null || _notificationsSocket!.connected == true);
 
   void connect({required String userId, String? accessToken}) {
     final trimmedUserId = userId.trim();
     if (trimmedUserId.isEmpty) return;
 
-    if (_socket != null && _connectedUserId == trimmedUserId && isConnected) {
+    final trimmedToken = accessToken?.trim();
+    final hasToken = trimmedToken != null && trimmedToken.isNotEmpty;
+    if (_socket != null &&
+        _connectedUserId == trimmedUserId &&
+        _connectedToken == (hasToken ? trimmedToken : null) &&
+        (!hasToken || _notificationsSocket != null) &&
+        isConnected) {
       return;
     }
 
     disconnect();
     _connectedUserId = trimmedUserId;
+    _connectedToken = hasToken ? trimmedToken : null;
 
+    final createSocket = socketFactory ?? io.io;
     final baseUrl = ApiClient.baseUrl.replaceFirst(RegExp(r'/+$'), '');
     final legacyBuilder = io.OptionBuilder()
         .setTransports(['websocket'])
@@ -43,11 +65,11 @@ class NotificationSocketService {
         .enableReconnection()
         .disableAutoConnect();
 
-    if (accessToken != null && accessToken.trim().isNotEmpty) {
-      legacyBuilder.setAuth({'token': accessToken.trim()});
+    if (hasToken) {
+      legacyBuilder.setAuth({'token': trimmedToken});
     }
 
-    final socket = io.io(baseUrl, legacyBuilder.build());
+    final socket = createSocket(baseUrl, legacyBuilder.build());
     _socket = socket;
 
     socket.onConnect((_) {
@@ -55,6 +77,9 @@ class NotificationSocketService {
     });
     socket.onConnectError((err) {
       debugPrint('[NotificationSocketService] Root connect error: $err');
+      if (_isAuthConnectError(err)) {
+        unawaited(_handleAuthConnectError());
+      }
     });
     socket.on('notification:alert', (raw) {
       handleAlertPayload(raw);
@@ -62,13 +87,14 @@ class NotificationSocketService {
     socket.connect();
 
     // Primary /notifications namespace (JWT auth -> emits notification:new)
-    if (accessToken != null && accessToken.trim().isNotEmpty) {
+    if (hasToken) {
       final notifBuilder = io.OptionBuilder()
           .setTransports(['websocket'])
-          .setAuth({'token': accessToken.trim()})
+          .setAuth({'token': trimmedToken})
           .enableReconnection()
           .disableAutoConnect();
-      final notifSocket = io.io('$baseUrl/notifications', notifBuilder.build());
+      final notifSocket =
+          createSocket('$baseUrl/notifications', notifBuilder.build());
       _notificationsSocket = notifSocket;
 
       notifSocket.onConnect((_) {
@@ -76,6 +102,9 @@ class NotificationSocketService {
       });
       notifSocket.onConnectError((err) {
         debugPrint('[NotificationSocketService] /notifications connect error: $err');
+        if (_isAuthConnectError(err)) {
+          unawaited(_handleAuthConnectError());
+        }
       });
       notifSocket.on('notification:new', (raw) {
         handleAlertPayload(raw);
@@ -84,6 +113,62 @@ class NotificationSocketService {
         handleAlertPayload(raw);
       });
       notifSocket.connect();
+    }
+  }
+
+  bool _isAuthConnectError(dynamic err) {
+    final msg = err?.toString().toLowerCase() ?? '';
+    return msg.contains('auth') ||
+        msg.contains('unauthorized') ||
+        msg.contains('jwt') ||
+        msg.contains('token') ||
+        msg.contains('401') ||
+        msg.contains('403');
+  }
+
+  Future<void> _handleAuthConnectError() async {
+    if (_authRefreshInFlight != null) {
+      await _authRefreshInFlight;
+      return;
+    }
+    final last = _lastAuthRefreshAt;
+    if (last != null &&
+        DateTime.now().difference(last) < const Duration(seconds: 5)) {
+      return;
+    }
+    _lastAuthRefreshAt = DateTime.now();
+
+    final future = () async {
+      try {
+        final refreshed = await (refreshTokenOverride != null
+            ? refreshTokenOverride!()
+            : ApiClient().refreshAccessToken());
+        if (!refreshed) return;
+        final newToken = (await (accessTokenOverride != null
+                ? accessTokenOverride!()
+                : ApiClient().getAccessToken()))
+            ?.trim();
+        if (newToken == null || newToken.isEmpty) return;
+        _connectedToken = newToken;
+        for (final s in [_socket, _notificationsSocket]) {
+          if (s == null) continue;
+          s.auth = {'token': newToken};
+          if (!s.connected) {
+            s.connect();
+          }
+        }
+      } catch (e) {
+        debugPrint('[NotificationSocketService] Auth refresh failed: $e');
+      }
+    }();
+
+    _authRefreshInFlight = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_authRefreshInFlight, future)) {
+        _authRefreshInFlight = null;
+      }
     }
   }
 
@@ -156,6 +241,10 @@ class NotificationSocketService {
 
   void disconnect() {
     _connectedUserId = null;
+    _connectedToken = null;
+    _seenAlertIds.clear();
+    _authRefreshInFlight = null;
+    _lastAuthRefreshAt = null;
     final socket = _socket;
     _socket = null;
     if (socket != null) {

@@ -83,10 +83,12 @@ class _BookMechanicAssignedScreenState
   @override
   void initState() {
     super.initState();
-    String apiKey = '';
-    try {
-      apiKey = dotenv.env['MAPS_API_KEY'] ?? '';
-    } catch (_) {}
+    final envKey = dotenv.isInitialized
+        ? (dotenv.maybeGet('MAPS_API_KEY')?.trim() ?? '')
+        : '';
+    final apiKey = envKey.isNotEmpty
+        ? envKey
+        : const String.fromEnvironment('MAPS_API_KEY');
     _mapsService = GoogleMapsService(apiKey);
 
     _mechanicContactName = widget.mechanicName;

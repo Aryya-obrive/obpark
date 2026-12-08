@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import '../data/services/api_client.dart';
 
 // ─── Models ──────────────────────────────────────────────────────────────────
 
@@ -112,12 +113,38 @@ class GoogleMapsService {
   final String apiKey;
   final String mapsBaseUrl;
   final http.Client _httpClient;
+  final Future<String?> Function()? _accessTokenProvider;
+  final Future<String?> Function()? _onUnauthorizedRefresh;
+
+  static Future<String?> _defaultAccessToken() async {
+    try {
+      return await ApiClient().getAccessToken();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<String?> _defaultUnauthorizedRefresh() async {
+    try {
+      return (await ApiClient().refreshAccessToken())
+          ? await ApiClient().getAccessToken()
+          : null;
+    } catch (_) {
+      return null;
+    }
+  }
 
   GoogleMapsService(
     this.apiKey, {
     http.Client? client,
     this.mapsBaseUrl = defaultMapsBaseUrl,
-  }) : _httpClient = client ?? http.Client();
+    Future<String?> Function()? accessTokenProvider,
+    Future<String?> Function()? onUnauthorizedRefresh,
+  })  : _httpClient = client ?? http.Client(),
+        _accessTokenProvider =
+            accessTokenProvider ?? (client == null ? _defaultAccessToken : null),
+        _onUnauthorizedRefresh = onUnauthorizedRefresh ??
+            (client == null ? _defaultUnauthorizedRefresh : null);
 
   /// Generates an RFC-4122 v4 UUID suitable for Google Places Autocomplete
   /// session billing (`sessionToken`).
@@ -361,7 +388,23 @@ class GoogleMapsService {
           'destLng': destination.longitude.toString(),
         },
       );
-      final response = await _httpClient.get(uri).timeout(_requestTimeout);
+      final token = await _accessTokenProvider?.call();
+      final headers = (token != null && token.trim().isNotEmpty)
+          ? {'Authorization': 'Bearer ${token.trim()}'}
+          : null;
+      var response =
+          await _httpClient.get(uri, headers: headers).timeout(_requestTimeout);
+      if (response.statusCode == 401 && _onUnauthorizedRefresh != null) {
+        final refreshedToken = await _onUnauthorizedRefresh();
+        if (refreshedToken != null && refreshedToken.trim().isNotEmpty) {
+          response = await _httpClient
+              .get(
+                uri,
+                headers: {'Authorization': 'Bearer ${refreshedToken.trim()}'},
+              )
+              .timeout(_requestTimeout);
+        }
+      }
       if (response.statusCode == 200) {
         final data = json.decode(response.body) as Map<String, dynamic>;
         final rawCoords = data['geometry']?['coordinates'] as List? ?? [];

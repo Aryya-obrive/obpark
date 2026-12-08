@@ -174,8 +174,12 @@ class _BookDriverTrackDriverScreenState
     _trackingService = DriverTrackingService();
     _bookingService = DriverBookingService();
     _apiClient = ApiClient();
-    final apiKey =
-        dotenv.isInitialized ? (dotenv.maybeGet('MAPS_API_KEY') ?? '') : '';
+    final envKey = dotenv.isInitialized
+        ? (dotenv.maybeGet('MAPS_API_KEY')?.trim() ?? '')
+        : '';
+    final apiKey = envKey.isNotEmpty
+        ? envKey
+        : const String.fromEnvironment('MAPS_API_KEY');
     _mapsService = GoogleMapsService(apiKey);
 
     _driverName = widget.driverName;

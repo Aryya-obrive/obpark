@@ -47,12 +47,12 @@ void main() {
     // Real backend shape: {"profileImage": "profile/<uuid>.webp"}
     expect(
         parseProfilePhoto('{"profileImage": "profile/ba2097e2-fe8b-4279-b6b8-758144f70a8b.webp"}')?.url,
-        'https://ob-park-backend.onrender.com/uploads/profile/ba2097e2-fe8b-4279-b6b8-758144f70a8b.webp');
+        'https://api.obpark.in/uploads/profile/ba2097e2-fe8b-4279-b6b8-758144f70a8b.webp');
     // Relative path -> prefixed with base URL
     expect(parseProfilePhoto('/uploads/a.jpg')?.url,
-        'https://ob-park-backend.onrender.com/uploads/a.jpg');
+        'https://api.obpark.in/uploads/a.jpg');
     expect(parseProfilePhoto('profile/a.jpg')?.url,
-        'https://ob-park-backend.onrender.com/uploads/profile/a.jpg');
+        'https://api.obpark.in/uploads/profile/a.jpg');
     // Data URI -> bytes
     expect(parseProfilePhoto('data:image/png;base64,AAAA')?.bytes, isNotNull);
     // Raw base64 -> bytes

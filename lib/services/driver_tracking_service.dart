@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
+import '../data/services/api_client.dart';
 import 'google_maps_service.dart';
 
 /// Real-time GPS telemetry event received over `/tracking` (`job.location_update`).
@@ -115,10 +116,14 @@ Map<String, dynamic>? _asMap(dynamic payload) {
 /// Socket.IO client wrapper for `obpark-maps` `/tracking` namespace.
 class DriverTrackingService {
   final String mapsBaseUrl;
+  final Future<String?> Function()? _onUnauthorizedRefresh;
+  final io.Socket Function(String url, Map<dynamic, dynamic> opts) _socketFactory;
 
   io.Socket? _socket;
   String? _activeBookingId;
   bool _disposed = false;
+  Future<void>? _authRefreshInFlight;
+  DateTime? _lastAuthRefreshAt;
 
   final StreamController<DriverLocationUpdate> _locationController =
       StreamController<DriverLocationUpdate>.broadcast();
@@ -127,9 +132,23 @@ class DriverTrackingService {
   final StreamController<bool> _connectionController =
       StreamController<bool>.broadcast();
 
+  static Future<String?> _defaultUnauthorizedRefresh() async {
+    try {
+      return (await ApiClient().refreshAccessToken())
+          ? await ApiClient().getAccessToken()
+          : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   DriverTrackingService({
     this.mapsBaseUrl = GoogleMapsService.defaultMapsBaseUrl,
-  });
+    Future<String?> Function()? onUnauthorizedRefresh,
+    io.Socket Function(String url, Map<dynamic, dynamic> opts)? socketFactory,
+  })  : _onUnauthorizedRefresh =
+            onUnauthorizedRefresh ?? _defaultUnauthorizedRefresh,
+        _socketFactory = socketFactory ?? io.io;
 
   Stream<DriverLocationUpdate> get locationStream => _locationController.stream;
   Stream<DriverJobStatusUpdate> get statusStream => _statusController.stream;
@@ -161,7 +180,7 @@ class DriverTrackingService {
       builder.setAuth({'token': accessToken.trim()});
     }
 
-    final socket = io.io(trackingNamespaceUrl, builder.build());
+    final socket = _socketFactory(trackingNamespaceUrl, builder.build());
     _socket = socket;
 
     void joinJobRoom() {
@@ -186,6 +205,9 @@ class DriverTrackingService {
       debugPrint('[DriverTrackingService] Socket connect error: $err');
       if (!_disposed && !_connectionController.isClosed) {
         _connectionController.add(false);
+      }
+      if (!_disposed && _isAuthConnectError(err)) {
+        unawaited(_handleAuthConnectError(socket));
       }
     });
     for (final locEvent in const [
@@ -255,6 +277,52 @@ class DriverTrackingService {
       _statusController.add(update);
     }
     return update;
+  }
+
+  bool _isAuthConnectError(dynamic err) {
+    final msg = err?.toString().toLowerCase() ?? '';
+    return msg.contains('auth') ||
+        msg.contains('unauthorized') ||
+        msg.contains('jwt') ||
+        msg.contains('token') ||
+        msg.contains('401') ||
+        msg.contains('403');
+  }
+
+  Future<void> _handleAuthConnectError(io.Socket socket) async {
+    if (_authRefreshInFlight != null) {
+      await _authRefreshInFlight;
+      return;
+    }
+    final last = _lastAuthRefreshAt;
+    if (last != null &&
+        DateTime.now().difference(last) < const Duration(seconds: 5)) {
+      return;
+    }
+    _lastAuthRefreshAt = DateTime.now();
+
+    final future = () async {
+      try {
+        final newToken = (await _onUnauthorizedRefresh?.call())?.trim();
+        if (newToken == null || newToken.isEmpty) return;
+        if (_disposed || !identical(_socket, socket)) return;
+        socket.auth = {'token': newToken};
+        if (!socket.connected) {
+          socket.connect();
+        }
+      } catch (e) {
+        debugPrint('[DriverTrackingService] Auth refresh failed: $e');
+      }
+    }();
+
+    _authRefreshInFlight = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_authRefreshInFlight, future)) {
+        _authRefreshInFlight = null;
+      }
+    }
   }
 
   void _disconnectSocketOnly() {

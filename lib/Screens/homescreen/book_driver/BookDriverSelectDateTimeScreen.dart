@@ -34,8 +34,6 @@ class BookDriverSelectDateTimeScreen extends StatefulWidget {
 class _BookDriverSelectDateTimeScreenState
     extends State<BookDriverSelectDateTimeScreen> {
   static const Color primaryDark = Color(0xFF00392F);
-  static const Color primaryTeal = Color(0xFF135452);
-  static const Color accentGreen = Color(0xFFE8F7F0);
   static const Color borderColor = Color(0xFFE5ECE9);
 
   static const List<String> _dayNames = [

@@ -44,8 +44,6 @@ class _BookDriverChooseLocationScreenState
   GoogleMapController? _mapController;
 
   static const Color primaryDark = Color(0xFF00392F);
-  static const Color primaryTeal = Color(0xFF135452);
-  static const Color accentGreen = Color(0xFFE8F7F0);
   static const Color borderColor = Color(0xFFE5ECE9);
 
   // Default coordinate: Bangalore center (Koramangala)
@@ -144,7 +142,12 @@ class _BookDriverChooseLocationScreenState
   @override
   void initState() {
     super.initState();
-    final apiKey = dotenv.isInitialized ? (dotenv.maybeGet('MAPS_API_KEY') ?? '') : '';
+    final envKey = dotenv.isInitialized
+        ? (dotenv.maybeGet('MAPS_API_KEY')?.trim() ?? '')
+        : '';
+    final apiKey = envKey.isNotEmpty
+        ? envKey
+        : const String.fromEnvironment('MAPS_API_KEY');
     _mapsService = GoogleMapsService(apiKey);
     _getCurrentUserLocation(moveCamera: true);
 
@@ -915,122 +918,4 @@ class _BookDriverChooseLocationScreenState
     );
   }
 
-  void _showBookingConfirmationSheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Trip Summary',
-                    style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: primaryDark,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close, color: primaryDark),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              _buildSummaryRow(Icons.my_location, 'Pickup', _pickupController.text),
-              const SizedBox(height: 10),
-              _buildSummaryRow(Icons.location_on, 'Drop-off', _dropoffController.text),
-              const SizedBox(height: 10),
-              _buildSummaryRow(Icons.alt_route, 'Trip Type', _tripType),
-              const SizedBox(height: 10),
-              _buildSummaryRow(
-                Icons.calendar_today,
-                'Timing',
-                widget.isImmediate
-                    ? (widget.timeEstimate ?? 'Immediate (~30 mins)')
-                    : (widget.scheduledDateTime != null
-                        ? '${widget.scheduledDateTime!.day}/${widget.scheduledDateTime!.month} at ${widget.scheduledDateTime!.hour}:${widget.scheduledDateTime!.minute.toString().padLeft(2, '0')}'
-                        : 'Scheduled'),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Finding verified drivers near your pickup location...'),
-                        backgroundColor: primaryDark,
-                      ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryDark,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Confirm & Find Driver',
-                    style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildSummaryRow(IconData icon, String label, String value) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 16, color: primaryDark),
-        const SizedBox(width: 10),
-        SizedBox(
-          width: 80,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 11,
-              color: Color(0xFF78909C),
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: primaryDark,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }

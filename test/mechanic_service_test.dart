@@ -220,18 +220,26 @@ void main() {
       expect(booking.crewName, 'Arjun Patel');
     });
 
-    test('getActiveCrewBooking ignores stale PENDING bookings on cold start', () async {
+    test('getActiveCrewBooking recovers PENDING booking when no assigned booking exists and ignores CANCELLED', () async {
       final client = MockClient((req) async {
         expect(req.url.path, '/bookings/my');
         return http.Response(
           jsonEncode({
             'data': [
               {
-                'id': 'stale-pending-1',
+                'id': 'cancelled-1',
+                'bookingCode': 'OB-MECH-0000',
+                'serviceType': 'MECHANIC',
+                'status': 'CANCELLED',
+                'pickupAddress': 'Closed Test Road',
+                'estimatedFare': 399,
+              },
+              {
+                'id': 'pending-1',
                 'bookingCode': 'OB-MECH-0001',
                 'serviceType': 'MECHANIC',
                 'status': 'PENDING',
-                'pickupAddress': 'Old Test Road',
+                'pickupAddress': 'Pending Test Road',
                 'estimatedFare': 399,
               },
             ],
@@ -242,7 +250,9 @@ void main() {
 
       final service = DriverBookingService(apiClient: _TestApiClient(client));
       final active = await service.getActiveCrewBooking();
-      expect(active, isNull);
+      expect(active, isNotNull);
+      expect(active!.id, 'pending-1');
+      expect(active.status, 'PENDING');
     });
   });
 }

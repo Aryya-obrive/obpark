@@ -14,7 +14,7 @@ class ApiClient {
   static const Duration _uploadTimeout = Duration(seconds: 60);
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
   final http.Client _client;
-  Future<bool>? _refreshInFlight;
+  static Future<bool>? _refreshInFlight;
 
   ApiClient({http.Client? client}) : _client = client ?? http.Client();
 
@@ -259,6 +259,8 @@ class ApiClient {
           );
           return true;
         }
+      } else if (response.statusCode == 401 || response.statusCode == 403) {
+        await clearSession();
       }
     } catch (_) {}
     return false;
