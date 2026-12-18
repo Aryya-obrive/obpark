@@ -7,6 +7,7 @@ import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../HomeScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/services/receipt_service.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class BookMechanicCompletedScreen extends StatefulWidget {
   final String serviceTitle;
@@ -371,58 +372,47 @@ class _BookMechanicCompletedScreenState
         }
       },
       child: Scaffold(
-      backgroundColor: AppColors.brandPrimary,
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        centerTitle: true,
+        title: const Text(
+          'Service Completed!',
+          style: TextStyle(
+            fontFamily: 'HelveticaNeue',
+            color: AppColors.textPrimary,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
       body: SafeArea(
-        bottom: false,
+        top: false,
         child: Column(
           children: [
-            // Top Header Section
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
-              child: Column(
-                children: [
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Service Completed!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      color: AppColors.brandContrast,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'We hope you\'re satisfied with our service',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      color: AppColors.brandContrast.withOpacity(0.85),
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8.0),
+              child: Text(
+                'We hope you\'re satisfied with our service',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ),
-
-            // Main White Container Card Body
             Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(28),
-                    topRight: Radius.circular(28),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(24.0),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                      child: Container(
+                        decoration: AppColors.frostedDecoration(borderRadius: 20),
+                        padding: const EdgeInsets.all(20),
                         child: Column(
                           children: [
                             const SizedBox(height: 10),
@@ -738,6 +728,7 @@ class _BookMechanicCompletedScreenState
                         ),
                       ),
                     ),
+                    ),
 
                     // Action Buttons (View Invoice & Book Again)
                     Padding(
@@ -854,7 +845,7 @@ class _BookMechanicCompletedScreenState
                           const SizedBox(height: 12),
 
                           // Book Again Gradient Button
-                          GestureDetector(
+                          Pressable(
                             onTap: () {
                               Navigator.pushAndRemoveUntil(
                                 context,
@@ -866,18 +857,14 @@ class _BookMechanicCompletedScreenState
                             },
                             child: Container(
                               width: double.infinity,
-                              height: 52,
+                              height: 54,
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                ),
-                                borderRadius: BorderRadius.circular(12),
+                                gradient: AppColors.primaryBannerGradient,
+                                borderRadius: BorderRadius.circular(18),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppColors.brandPrimary.withOpacity(0.3),
-                                    blurRadius: 10,
+                                    color: AppColors.brandPrimary.withValues(alpha: 0.35),
+                                    blurRadius: 12,
                                     offset: const Offset(0, 4),
                                   ),
                                 ],
@@ -901,7 +888,6 @@ class _BookMechanicCompletedScreenState
                   ],
                 ),
               ),
-            ),
           ],
         ),
       ),

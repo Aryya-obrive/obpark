@@ -273,11 +273,11 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F5F7),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.brandPrimary,
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: const CustomBackButton(color: Colors.white),
+        leading: const CustomBackButton(),
         title: const Text(
           'Payment Gateway',
           style: TextStyle(

@@ -149,7 +149,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leading: const CustomBackButton(),
@@ -178,7 +178,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                       title: const Text('Credit Card', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14)),
                       value: 'CREDIT',
                       groupValue: _cardType,
-                      activeColor: AppColors.brandPrimary,
+                      activeColor: AppColors.brandContrast,
                       contentPadding: EdgeInsets.zero,
                       onChanged: (value) {
                         setState(() => _cardType = value!);
@@ -190,7 +190,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                       title: const Text('Debit Card', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14)),
                       value: 'DEBIT',
                       groupValue: _cardType,
-                      activeColor: AppColors.brandPrimary,
+                      activeColor: AppColors.brandContrast,
                       contentPadding: EdgeInsets.zero,
                       onChanged: (value) {
                         setState(() => _cardType = value!);
@@ -268,7 +268,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                         });
                       },
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                      activeColor: AppColors.brandPrimary,
+                      activeColor: AppColors.brandContrast,
                       side: BorderSide(color: Colors.grey.shade400),
                     ),
                   ),

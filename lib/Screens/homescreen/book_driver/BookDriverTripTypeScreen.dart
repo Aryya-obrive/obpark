@@ -4,6 +4,7 @@ import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'BookDriverSelectDateTimeScreen.dart';
 import 'BookDriverChooseLocationScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class BookDriverTripTypeScreen extends StatefulWidget {
   const BookDriverTripTypeScreen({super.key});
@@ -14,8 +15,7 @@ class BookDriverTripTypeScreen extends StatefulWidget {
 
 class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
   static const Color primaryDark = AppColors.textPrimary;
-  static const Color accentGreen = AppColors.secondarySurface;
-  static const Color borderColor = AppColors.border;
+  static const Color accentGreen = AppColors.secondarySurfaceBadge;
 
   String _nowEstimate = '~ 30 mins';
   DateTime? _scheduledDateTime;
@@ -125,90 +125,67 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.brandPrimary,
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: const CustomBackButton(),
+        centerTitle: true,
+        title: const Text(
+          'Choose Trip Type',
+          style: TextStyle(
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ),
       body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            // Top Header with Back button and Titles
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      const CustomBackButton(color: Colors.white),
-                      const Expanded(
-                        child: Text(
-                          'Choose Trip Type',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.brandContrast,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 48), // Balance leading back button
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Select how you need a driver',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 13,
-                      color: AppColors.brandContrast,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // White Rounded Body
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                ),
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    // 1. "Now" Card
-                    _buildTripCard(
-                      icon: Icons.timer_outlined,
-                      title: 'Now',
-                      subtitle: 'Book a driver for immediate trip',
-                      pillText: _nowEstimate,
-                      hasDropdown: true,
-                      onPillTap: _showNowEstimatePicker,
-                      onCardTap: () {
-                        _navigateToLocationScreen(isImmediate: true);
-                      },
-                    ),
-
-                    const SizedBox(height: 18),
-
-                    // 2. "Schedule" Card
-                    _buildTripCard(
-                      icon: Icons.calendar_today_outlined,
-                      title: 'Schedule',
-                      subtitle: 'Book a driver for later',
-                      pillText: _scheduledDateTime != null
-                          ? _formatScheduledDate(_scheduledDateTime!)
-                          : 'Pick date & time',
-                      hasDropdown: false,
-                      onPillTap: _openSchedulePicker,
-                      onCardTap: _openSchedulePicker,
-                    ),
-                  ],
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+          child: Column(
+            children: [
+              const Text(
+                'Select how you need a driver',
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 22),
+
+              // 1. "Now" Card
+              _buildTripCard(
+                icon: Icons.timer_outlined,
+                title: 'Now',
+                subtitle: 'Book a driver for immediate trip',
+                pillText: _nowEstimate,
+                hasDropdown: true,
+                onPillTap: _showNowEstimatePicker,
+                onCardTap: () {
+                  _navigateToLocationScreen(isImmediate: true);
+                },
+              ),
+
+              const SizedBox(height: 18),
+
+              // 2. "Schedule" Card
+              _buildTripCard(
+                icon: Icons.calendar_today_outlined,
+                title: 'Schedule',
+                subtitle: 'Book a driver for later',
+                pillText: _scheduledDateTime != null
+                    ? _formatScheduledDate(_scheduledDateTime!)
+                    : 'Pick date & time',
+                hasDropdown: false,
+                onPillTap: _openSchedulePicker,
+                onCardTap: _openSchedulePicker,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -223,23 +200,12 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
     required VoidCallback onPillTap,
     required VoidCallback onCardTap,
   }) {
-    return GestureDetector(
+    return Pressable(
       onTap: onCardTap,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: borderColor, width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
+        decoration: AppColors.frostedDecoration(borderRadius: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:ob_park/data/services/mechanic_service.dart';
 import 'BookMechanicFindingScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class BookMechanicBookingSummaryScreen extends StatelessWidget {
   final String serviceTitle;
@@ -50,72 +52,46 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
     final int cleanPrice = int.tryParse(servicePrice.replaceAll(RegExp(r'[^0-9]'), '')) ?? 1999;
 
     return Scaffold(
-      backgroundColor: AppColors.brandPrimary,
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: const CustomBackButton(),
+        centerTitle: true,
+        title: const Text(
+          'Booking Summary',
+          style: TextStyle(
+            fontFamily: 'HelveticaNeue',
+            color: AppColors.textPrimary,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
       body: SafeArea(
-        bottom: false,
+        top: false,
         child: Column(
           children: [
-            // Top Header Section
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
-                          Icons.arrow_back,
-                          color: AppColors.brandContrast,
-                          size: 24,
-                        ),
-                      ),
-                      const Expanded(
-                        child: Center(
-                          child: Text(
-                            'Booking Summary',
-                            style: TextStyle(
-                              fontFamily: 'HelveticaNeue',
-                              color: AppColors.brandContrast,
-                              fontSize: 19,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 48), // Balance back button
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Please review your booking',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      color: AppColors.brandContrast.withOpacity(0.85),
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8.0),
+              child: Text(
+                'Please review your booking',
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ),
-
-            // White Card Content Body
             Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(28),
-                    topRight: Radius.circular(28),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(20.0),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                      child: Container(
+                        decoration: AppColors.frostedDecoration(borderRadius: 20),
+                        padding: const EdgeInsets.all(20),
                         child: Column(
                           children: [
                             // Service Row
@@ -125,7 +101,7 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                               value: serviceTitle,
                               priceText: '₹${cleanPrice.toString()}',
                             ),
-                            Divider(color: Colors.grey.shade200, height: 28),
+                            Divider(color: AppColors.frostedDivider, height: 28),
 
                             // Vehicle Row
                             _buildSummaryItem(
@@ -134,7 +110,7 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                               value: '$vehicleName • $registrationNumber',
                               subtitle: kmDriven.trim().isNotEmpty ? kmDriven : null,
                             ),
-                            Divider(color: Colors.grey.shade200, height: 28),
+                            Divider(color: AppColors.frostedDivider, height: 28),
 
                             // Location Row
                             _buildSummaryItem(
@@ -143,7 +119,7 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                               value: locationType,
                               subtitle: address,
                             ),
-                            Divider(color: Colors.grey.shade200, height: 28),
+                            Divider(color: AppColors.frostedDivider, height: 28),
 
                             // Date & Time Row
                             _buildSummaryItem(
@@ -153,7 +129,7 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                                   ? 'Immediate (ASAP)'
                                   : '$selectedDate, $selectedTimeSlot',
                             ),
-                            Divider(color: Colors.grey.shade200, height: 28),
+                            Divider(color: AppColors.frostedDivider, height: 28),
 
                             // Instructions Row
                             _buildSummaryItem(
@@ -258,16 +234,17 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                               ),
                             ),
 
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 8),
                           ],
                         ),
                       ),
                     ),
+                  ),
 
                     // Confirm & Find Mechanic Button (Pay After Repair)
                     Padding(
                       padding: const EdgeInsets.all(20.0),
-                      child: GestureDetector(
+                      child: Pressable(
                         onTap: () {
                           Navigator.push(
                             context,
@@ -290,18 +267,14 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                         },
                         child: Container(
                           width: double.infinity,
-                          height: 52,
+                          height: 54,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
+                            gradient: AppColors.primaryBannerGradient,
+                            borderRadius: BorderRadius.circular(18),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.brandPrimary.withOpacity(0.3),
-                                blurRadius: 10,
+                                color: AppColors.brandPrimary.withValues(alpha: 0.35),
+                                blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
                             ],
@@ -323,7 +296,6 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
           ],
         ),
       ),

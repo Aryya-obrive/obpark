@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/pressable.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -299,18 +300,18 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
               const SizedBox(height: 16),
 
               // Set up your Obpark account text
-              const Text(
+              Text(
                 "Set up your Obpark account",
                 style: TextStyle(
                   fontFamily: 'HelveticaNeue',
                   fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.textPrimary.withValues(alpha: 0.78),
                 ),
                 textAlign: TextAlign.center,
               ),
 
-              const SizedBox(height: 40),
+              const SizedBox(height: 36),
 
               // Login with Phone title
               const Text(
@@ -318,7 +319,7 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                 style: TextStyle(
                   fontFamily: 'HelveticaNeue',
                   fontSize: 20,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
@@ -346,9 +347,12 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.textSecondary, width: 0.5),
+                  color: AppColors.frostedFieldFill,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.84),
+                    width: 1.1,
+                  ),
                 ),
                 child: TextField(
                   autofocus: false,
@@ -357,19 +361,19 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   style: const TextStyle(
                     fontFamily: 'HelveticaNeue',
-                    fontSize: 14,
-                    fontWeight: FontWeight.normal,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w400,
                     color: AppColors.textPrimary,
-                    letterSpacing: 0.72,
+                    letterSpacing: 0.6,
                   ),
                   decoration: const InputDecoration(
                     hintText: '9523456978',
                     hintStyle: TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      fontSize: 14,
-                      fontWeight: FontWeight.normal,
-                      color: Color(0x8000392F), // Made it slightly transparent so it looks more like a standard placeholder
-                      letterSpacing: 0.72,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.textSecondary,
+                      letterSpacing: 0.6,
                     ),
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
@@ -377,101 +381,128 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                     disabledBorder: InputBorder.none,
                     filled: false,
                     contentPadding: EdgeInsets.symmetric(
-                      horizontal: 12,
+                      horizontal: 16,
                       vertical: 14,
                     ),
                   ),
                 ),
               ),
 
-              const SizedBox(height: 40),
+              const SizedBox(height: 32),
 
               // Login Button
-              Container(
-                width: double.infinity,
-                height: 49,
-                decoration: BoxDecoration(
-                  color: AppColors.secondarySurface,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: _isRequestingOtp ? null : _requestOtp,
-                    child: const Center(
-                      child: Text(
-                        'Get OTP',
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
-                          letterSpacing: 0.25,
-                        ),
-                      ),
+              Pressable(
+                enabled: !_isRequestingOtp,
+                onTap: _isRequestingOtp ? null : _requestOtp,
+                child: Container(
+                  width: double.infinity,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    gradient: AppColors.primaryBannerGradient,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.70),
+                      width: 1.1,
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.textPrimary.withValues(alpha: 0.08),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: _isRequestingOtp
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.brandContrast,
+                            ),
+                          )
+                        : const Text(
+                            'Get OTP',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.brandContrast,
+                              letterSpacing: 0.25,
+                            ),
+                          ),
                   ),
                 ),
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
               // Divider with OR
-              const Row(
+              Row(
                 children: [
-                  Expanded(child: Divider(color: AppColors.border)),
+                  const Expanded(
+                    child: Divider(color: AppColors.frostedDivider),
+                  ),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
                       'or',
                       style: TextStyle(
                         fontFamily: 'HelveticaNeue',
-                        fontSize: 12,
-                        color: Colors.black54,
+                        fontSize: 13,
+                        color: AppColors.textPrimary.withValues(alpha: 0.65),
                       ),
                     ),
                   ),
-                  Expanded(child: Divider(color: AppColors.border)),
+                  const Expanded(
+                    child: Divider(color: AppColors.frostedDivider),
+                  ),
                 ],
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
               // Continue with Google
-              SizedBox(
-                width: double.infinity,
-                height: 49,
-                child: OutlinedButton.icon(
-                  onPressed: _isGoogleLoading ? null : _signInWithGoogle,
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.textSecondary, width: 0.5),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    backgroundColor: Colors.white,
-                  ),
-                  icon: _isGoogleLoading
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text(
-                          'G',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF4285F4),
-                          ),
+              Pressable(
+                enabled: !_isGoogleLoading,
+                onTap: _isGoogleLoading ? null : _signInWithGoogle,
+                child: Container(
+                  width: double.infinity,
+                  height: 52,
+                  decoration: AppColors.frostedDecoration(borderRadius: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _isGoogleLoading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.brandContrast,
+                              ),
+                            )
+                          : const Text(
+                              'G',
+                              style: TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF4285F4),
+                              ),
+                            ),
+                      const SizedBox(width: 10),
+                      const Text(
+                        'Continue with Google',
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
                         ),
-                  label: const Text(
-                    'Continue with Google',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black87,
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),

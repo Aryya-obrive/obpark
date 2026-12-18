@@ -550,7 +550,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
               suffixIcon: label != 'Car Number Plate' ? const Icon(
                 Icons.keyboard_arrow_down,
                 size: 20,
-                color: AppColors.brandPrimary,
+                color: AppColors.brandContrast,
               ) : null,
             ),
             readOnly: label != 'Car Number Plate', // Make brand/car dropdown-like behavior

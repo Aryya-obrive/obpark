@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class DateItem {
   final DateTime date;
@@ -196,47 +197,29 @@ class _BookDriverSelectDateTimeScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.brandPrimary,
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: const CustomBackButton(),
+        centerTitle: true,
+        title: const Text(
+          'Select Date & Time',
+          style: TextStyle(
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ),
       body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            // Top Bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
-              child: Row(
-                children: [
-                  const CustomBackButton(color: Colors.white),
-                  const Expanded(
-                    child: Text(
-                      'Select Date & Time',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.brandContrast,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 48), // Balance leading back button
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Main White Container
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                ),
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
                     // 1. Date Section Header
                     const Text(
                       'Date',
@@ -367,17 +350,9 @@ class _BookDriverSelectDateTimeScreenState
                           Container(
                             height: 48,
                             width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: borderColor, width: 1.5),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.03),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
+                            decoration: AppColors.frostedDecoration(
+                              selected: true,
+                              borderRadius: 14,
                             ),
                           ),
 
@@ -405,7 +380,7 @@ class _BookDriverSelectDateTimeScreenState
                                     fontSize: isSelected ? 16 : 13,
                                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                                     color: isSelected
-                                        ? AppColors.brandPrimary
+                                        ? AppColors.brandContrast
                                         : AppColors.textSecondary,
                                   ),
                                 ),
@@ -419,31 +394,37 @@ class _BookDriverSelectDateTimeScreenState
                     const SizedBox(height: 16),
 
                     // 4. Confirm Time Button
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          final selected = _selectedFullDateTime;
-                          if (widget.onDateTimeConfirmed != null) {
-                            widget.onDateTimeConfirmed!(selected);
-                          }
-                          Navigator.pop(context, selected);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.brandPrimary,
-                          elevation: 2,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
+                    Pressable(
+                      onTap: () {
+                        final selected = _selectedFullDateTime;
+                        if (widget.onDateTimeConfirmed != null) {
+                          widget.onDateTimeConfirmed!(selected);
+                        }
+                        Navigator.pop(context, selected);
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          gradient: AppColors.primaryBannerGradient,
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.brandPrimary.withValues(alpha: 0.35),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                        child: const Text(
-                          'Confirm Time',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.brandContrast,
+                        child: const Center(
+                          child: Text(
+                            'Confirm Time',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.brandContrast,
+                            ),
                           ),
                         ),
                       ),
@@ -451,9 +432,6 @@ class _BookDriverSelectDateTimeScreenState
                   ],
                 ),
               ),
-            ),
-          ],
-        ),
       ),
     );
   }

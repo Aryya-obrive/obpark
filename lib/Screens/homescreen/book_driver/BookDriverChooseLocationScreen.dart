@@ -448,7 +448,7 @@ class _BookDriverChooseLocationScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.brandPrimary,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -458,15 +458,12 @@ class _BookDriverChooseLocationScreenState
               padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
               child: Row(
                 children: [
-                  const CustomBackButton(color: Colors.white),
+                  const CustomBackButton(),
                   const Spacer(),
                   // Time Badge
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppColors.brandContrast.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
+                    decoration: AppColors.frostedDecoration(borderRadius: 20),
                     child: Row(
                       children: [
                         const Icon(Icons.access_time, size: 14, color: AppColors.brandContrast),
@@ -529,19 +526,27 @@ class _BookDriverChooseLocationScreenState
               ),
             ),
 
-            // Bottom Half: White Rounded Location & Trip Selection Sheet
+            // Bottom Half: Frosted Rounded Location & Trip Selection Sheet
             Expanded(
               flex: 5,
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xE8FFFFFF), Color(0xECEAF2EF)],
+                  ),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.88),
+                    width: 1.2,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black12,
+                      color: AppColors.textPrimary.withValues(alpha: 0.08),
                       blurRadius: 16,
-                      offset: Offset(0, -4),
+                      offset: const Offset(0, -4),
                     ),
                   ],
                 ),
@@ -735,7 +740,7 @@ class _BookDriverChooseLocationScreenState
                             backgroundColor: AppColors.brandPrimary,
                             elevation: 2,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(18),
                             ),
                           ),
                           child: const Text(
@@ -768,9 +773,9 @@ class _BookDriverChooseLocationScreenState
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor, width: 1.2),
+        color: AppColors.frostedFieldFill,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.84), width: 1.1),
       ),
       child: TextField(
         controller: controller,

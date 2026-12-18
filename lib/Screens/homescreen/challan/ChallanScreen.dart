@@ -24,84 +24,67 @@ class _ChallanScreenState extends State<ChallanScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Dark Green Header Background
-          Container(
-            height: 250,
-            decoration: const BoxDecoration(
-              color: AppColors.brandPrimary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(30),
-                bottomRight: Radius.circular(30),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  // App Bar
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        CustomBackButton(),
-                        const Text(
-                          'E-challan',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            color: AppColors.brandContrast,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        CircleAvatar(
-                          backgroundColor: Colors.white,
-                          radius: 20,
-                          child: const Icon(Icons.headset_mic_outlined, color: Colors.black, size: 20),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  // Subtitle
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'CAR INSURANCE  •  DONE RIGHT',
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          color: AppColors.brandContrast,
-                          fontSize: 10,
-                          letterSpacing: 1.2,
-                        ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              // App Bar
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const CustomBackButton(),
+                    const Text(
+                      'E-challan',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        color: AppColors.textPrimary,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
                       ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                    ],
-                  ),
-                  const SizedBox(height: 30),
-                  
-                  // Main Card
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 20),
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
                     ),
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: AppColors.frostedDecoration(borderRadius: 20),
+                      child: const Icon(
+                        Icons.headset_mic_outlined,
+                        color: AppColors.brandContrast,
+                        size: 20,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 6),
+              // Subtitle
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.star, color: AppColors.brandContrast, size: 12),
+                  SizedBox(width: 8),
+                  Text(
+                    'E-CHALLAN  •  INSTANT CHECK',
+                    style: TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  SizedBox(width: 8),
+                  Icon(Icons.star, color: AppColors.brandContrast, size: 12),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              // Main Card
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.all(20),
+                decoration: AppColors.frostedDecoration(borderRadius: 20),
                     child: Column(
                       children: [
                         const Text(
@@ -192,12 +175,8 @@ class _ChallanScreenState extends State<ChallanScreen> {
                           width: double.infinity,
                           child: Container(
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                              ),
-                              borderRadius: BorderRadius.circular(12),
+                              gradient: AppColors.primaryBannerGradient,
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             child: ElevatedButton(
                               onPressed: () {
@@ -316,8 +295,6 @@ class _ChallanScreenState extends State<ChallanScreen> {
               ),
             ),
           ),
-        ],
-      ),
     );
   }
 
@@ -346,11 +323,7 @@ class _ChallanScreenState extends State<ChallanScreen> {
     return Container(
       width: 90,
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
+      decoration: AppColors.frostedDecoration(borderRadius: 16),
       child: Column(
         children: [
           Container(

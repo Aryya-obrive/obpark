@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../login/Loginpage.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class OnboardingScreen extends StatefulWidget {
   final int initialPage;
@@ -77,20 +78,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final imageHeight = (size.height * 0.40).clamp(240.0, 360.0);
 
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.background,
-              AppColors.secondarySurface,
-            ],
-          ),
-        ),
-        child: SafeArea(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
           child: Column(
             children: [
               // Page View for Illustrations and Content
@@ -125,10 +114,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             data.title,
                             style: const TextStyle(
                               fontFamily: 'HelveticaNeue',
-                              fontSize: 24,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.brandContrast,
-                              letterSpacing: 2.0,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                              letterSpacing: 1.6,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -140,11 +129,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             data.subtitle,
                             style: TextStyle(
                               fontFamily: 'HelveticaNeue',
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textPrimary.withValues(alpha: 0.82),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.textPrimary.withValues(alpha: 0.78),
                               height: 1.45,
-                              letterSpacing: 0.3,
+                              letterSpacing: 0.2,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -166,7 +155,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ],
           ),
-        ),
       ),
     );
   }
@@ -246,35 +234,35 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   // Button for Screen 3: "Get Started" Pill Button
   Widget _buildGetStartedButton() {
-    return Container(
-      width: double.infinity,
-      height: 56,
-      decoration: BoxDecoration(
-        color: AppColors.brandPrimary,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.brandPrimary.withValues(alpha: 0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
+    return Pressable(
+      onTap: _goToLogin,
+      child: Container(
+        width: double.infinity,
+        height: 54,
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryBannerGradient,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.72),
+            width: 1.1,
           ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(28),
-          onTap: _goToLogin,
-          child: const Center(
-            child: Text(
-              'Get Started',
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColors.brandContrast,
-                letterSpacing: 0.8,
-              ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.brandPrimary.withValues(alpha: 0.25),
+              blurRadius: 16,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: const Center(
+          child: Text(
+            'Get Started',
+            style: TextStyle(
+              fontFamily: 'HelveticaNeue',
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.brandContrast,
+              letterSpacing: 0.6,
             ),
           ),
         ),

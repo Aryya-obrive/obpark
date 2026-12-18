@@ -251,12 +251,12 @@ class _BookDriverTripCompletedScreenState
               ),
             ),
 
-            // White Rounded Summary & Rating Card
+            // Sage Rounded Summary & Rating Sheet
             Expanded(
               child: Container(
                 width: double.infinity,
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.background,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 ),
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),

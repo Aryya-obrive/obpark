@@ -114,11 +114,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final discountPercent = (((originalPrice - prod.productCost) / originalPrice) * 100).round();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAF9),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
           child: IconButton(

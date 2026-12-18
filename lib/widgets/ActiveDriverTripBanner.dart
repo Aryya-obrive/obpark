@@ -12,6 +12,7 @@ import 'package:ob_park/data/services/active_driver_trip_store.dart';
 import 'package:ob_park/data/services/driver_booking_service.dart';
 import 'package:ob_park/widgets/DriverAvatar.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class ActiveDriverTripBanner extends StatefulWidget {
   const ActiveDriverTripBanner({super.key});
@@ -248,25 +249,11 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
                 ? trip.driverName!.trim()
                 : (isMechanic ? 'OBCREW Mechanic' : 'OBCREW Driver');
 
-        return Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () => _openTrip(trip),
-            borderRadius: BorderRadius.circular(16),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border, width: 1.0),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.10),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
+        return Pressable(
+          onTap: () => _openTrip(trip),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: AppColors.frostedDecoration(borderRadius: 18),
               child: Row(
                 children: [
                   (trip.driverPhotoUrl != null &&
@@ -284,7 +271,7 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
                           width: 38,
                           height: 38,
                           decoration: const BoxDecoration(
-                            color: AppColors.secondarySurface,
+                            color: AppColors.secondarySurfaceBadge,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -349,7 +336,7 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.brandPrimary,
+                      gradient: AppColors.primaryBannerGradient,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -404,7 +391,6 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
                 ],
               ),
             ),
-          ),
         );
       },
     );

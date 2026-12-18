@@ -3,6 +3,7 @@ import 'package:ob_park/data/services/driver_booking_service.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'BookDriverFindingScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class DriverPreferenceOption {
   final String id;
@@ -55,7 +56,6 @@ class _BookDriverPreferenceScreenState
     extends State<BookDriverPreferenceScreen> {
   static const Color primaryDark = AppColors.textPrimary;
   static const Color accentGreen = AppColors.secondarySurface;
-  static const Color borderColor = AppColors.border;
 
   String _selectedPreferenceId = 'sedan';
   final DriverBookingService _bookingService = DriverBookingService();
@@ -152,108 +152,90 @@ class _BookDriverPreferenceScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.brandPrimary,
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: const CustomBackButton(),
+        centerTitle: true,
+        title: const Text(
+          'Choose Driver Preference',
+          style: TextStyle(
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ),
       body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            // Top Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      const CustomBackButton(color: Colors.white),
-                      const Expanded(
-                        child: Text(
-                          'Choose Driver Preference',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.brandContrast,
-                          ),
-                        ),
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          child: Column(
+            children: [
+              const Text(
+                'Select the type of driver you need',
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: _preferences.length,
+                  separatorBuilder: (context, index) => const SizedBox(height: 14),
+                  itemBuilder: (context, index) {
+                    final option = _preferences[index];
+                    final isSelected = _selectedPreferenceId == option.id;
+                    return _buildPreferenceCard(option, isSelected);
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 14),
+
+              // Continue Button
+              Pressable(
+                onTap: _onContinue,
+                child: Container(
+                  width: double.infinity,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    gradient: AppColors.primaryBannerGradient,
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.brandPrimary.withValues(alpha: 0.35),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
                       ),
-                      const SizedBox(width: 48), // Balance leading back button
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Select the type of driver you need',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 12,
-                      color: AppColors.brandContrast,
+                  child: const Center(
+                    child: Text(
+                      'Continue',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.brandContrast,
+                      ),
                     ),
                   ),
-                ],
-              ),
-            ),
-
-            // White Container Card List
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                ),
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: ListView.separated(
-                        itemCount: _preferences.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 14),
-                        itemBuilder: (context, index) {
-                          final option = _preferences[index];
-                          final isSelected = _selectedPreferenceId == option.id;
-                          return _buildPreferenceCard(option, isSelected);
-                        },
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Continue Button
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: _onContinue,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.brandPrimary,
-                          elevation: 2,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: const Text(
-                          'Continue',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.brandContrast,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildPreferenceCard(DriverPreferenceOption option, bool isSelected) {
-    return GestureDetector(
+    return Pressable(
       onTap: () {
         setState(() {
           _selectedPreferenceId = option.id;
@@ -263,22 +245,9 @@ class _BookDriverPreferenceScreenState
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: isSelected ? primaryDark : borderColor,
-            width: isSelected ? 1.5 : 1.0,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: isSelected
-                  ? primaryDark.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.02),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
+        decoration: AppColors.frostedDecoration(
+          selected: isSelected,
+          borderRadius: 18,
         ),
         child: Row(
           children: [

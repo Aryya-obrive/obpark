@@ -39,12 +39,12 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.secondarySurface,
+                            color: AppColors.secondarySurfaceBadge,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
                             Icons.account_balance,
-                            color: AppColors.brandPrimary,
+                            color: AppColors.brandContrast,
                             size: 24,
                           ),
                         ),
@@ -580,7 +580,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                   fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: _selectedTab == 0 ? AppColors.brandPrimary : Colors.grey,
+                  color: _selectedTab == 0 ? AppColors.brandContrast : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -592,7 +592,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                   fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: _selectedTab == 1 ? AppColors.brandPrimary : Colors.grey,
+                  color: _selectedTab == 1 ? AppColors.brandContrast : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -611,7 +611,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
               child: Container(
                 width: MediaQuery.of(context).size.width * 0.45,
                 height: 2,
-                color: AppColors.brandPrimary,
+                color: AppColors.brandContrast,
               ),
             ),
           ],

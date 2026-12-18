@@ -313,7 +313,7 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
       uiSettings: [
         AndroidUiSettings(
           toolbarTitle: 'Crop Profile Photo',
-          toolbarColor: AppColors.brandPrimary,
+          toolbarColor: AppColors.brandContrast,
           toolbarWidgetColor: Colors.white,
           activeControlsWidgetColor: AppColors.brandPrimary,
           cropStyle: CropStyle.circle,
@@ -446,7 +446,7 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: const CustomBackButton(),
         title: const Text(

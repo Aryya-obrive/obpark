@@ -24,9 +24,12 @@ class CustomTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        color: AppColors.frostedFieldFill,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.84),
+          width: 1.1,
+        ),
       ),
       child: Row(
         children: [
@@ -40,16 +43,19 @@ class CustomTextField extends StatelessWidget {
                 hintText: hintText,
                 hintStyle: const TextStyle(
                   fontFamily: 'HelveticaNeue',
-                  color: Colors.black26,
-                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                  fontSize: 15,
                 ),
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               ),
               style: const TextStyle(
                 fontFamily: 'HelveticaNeue',
-                color: Colors.black87,
-                fontSize: 14,
+                color: AppColors.textPrimary,
+                fontSize: 15,
               ),
             ),
           ),

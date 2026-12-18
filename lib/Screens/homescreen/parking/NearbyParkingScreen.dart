@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'ParkingLotScreen.dart';
 import '../../navigation/NavigationScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 import 'package:ob_park/widgets/obpark_loader.dart';
 
 class NearbyParkingScreen extends StatefulWidget {
@@ -81,7 +82,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leading: Padding(
@@ -95,31 +96,40 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
           'Nearby Parking',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
         ),
         actions: [
           Padding(
             padding: const EdgeInsets.all(8.0),
-            child: Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.search, size: 18, color: Colors.black),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => NavigationScreen(
-                        onBackPressed: () => Navigator.pop(context),
-                      ),
+            child: Pressable(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => NavigationScreen(
+                      onBackPressed: () => Navigator.pop(context),
                     ),
-                  );
-                },
+                  ),
+                );
+              },
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.secondarySurfaceBadge,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.72),
+                    width: 1.0,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.search,
+                  size: 18,
+                  color: AppColors.brandContrast,
+                ),
               ),
             ),
           ),
@@ -138,7 +148,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
   }
 
   Widget _buildParkingCard(Map<String, dynamic> spot) {
-    return GestureDetector(
+    return Pressable(
       onTap: () {
         Navigator.push(
           context,
@@ -149,18 +159,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
+        decoration: AppColors.frostedDecoration(borderRadius: 20),
         child: Column(
           children: [
             Padding(
@@ -191,7 +190,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                               child: const Icon(
                                 Icons.local_parking,
                                 size: 36,
-                                color: AppColors.brandPrimary,
+                                color: AppColors.brandContrast,
                               ),
                             );
                           },
@@ -221,7 +220,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                           child: const Icon(
                             Icons.favorite_border,
                             size: 14,
-                            color: AppColors.brandPrimary,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),

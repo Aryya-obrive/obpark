@@ -166,7 +166,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                       _buildBrowseByPriceSliver(cartState, productsAsync),
                       SliverToBoxAdapter(
                         child: SizedBox(
-                          height: MediaQuery.of(context).padding.bottom + 96,
+                          height: MediaQuery.of(context).padding.bottom + 116,
                         ),
                       ), // Clearance for floating Liquid Glass navbar
                     ],
@@ -785,11 +785,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.brandContrast),
-              ),
+              decoration: AppColors.frostedDecoration(borderRadius: 20),
               child: Row(
                 children: [
                   const Icon(Icons.location_on, size: 14, color: AppColors.brandContrast),
@@ -816,11 +812,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
             },
             child: Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border),
-              ),
+              decoration: AppColors.frostedDecoration(borderRadius: 99),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -860,9 +852,12 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.border),
+          color: AppColors.frostedFieldFill,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.84),
+            width: 1.1,
+          ),
         ),
         child: TextField(
           controller: _searchController,
@@ -928,13 +923,9 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                       Container(
                         width: 55,
                         height: 55,
-                        decoration: BoxDecoration(
-                          color: isSelected ? AppColors.brandPrimary : Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isSelected ? AppColors.brandPrimary : AppColors.border,
-                            width: isSelected ? 2 : 1,
-                          ),
+                        decoration: AppColors.frostedDecoration(
+                          selected: isSelected,
+                          borderRadius: 14,
                         ),
                         child: Center(
                           child: Icon(
@@ -1057,11 +1048,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
               );
             },
             child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
+              decoration: AppColors.frostedDecoration(borderRadius: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1269,11 +1256,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                   children: [
                     Expanded(
                       child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.border),
-                        ),
+                        decoration: AppColors.frostedDecoration(borderRadius: 16),
                         child: Center(
                           child: Icon(
                             _getCategoryIcon(cat.slug),
@@ -1432,11 +1415,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                       },
                       child: Container(
                         width: 160,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.border),
-                        ),
+                        decoration: AppColors.frostedDecoration(borderRadius: 18),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1677,11 +1656,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.border),
-                  ),
+                  decoration: AppColors.frostedDecoration(borderRadius: 18),
                   child: Row(
                     children: [
                       ClipRRect(

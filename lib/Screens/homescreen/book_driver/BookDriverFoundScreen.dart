@@ -451,20 +451,19 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.brandPrimary,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           bottom: false,
           child: Column(
             children: [
               // Top Header
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
                 child: Column(
                   children: [
                     Row(
                       children: [
                         CustomBackButton(
-                          color: Colors.white,
                           onPressed:
                               _hasRealBooking ? _goHomeWithActiveTrip : null,
                         ),
@@ -474,34 +473,34 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: 'HelveticaNeue',
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.brandContrast,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
                       const SizedBox(width: 48), // Balance leading back button
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   const Text(
                     "Here's your driver details",
                     style: TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      fontSize: 12,
-                      color: AppColors.brandContrast,
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
 
-            // White Rounded Details Card
+            // Sage Rounded Details Sheet
             Expanded(
               child: Container(
                 width: double.infinity,
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.background,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                   boxShadow: [
                     BoxShadow(

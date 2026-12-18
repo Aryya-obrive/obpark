@@ -178,50 +178,35 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: Stack(
-          children: [
-            // Background Header
-            Container(
-              height: 220,
-              decoration: const BoxDecoration(
-                color: AppColors.brandPrimary,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(30),
-                  bottomRight: Radius.circular(30),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _buildAppBar(context),
+              const SizedBox(height: 12),
+              _buildSearchBar(),
+              const SizedBox(height: 16),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    children: [
+                      _buildMapSection(),
+                      const SizedBox(height: 20),
+                      _buildCategoriesSection(),
+                      const SizedBox(height: 24),
+                      _buildNearbyStationsSection(context),
+                      const SizedBox(height: 30),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SafeArea(
-              child: Column(
-                children: [
-                  _buildAppBar(context),
-                  const SizedBox(height: 16),
-                  _buildSearchBar(),
-                  const SizedBox(height: 16),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: Column(
-                        children: [
-                          _buildMapSection(),
-                          const SizedBox(height: 20),
-                          _buildCategoriesSection(),
-                          const SizedBox(height: 24),
-                          _buildNearbyStationsSection(context),
-                          const SizedBox(height: 30),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -238,9 +223,9 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
             'EV Station Finder',
             style: TextStyle(
               fontFamily: 'HelveticaNeue',
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.brandContrast,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
             ),
           ),
           GestureDetector(
@@ -250,7 +235,12 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
                 MaterialPageRoute(builder: (context) => const EvFiltersScreen()),
               );
             },
-            child: const Icon(Icons.tune, color: Colors.white, size: 28),
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: AppColors.frostedDecoration(borderRadius: 20),
+              child: const Icon(Icons.tune, color: AppColors.brandContrast, size: 22),
+            ),
           ),
         ],
       ),
@@ -263,8 +253,12 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
       child: Container(
         height: 48,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(25),
+          color: AppColors.frostedFieldFill,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.84),
+            width: 1.1,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),

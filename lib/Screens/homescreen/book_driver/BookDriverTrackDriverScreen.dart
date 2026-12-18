@@ -708,7 +708,7 @@ class _BookDriverTrackDriverScreenState
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.brandPrimary,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -720,7 +720,6 @@ class _BookDriverTrackDriverScreenState
                 child: Row(
                   children: [
                     CustomBackButton(
-                      color: Colors.white,
                       onPressed:
                           _hasRealBooking ? _goHomeWithActiveTrip : null,
                     ),
@@ -732,9 +731,9 @@ class _BookDriverTrackDriverScreenState
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: 'HelveticaNeue',
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.brandContrast,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),

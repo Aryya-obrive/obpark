@@ -127,7 +127,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                             ),
                             backgroundColor: Colors.white,
                             side: BorderSide(
-                              color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
+                              color: isSelected ? AppColors.brandContrast : AppColors.frostedDivider,
                             ),
                             onSelected: (val) {
                               if (val) {
@@ -430,7 +430,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leading: Padding(
@@ -474,7 +474,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppColors.brandPrimary),
+                      side: const BorderSide(color: AppColors.brandContrast),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                     ),
                   ),
@@ -644,7 +644,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                                 icon: const Icon(
                                   Icons.check_circle_outline,
                                   size: 16,
-                                  color: AppColors.brandPrimary,
+                                  color: AppColors.brandContrast,
                                 ),
                                 label: const Text(
                                   'Set as Default',
@@ -671,7 +671,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                                 IconButton(
                                   icon: const Icon(
                                     Icons.edit_outlined,
-                                    color: AppColors.brandPrimary,
+                                    color: AppColors.brandContrast,
                                     size: 20,
                                   ),
                                   onPressed: () => _showAddressDialog(existingAddress: item),

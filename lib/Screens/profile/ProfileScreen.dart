@@ -19,6 +19,7 @@ import '../homescreen/notifications/NotificationScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -30,15 +31,15 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: const CustomBackButton(),
         title: const Text(
           "Profile",
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            fontSize: 20,
             color: AppColors.textPrimary,
           ),
         ),
@@ -134,8 +135,8 @@ class ProfileScreen extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
+                    child: Pressable(
+                      onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -143,27 +144,26 @@ class ProfileScreen extends ConsumerWidget {
                           ),
                         );
                       },
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.brandPrimary),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                      child: const Text(
-                        "Vehicle Info",
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textPrimary,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        decoration: AppColors.frostedDecoration(borderRadius: 16),
+                        alignment: Alignment.center,
+                        child: const Text(
+                          "Vehicle Info",
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 14),
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
+                    child: Pressable(
+                      onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -171,91 +171,92 @@ class ProfileScreen extends ConsumerWidget {
                           ),
                         );
                       },
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.brandPrimary),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                      child: const Text(
-                        "Refer & Earn",
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textPrimary,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        decoration: AppColors.frostedDecoration(borderRadius: 16),
+                        alignment: Alignment.center,
+                        child: const Text(
+                          "Refer & Earn",
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 32),
-              // Menu List
-              ProfileMenuItem(icon: Icons.workspace_premium_outlined, title: "Obpark Premium", isCustomIcon: true, onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const ObparkPremiumScreen()));
-              }),
-              ProfileMenuItem(icon: Icons.directions_car_outlined, title: "My Bookings", onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const MyBookingsScreen()));
-              }),
-              ProfileMenuItem(icon: Icons.notifications_outlined, title: "Alert & Notification", onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const NotificationScreen()));
-              }),
-              ProfileMenuItem(
-                icon: Icons.receipt_long_outlined, 
-                title: "My order",
-                onTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const MyOrdersScreen()));
-                },
-              ),
-              ProfileMenuItem(
-                icon: Icons.bookmark_border, 
-                title: "Saved Address",
-                onTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const SavedAddressScreen()));
-                },
-              ),
-              ProfileMenuItem(
-                icon: Icons.credit_card_outlined, 
-                title: "Payment Methods",
-                onTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const PaymentMethodsScreen()));
-                },
-              ),
-              ProfileMenuItem(
-                icon: Icons.settings_outlined, 
-                title: "Settings",
-                onTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const SettingsScreen()));
-                },
-              ),
-              ProfileMenuItem(icon: Icons.circle, title: "About Us", showTrailing: false, onTap: () {
-                launchUrl(Uri.parse('https://obpark.in/about'), mode: LaunchMode.externalApplication);
-              }),
-              ProfileMenuItem(icon: Icons.headset_mic_outlined, title: "Privacy Policy", showTrailing: false, onTap: () {
-                launchUrl(Uri.parse('https://obpark.in/privacy-policy'), mode: LaunchMode.externalApplication);
-              }),
-              const SizedBox(height: 32),
-              // Log Out Button
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () {
-                    _showLogoutBottomSheet(context, ref);
-                  },
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.brandPrimary, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+              const SizedBox(height: 24),
+              // Frosted Menu Card
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                decoration: AppColors.frostedDecoration(borderRadius: 20),
+                child: Column(
+                  children: [
+                    ProfileMenuItem(icon: Icons.workspace_premium_outlined, title: "Obpark Premium", isCustomIcon: true, onTap: () {
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => const ObparkPremiumScreen()));
+                    }),
+                    ProfileMenuItem(icon: Icons.directions_car_outlined, title: "My Bookings", onTap: () {
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => const MyBookingsScreen()));
+                    }),
+                    ProfileMenuItem(icon: Icons.notifications_outlined, title: "Alert & Notification", onTap: () {
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => const NotificationScreen()));
+                    }),
+                    ProfileMenuItem(
+                      icon: Icons.receipt_long_outlined,
+                      title: "My order",
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => const MyOrdersScreen()));
+                      },
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
+                    ProfileMenuItem(
+                      icon: Icons.bookmark_border,
+                      title: "Saved Address",
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => const SavedAddressScreen()));
+                      },
+                    ),
+                    ProfileMenuItem(
+                      icon: Icons.credit_card_outlined,
+                      title: "Payment Methods",
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => const PaymentMethodsScreen()));
+                      },
+                    ),
+                    ProfileMenuItem(
+                      icon: Icons.settings_outlined,
+                      title: "Settings",
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => const SettingsScreen()));
+                      },
+                    ),
+                    ProfileMenuItem(icon: Icons.info_outline_rounded, title: "About Us", showTrailing: false, onTap: () {
+                      launchUrl(Uri.parse('https://obpark.in/about'), mode: LaunchMode.externalApplication);
+                    }),
+                    ProfileMenuItem(icon: Icons.privacy_tip_outlined, title: "Privacy Policy", showTrailing: false, onTap: () {
+                      launchUrl(Uri.parse('https://obpark.in/privacy-policy'), mode: LaunchMode.externalApplication);
+                    }),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              // Log Out Button
+              Pressable(
+                onTap: () => _showLogoutBottomSheet(context, ref),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  decoration: AppColors.frostedDecoration(borderRadius: 20),
+                  alignment: Alignment.center,
                   child: const Text(
                     "Log Out",
                     style: TextStyle(
                       fontFamily: 'HelveticaNeue',
                       fontWeight: FontWeight.w700,
-                      fontSize: 18,
+                      fontSize: 16,
                       color: AppColors.textPrimary,
                     ),
                   ),

@@ -119,7 +119,7 @@ class MyOrdersScreen extends StatelessWidget {
                         );
                       },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.brandPrimary),
+                        side: const BorderSide(color: AppColors.brandContrast),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),

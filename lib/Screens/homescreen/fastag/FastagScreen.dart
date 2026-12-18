@@ -100,7 +100,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                 if (state.isLoading) ...[
                   const SizedBox(height: 16),
                   const LinearProgressIndicator(
-                    color: AppColors.brandPrimary,
+                    color: AppColors.brandContrast,
                     backgroundColor: Color(0xFFE0E7E4),
                     minHeight: 3,
                   ),
@@ -162,17 +162,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
   Widget _buildVehicleSelector() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(borderRadius: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

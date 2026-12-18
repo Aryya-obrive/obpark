@@ -41,6 +41,7 @@ import '../../widgets/obpark_loader.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class ObparkHomeScreen extends ConsumerStatefulWidget {
   const ObparkHomeScreen({super.key});
@@ -590,10 +591,24 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
           children: [
             TweenAnimationBuilder<double>(
               key: ValueKey<int>(_selectedIndex),
-              tween: Tween<double>(begin: 0.90, end: 1.0),
-              duration: const Duration(milliseconds: 180),
+              tween: Tween<double>(begin: 0.0, end: 1.0),
+              duration: const Duration(milliseconds: 260),
               curve: Curves.easeOutCubic,
-              builder: (context, opacity, child) => Opacity(opacity: opacity, child: child!),
+              builder: (context, t, child) {
+                final double scale = 0.97 + 0.03 * t;
+                final double offsetY = (1.0 - t) * 14.0;
+                return Opacity(
+                  opacity: (0.75 + 0.25 * t).clamp(0.0, 1.0),
+                  child: Transform.translate(
+                    offset: Offset(0, offsetY),
+                    child: Transform.scale(
+                      scale: scale,
+                      alignment: Alignment.center,
+                      child: child!,
+                    ),
+                  ),
+                );
+              },
               child: IndexedStack(
                 index: _selectedIndex,
                 children: [
@@ -770,36 +785,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
 
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                      child: RepaintBoundary(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(22),
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    Colors.white.withValues(alpha: 0.62),
-                                    AppColors.secondarySurface.withValues(alpha: 0.48),
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(22),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.78),
-                                  width: 1.2,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.brandContrast.withValues(alpha: 0.06),
-                                    blurRadius: 18,
-                                    offset: const Offset(0, 6),
-                                  ),
-                                ],
-                              ),
-                              child: AnimatedSize(
+                      child: AnimatedSize(
                         duration: const Duration(milliseconds: 300),
                         curve: Curves.easeOutCubic,
                         alignment: Alignment.topCenter,
@@ -811,7 +797,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                   child: AspectRatio(
                                     aspectRatio: 0.92,
                                     child: _buildPngServiceItem(
-                                      'assets/images/service section/echallan.png',
+                                      'assets/images/service section/echallan-Photoroom.png',
                                       label: 'E - Challan',
                                       onTap: () {
                                         Navigator.push(
@@ -829,7 +815,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                   child: AspectRatio(
                                     aspectRatio: 0.92,
                                     child: _buildPngServiceItem(
-                                      'assets/images/service section/Check_PUC_vector_icon_95ceff92.png',
+                                      'assets/images/service section/Check_PUC_vector_icon_95ceff92-Photoroom.png',
                                       label: 'Check PUC',
                                       onTap: () {
                                         Navigator.push(
@@ -847,7 +833,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                   child: AspectRatio(
                                     aspectRatio: 0.92,
                                     child: _buildPngServiceItem(
-                                      'assets/images/service section/FASTag_icon_on_white_background_48899fa7.png',
+                                      'assets/images/service section/FASTag_icon_on_white_background_48899fa7-Photoroom (1).png',
                                       label: 'FASTag',
                                       onTap: () {
                                         Navigator.push(
@@ -865,7 +851,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                   child: AspectRatio(
                                     aspectRatio: 0.92,
                                     child: _buildPngServiceItem(
-                                      'assets/images/service section/Shop_icon_vector_graphic_7547ab58.png',
+                                      'assets/images/service section/Shop_icon_vector_graphic_7547ab58-Photoroom.png',
                                       label: 'Store',
                                       onTap: () {
                                         _setSelectedIndex(3);
@@ -882,7 +868,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                   child: AspectRatio(
                                     aspectRatio: 0.92,
                                     child: _buildPngServiceItem(
-                                      'assets/images/service section/Vehicle_details_icon_design_0f13d8ba.png',
+                                      'assets/images/service section/Vehicle_details_icon_design_0f13d8ba-Photoroom.png',
                                       label: 'Vehicle Details',
                                       onTap: () {
                                         Navigator.push(
@@ -900,7 +886,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                   child: AspectRatio(
                                     aspectRatio: 0.92,
                                     child: _buildPngServiceItem(
-                                      'assets/images/service section/Book_driver_icon_765156c6.png',
+                                      'assets/images/service section/Book_driver_icon_765156c6-Photoroom.png',
                                       label: 'Book Driver',
                                       onTap: () {
                                         Navigator.push(
@@ -918,7 +904,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                   child: AspectRatio(
                                     aspectRatio: 0.92,
                                     child: _buildPngServiceItem(
-                                      'assets/images/service section/Book_mechanic_vector_icon_a940fbb5.png',
+                                      'assets/images/service section/Book_mechanic_vector_icon_a940fbb5-Photoroom.png',
                                       label: 'Book Mechanic',
                                       onTap: () {
                                         Navigator.push(
@@ -950,7 +936,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                           ? KeyedSubtree(
                                               key: const ValueKey('insurance_tile'),
                                               child: _buildPngServiceItem(
-                                                'assets/images/service section/Car_insurance_icon_vector_dba196ff.png',
+                                                'assets/images/service section/Car_insurance_icon_vector_dba196ff-Photoroom.png',
                                                 label: 'Car Insurance',
                                                 onTap: () {
                                                   Navigator.push(
@@ -965,7 +951,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                           : KeyedSubtree(
                                               key: const ValueKey('view_all_tile'),
                                               child: _buildPngServiceItem(
-                                                'assets/images/service section/view more.png',
+                                                'assets/images/service section/view more-Photoroom.png',
                                                 label: 'View All',
                                                 onTap: () {
                                                   setState(() {
@@ -1001,7 +987,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                             child: AspectRatio(
                                               aspectRatio: 0.92,
                                               child: _buildPngServiceItem(
-                                                'assets/images/service section/Car_loan_icon_design_45d199d5.png',
+                                                'assets/images/service section/Car_loan_icon_design_45d199d5-Photoroom.png',
                                                 label: 'Car Loan',
                                                 onTap: () {
                                                   ScaffoldMessenger.of(context).showSnackBar(
@@ -1016,7 +1002,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                             child: AspectRatio(
                                               aspectRatio: 0.92,
                                               child: _buildPngServiceItem(
-                                                'assets/images/service section/ev station.png',
+                                                'assets/images/service section/ev station-Photoroom.png',
                                                 label: 'EV Stations',
                                                 onTap: () {
                                                   Navigator.push(
@@ -1034,7 +1020,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                             child: AspectRatio(
                                               aspectRatio: 0.92,
                                               child: _buildPngServiceItem(
-                                                'assets/images/service section/Minimalist_view_less_icon_3fa4fd33.png',
+                                                'assets/images/service section/Minimalist_view_less_icon_3fa4fd33-Photoroom.png',
                                                 label: 'View Less',
                                                 onTap: () {
                                                   setState(() {
@@ -1054,10 +1040,6 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                           ],
                         ),
                       ),
-                            ),
-                          ),
-                        ),
-                      ),
                     ),
 
                     const SizedBox(height: 22),
@@ -1065,7 +1047,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                     // Pre-Book Parking Spot Button
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                      child: GestureDetector(
+                      child: Pressable(
                         onTap: () {
                           Navigator.push(
                             context,
@@ -1076,29 +1058,29 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                         },
                         child: Container(
                           width: double.infinity,
-                          height: 50,
+                          height: 52,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                              begin: Alignment.centerLeft,
-                              end: Alignment.centerRight,
+                            gradient: AppColors.primaryBannerGradient,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.72),
+                              width: 1.1,
                             ),
-                            borderRadius: BorderRadius.circular(10),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.brandPrimary.withValues(alpha: 0.22),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
+                                color: AppColors.textPrimary.withValues(alpha: 0.08),
+                                blurRadius: 14,
+                                offset: const Offset(0, 5),
                               ),
                             ],
                           ),
-                              child: const Center(
+                          child: const Center(
                             child: Text(
                               'Pre-Book Your Parking',
                               style: TextStyle(
                                 fontFamily: 'HelveticaNeue',
                                 fontSize: 15,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                                 color: AppColors.brandContrast,
                                 letterSpacing: 0.3,
                               ),
@@ -1321,7 +1303,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                       ),
                     ),
 
-                    SizedBox(height: MediaQuery.of(context).padding.bottom + 96),
+                    SizedBox(height: MediaQuery.of(context).padding.bottom + 116),
                           ],
                         ),
                       ),
@@ -1426,21 +1408,33 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                       ),
                       Row(
                         children: [
-                          GestureDetector(
+                          Pressable(
                             onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(builder: (context) => const NotificationScreen()),
                               );
                             },
-                            child: const Icon(
-                              Icons.notifications_none,
-                              color: AppColors.brandContrast,
-                              size: 28,
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: AppColors.secondarySurfaceBadge,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.72),
+                                  width: 1.0,
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.notifications_none_rounded,
+                                color: AppColors.brandContrast,
+                                size: 20,
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 16),
-                          GestureDetector(
+                          const SizedBox(width: 12),
+                          Pressable(
                             onTap: () {
                               Navigator.push(
                                 context,
@@ -1451,9 +1445,12 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
-                                color: AppColors.secondarySurface,
+                                color: AppColors.secondarySurfaceBadge,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: AppColors.border, width: 1.0),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.84),
+                                  width: 1.2,
+                                ),
                               ),
                               child: Stack(
                                 fit: StackFit.expand,
@@ -1504,14 +1501,18 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
               child: Container(
                 height: searchBarHeight,
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(24),
+                  color: AppColors.frostedFieldFill,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.84),
+                    width: 1.1,
+                  ),
                   boxShadow: shrinkPercent < 0.5
                       ? [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.06),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
+                            color: AppColors.textPrimary.withValues(alpha: 0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
                           ),
                         ]
                       : null,
@@ -1846,76 +1847,50 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
   }
 
   Widget _buildPngServiceItem(String assetName, {String? label, VoidCallback? onTap}) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: 0.88),
-            Colors.white.withValues(alpha: 0.62),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.92),
-          width: 1.1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.brandContrast.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap ?? () {},
-          child: label == null
-              ? ClipRRect(
-                  borderRadius: BorderRadius.circular(13),
-                  child: Image.asset(
-                    assetName,
-                    fit: BoxFit.contain,
-                    cacheWidth: 200,
-                  ),
-                )
-              : Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 10, 6, 7),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          child: Image.asset(
-                            assetName,
-                            fit: BoxFit.contain,
-                            cacheWidth: 160,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
+    return Pressable(
+      onTap: onTap ?? () {},
+      child: Container(
+        decoration: AppColors.frostedDecoration(borderRadius: 16),
+        child: label == null
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: Image.asset(
+                  assetName,
+                  fit: BoxFit.contain,
+                  cacheWidth: 200,
                 ),
-        ),
+              )
+            : Padding(
+                padding: const EdgeInsets.fromLTRB(6, 10, 6, 7),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        child: Image.asset(
+                          assetName,
+                          fit: BoxFit.contain,
+                          cacheWidth: 160,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
       ),
     );
   }

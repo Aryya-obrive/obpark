@@ -24,4 +24,51 @@ class AppColors {
   static const Color success = Color(0xFF23865A); // Success
   static const Color warning = Color(0xFFE99A35); // Warning
   static const Color error = Color(0xFFD94B45); // Error
+
+  // Frosted Sage-Glass Helpers
+  static const Color secondarySurfaceBadge = Color(0x38839D92);
+  static const Color frostedDivider = Color(0x52839D92);
+  static const Color frostedFieldFill = Color(0xA6FFFFFF);
+
+  static const LinearGradient primaryBannerGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFD5E24A), Color(0xFFC6D43B)],
+  );
+
+  /// Translucent frosted sage-glass card decoration matching `#D0DDD4`.
+  static BoxDecoration frostedDecoration({
+    bool selected = false,
+    double borderRadius = 20.0,
+  }) {
+    return BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: selected
+            ? [
+                brandPrimary.withValues(alpha: 0.22),
+                Colors.white.withValues(alpha: 0.84),
+              ]
+            : [
+                Colors.white.withValues(alpha: 0.72),
+                const Color(0xFFEAF2EF).withValues(alpha: 0.86),
+              ],
+      ),
+      borderRadius: BorderRadius.circular(borderRadius),
+      border: Border.all(
+        color: selected
+            ? brandContrast
+            : Colors.white.withValues(alpha: 0.84),
+        width: selected ? 1.6 : 1.1,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: textPrimary.withValues(alpha: selected ? 0.10 : 0.06),
+          blurRadius: selected ? 18 : 16,
+          offset: const Offset(0, 6),
+        ),
+      ],
+    );
+  }
 }

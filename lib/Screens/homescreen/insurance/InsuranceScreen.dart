@@ -23,48 +23,33 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Dark Green Curved Background
-          Container(
-            height: 320,
-            decoration: const BoxDecoration(
-              color: AppColors.brandPrimary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(40),
-                bottomRight: Radius.circular(40),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              _buildAppBar(context),
+              const SizedBox(height: 10),
+              _buildHeaderSubtitle(),
+              const SizedBox(height: 20),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: _buildInputCard(),
               ),
-            ),
-          ),
-          SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  _buildAppBar(context),
-                  const SizedBox(height: 16),
-                  _buildHeaderSubtitle(),
-                  const SizedBox(height: 24),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: _buildInputCard(),
-                  ),
-                  const SizedBox(height: 32),
-                  _buildSectionHeader('Exclusive OBPARK Benefits'),
-                  const SizedBox(height: 16),
-                  _buildBenefitsRow(),
-                  const SizedBox(height: 32),
-                  _buildSectionHeader('Renew your insurance in 90 second'),
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: _buildStepperCard(),
-                  ),
-                  const SizedBox(height: 40),
-                ],
+              const SizedBox(height: 32),
+              _buildSectionHeader('Exclusive OBPARK Benefits'),
+              const SizedBox(height: 16),
+              _buildBenefitsRow(),
+              const SizedBox(height: 32),
+              _buildSectionHeader('Renew your insurance in 90 second'),
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: _buildStepperCard(),
               ),
-            ),
+              const SizedBox(height: 40),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -75,22 +60,19 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          CustomBackButton(),
+          const CustomBackButton(),
           const Text(
             'Insurance',
             style: TextStyle(
               fontFamily: 'HelveticaNeue',
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: AppColors.brandContrast,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
             ),
           ),
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
+            decoration: AppColors.frostedDecoration(borderRadius: 20),
             child: const Icon(Icons.headset_mic_outlined, size: 20, color: AppColors.brandContrast),
           ),
         ],
@@ -108,8 +90,9 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
           'CAR INSURANCE • DONE RIGHT',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 12,
-            color: AppColors.brandContrast,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
             letterSpacing: 1.2,
           ),
         ),
@@ -122,17 +105,7 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
   Widget _buildInputCard() {
     return Container(
       padding: const EdgeInsets.all(24.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(borderRadius: 20),
       child: Column(
         children: [
           const Text(
@@ -221,12 +194,8 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
           const SizedBox(height: 24),
           Container(
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-              borderRadius: BorderRadius.circular(12),
+              gradient: AppColors.primaryBannerGradient,
+              borderRadius: BorderRadius.circular(16),
             ),
             child: ElevatedButton(
               onPressed: () {
@@ -332,17 +301,13 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
     return Container(
       width: 110,
       padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+      decoration: AppColors.frostedDecoration(borderRadius: 18),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: const BoxDecoration(
-              color: AppColors.secondarySurface,
+              color: AppColors.secondarySurfaceBadge,
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.percent, color: AppColors.brandContrast, size: 20),
@@ -365,20 +330,16 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
   Widget _buildStepperCard() {
     return Container(
       padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+      decoration: AppColors.frostedDecoration(borderRadius: 18),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _buildStepItem(Icons.article_outlined, 'Select\nPlan'),
-          const Icon(Icons.chevron_right, color: AppColors.border),
+          const Icon(Icons.chevron_right, color: AppColors.textSecondary),
           _buildStepItem(Icons.contactless_outlined, 'Complete\nPayment'),
-          const Icon(Icons.chevron_right, color: AppColors.border),
+          const Icon(Icons.chevron_right, color: AppColors.textSecondary),
           _buildStepItem(Icons.upload_file, 'Upload\nDocuments'),
-          const Icon(Icons.chevron_right, color: AppColors.border),
+          const Icon(Icons.chevron_right, color: AppColors.textSecondary),
           _buildStepItem(Icons.verified_user, 'Policy\nGenerated', isGreen: true),
         ],
       ),
@@ -391,12 +352,12 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: isGreen ? AppColors.secondarySurface : AppColors.background,
+            color: isGreen ? AppColors.brandPrimary.withValues(alpha: 0.35) : AppColors.secondarySurfaceBadge,
             shape: BoxShape.circle,
           ),
           child: Icon(
             iconData,
-            color: isGreen ? AppColors.brandPrimary : AppColors.brandPrimary,
+            color: isGreen ? AppColors.success : AppColors.brandContrast,
             size: 20,
           ),
         ),

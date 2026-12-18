@@ -106,19 +106,8 @@ class BookingCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.all(16),
+      decoration: AppColors.frostedDecoration(borderRadius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -128,8 +117,8 @@ class BookingCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.secondarySurface,
-                  borderRadius: BorderRadius.circular(10),
+                  color: AppColors.secondarySurfaceBadge,
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   _isMechanic ? Icons.build_circle_outlined : Icons.directions_car_outlined,
@@ -182,7 +171,7 @@ class BookingCard extends StatelessWidget {
           ),
 
           const SizedBox(height: 12),
-          Divider(height: 1, color: Colors.grey.shade200),
+          const Divider(height: 1, color: AppColors.frostedDivider),
           const SizedBox(height: 12),
 
           // Pickup / Location

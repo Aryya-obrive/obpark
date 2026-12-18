@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:ob_park/data/services/mechanic_service.dart';
 import 'BookMechanicBookingSummaryScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class DateSlotData {
   final DateTime date;
@@ -129,86 +131,54 @@ class _BookMechanicSelectDateTimeScreenState
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.brandPrimary,
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: const CustomBackButton(),
+        centerTitle: true,
+        title: const Text(
+          'Select Date & Time',
+          style: TextStyle(
+            fontFamily: 'HelveticaNeue',
+            color: AppColors.textPrimary,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
       body: SafeArea(
-        bottom: false,
+        top: false,
         child: Column(
           children: [
-            // Top Header Section
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
-                          Icons.arrow_back,
-                          color: AppColors.brandContrast,
-                          size: 24,
-                        ),
-                      ),
-                      const Expanded(
-                        child: Center(
-                          child: Text(
-                            'Select Date & Time',
-                            style: TextStyle(
-                              fontFamily: 'HelveticaNeue',
-                              color: AppColors.brandContrast,
-                              fontSize: 19,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 48), // Balance back button
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Pick a convenient slot',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      color: AppColors.brandContrast.withOpacity(0.85),
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8.0),
+              child: Text(
+                'Pick a convenient slot',
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ),
-
-            // White Content Body Card Container
             Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(28),
-                    topRight: Radius.circular(28),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(20.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Booking Mode Toggle: Immediate vs Schedule Later
-                            Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF2F6F5),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Booking Mode Toggle: Immediate vs Schedule Later
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: AppColors.frostedDecoration(borderRadius: 16),
                               child: Row(
                                 children: [
                                   Expanded(
-                                    child: GestureDetector(
+                                    child: Pressable(
                                       onTap: () => setState(() => _isImmediate = true),
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -230,7 +200,7 @@ class _BookMechanicSelectDateTimeScreenState
                                     ),
                                   ),
                                   Expanded(
-                                    child: GestureDetector(
+                                    child: Pressable(
                                       onTap: () => setState(() => _isImmediate = false),
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -510,7 +480,7 @@ class _BookMechanicSelectDateTimeScreenState
                     // Continue Button Pinned at Bottom
                     Padding(
                       padding: const EdgeInsets.all(20.0),
-                      child: GestureDetector(
+                      child: Pressable(
                         onTap: () {
                           final DateTime? scheduledDt =
                               _isImmediate ? null : _computeScheduledDateTime();
@@ -554,44 +524,39 @@ class _BookMechanicSelectDateTimeScreenState
                           );
                         },
                         child: Container(
-                          width: double.infinity,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
+                            width: double.infinity,
+                            height: 54,
+                            decoration: BoxDecoration(
+                              gradient: AppColors.primaryBannerGradient,
+                              borderRadius: BorderRadius.circular(18),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.brandPrimary.withValues(alpha: 0.35),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.brandPrimary.withOpacity(0.3),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: const Center(
-                            child: Text(
-                              'Continue',
-                              style: TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.brandContrast,
+                            child: const Center(
+                              child: Text(
+                                'Continue',
+                                style: TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.brandContrast,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
     );
   }
 
@@ -617,22 +582,9 @@ class _BookMechanicSelectDateTimeScreenState
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.brandPrimary : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isSelected ? AppColors.brandContrast : Colors.grey.shade300,
-              width: 1.2,
-            ),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: AppColors.brandPrimary.withValues(alpha: 0.3),
-                      blurRadius: 6,
-                      offset: const Offset(0, 3),
-                    ),
-                  ]
-                : [],
+          decoration: AppColors.frostedDecoration(
+            selected: isSelected,
+            borderRadius: 16,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

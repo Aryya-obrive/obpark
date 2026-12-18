@@ -93,7 +93,7 @@ class _PuccPaymentScreenState extends State<PuccPaymentScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: const CustomBackButton(),
         title: const Text(

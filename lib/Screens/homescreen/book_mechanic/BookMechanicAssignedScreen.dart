@@ -16,6 +16,7 @@ import 'BookMechanicTrackScreen.dart';
 import 'mechanic_cancelled_dialog.dart';
 import '../HomeScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class BookMechanicAssignedScreen extends StatefulWidget {
   final String serviceTitle;
@@ -374,82 +375,63 @@ class _BookMechanicAssignedScreenState
         }
       },
       child: Scaffold(
-      backgroundColor: AppColors.brandPrimary,
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          onPressed: () {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ObparkHomeScreen(),
+              ),
+              (route) => false,
+            );
+          },
+          icon: const Icon(
+            Icons.arrow_back,
+            color: AppColors.textPrimary,
+            size: 24,
+          ),
+        ),
+        centerTitle: true,
+        title: const Text(
+          'Mechanic Assigned',
+          style: TextStyle(
+            fontFamily: 'HelveticaNeue',
+            color: AppColors.textPrimary,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
       body: SafeArea(
-        bottom: false,
+        top: false,
         child: Column(
           children: [
-            // Top Header Section
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: () {
-                          Navigator.pushAndRemoveUntil(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const ObparkHomeScreen(),
-                            ),
-                            (route) => false,
-                          );
-                        },
-                        icon: const Icon(
-                          Icons.arrow_back,
-                          color: AppColors.brandContrast,
-                          size: 24,
-                        ),
-                      ),
-                      const Expanded(
-                        child: Center(
-                          child: Text(
-                            'Mechanic Assigned',
-                            style: TextStyle(
-                              fontFamily: 'HelveticaNeue',
-                              color: AppColors.brandContrast,
-                              fontSize: 19,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 48), // Balance back button
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _status == 'ARRIVED'
-                        ? 'Your mechanic has arrived'
-                        : 'Your mechanic is on the way',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      color: AppColors.brandContrast.withOpacity(0.85),
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Text(
+                _status == 'ARRIVED'
+                    ? 'Your mechanic has arrived'
+                    : 'Your mechanic is on the way',
+                style: const TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ),
-
-            // Main White Container Card Body
             Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(28),
-                    topRight: Radius.circular(28),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(20.0),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                      child: Container(
+                        decoration: AppColors.frostedDecoration(borderRadius: 20),
+                        padding: const EdgeInsets.all(20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -731,11 +713,12 @@ class _BookMechanicAssignedScreenState
                         ),
                       ),
                     ),
+                    ),
 
                     // View Booking Pinned Button at Bottom
                     Padding(
                       padding: const EdgeInsets.all(20.0),
-                      child: GestureDetector(
+                      child: Pressable(
                         onTap: () {
                           Navigator.push(
                             context,
@@ -751,18 +734,14 @@ class _BookMechanicAssignedScreenState
                         },
                         child: Container(
                           width: double.infinity,
-                          height: 52,
+                          height: 54,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
+                            gradient: AppColors.primaryBannerGradient,
+                            borderRadius: BorderRadius.circular(18),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.brandPrimary.withOpacity(0.3),
-                                blurRadius: 10,
+                                color: AppColors.brandPrimary.withValues(alpha: 0.35),
+                                blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
                             ],
@@ -784,7 +763,6 @@ class _BookMechanicAssignedScreenState
                   ],
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -842,14 +820,7 @@ class _BookMechanicAssignedScreenState
         borderRadius: BorderRadius.circular(12),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: Colors.grey.shade300,
-              width: 1.2,
-            ),
-          ),
+          decoration: AppColors.frostedDecoration(borderRadius: 14),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

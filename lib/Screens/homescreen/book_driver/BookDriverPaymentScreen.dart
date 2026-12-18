@@ -3,6 +3,7 @@ import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'BookDriverPreferenceScreen.dart';
 import 'BookDriverConfirmedScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class PaymentMethodItem {
   final String id;
@@ -161,64 +162,46 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.brandPrimary,
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: const CustomBackButton(),
+        centerTitle: true,
+        title: const Text(
+          'Payment',
+          style: TextStyle(
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ),
       body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            // Top Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      const CustomBackButton(color: Colors.white),
-                      const Expanded(
-                        child: Text(
-                          'Payment',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.brandContrast,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 48), // Balance leading back button
-                    ],
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Center(
+                child: Text(
+                  'Choose your preferred payment method',
+                  style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
                   ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Choose your preferred payment method',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 12,
-                      color: AppColors.brandContrast,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // White Rounded Body
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 16,
-                      offset: Offset(0, -4),
-                    ),
-                  ],
                 ),
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                child: Column(
+              ),
+              const SizedBox(height: 18),
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  decoration: AppColors.frostedDecoration(borderRadius: 20),
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 1. Total Payable Row
@@ -327,25 +310,31 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                     ),
 
                     // 4. Pay Button
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: _onPaySecurely,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.brandPrimary,
-                          elevation: 2,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
+                    Pressable(
+                      onTap: _onPaySecurely,
+                      child: Container(
+                        width: double.infinity,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          gradient: AppColors.primaryBannerGradient,
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.brandPrimary.withValues(alpha: 0.35),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                        child: Text(
-                          'Pay ${widget.driverPreference.priceText} Securely',
-                          style: const TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.brandContrast,
+                        child: Center(
+                          child: Text(
+                            'Pay ${widget.driverPreference.priceText} Securely',
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.brandContrast,
+                            ),
                           ),
                         ),
                       ),
@@ -377,6 +366,7 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

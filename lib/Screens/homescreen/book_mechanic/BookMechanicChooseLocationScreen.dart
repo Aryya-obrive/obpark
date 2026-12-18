@@ -12,6 +12,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
 import 'BookMechanicSelectDateTimeScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class BookMechanicChooseLocationScreen extends StatefulWidget {
   final String serviceTitle;
@@ -239,74 +241,45 @@ class _BookMechanicChooseLocationScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.brandPrimary,
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: const CustomBackButton(),
+        centerTitle: true,
+        title: const Text(
+          'Choose Location',
+          style: TextStyle(
+            fontFamily: 'HelveticaNeue',
+            color: AppColors.textPrimary,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
       body: SafeArea(
-        bottom: false,
+        top: false,
         child: Column(
           children: [
-            // Top Header Section
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
-                          Icons.arrow_back,
-                          color: AppColors.brandContrast,
-                          size: 24,
-                        ),
-                      ),
-                      const Expanded(
-                        child: Center(
-                          child: Text(
-                            'Choose Location',
-                            style: TextStyle(
-                              fontFamily: 'HelveticaNeue',
-                              color: AppColors.brandContrast,
-                              fontSize: 19,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 48), // Balance back button
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Where should we come?',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      color: AppColors.brandContrast.withOpacity(0.85),
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8.0),
+              child: Text(
+                'Where should we come?',
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ),
-
-            // Main White Container Card Body
             Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(28),
-                    topRight: Radius.circular(28),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                             // Interactive Google Maps Section
                             Container(
                               height: 220,
@@ -444,11 +417,11 @@ class _BookMechanicChooseLocationScreenState
                                   // Service Address Card Container
                                   Container(
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(14),
+                                      color: AppColors.frostedFieldFill,
+                                      borderRadius: BorderRadius.circular(18),
                                       border: Border.all(
-                                        color: Colors.grey.shade300,
-                                        width: 1.2,
+                                        color: Colors.white.withValues(alpha: 0.84),
+                                        width: 1.1,
                                       ),
                                     ),
                                     padding: const EdgeInsets.all(16),
@@ -514,18 +487,7 @@ class _BookMechanicChooseLocationScreenState
                                     Container(
                                       margin: const EdgeInsets.only(top: 8),
                                       constraints: const BoxConstraints(maxHeight: 200),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(color: Colors.grey.shade300),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withValues(alpha: 0.06),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 3),
-                                          ),
-                                        ],
-                                      ),
+                                      decoration: AppColors.frostedDecoration(borderRadius: 16),
                                       child: ListView.separated(
                                         shrinkWrap: true,
                                         itemCount: _predictions.length,
@@ -607,10 +569,11 @@ class _BookMechanicChooseLocationScreenState
                                       children: [
                                         Container(
                                           decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius: BorderRadius.circular(12),
+                                            color: AppColors.frostedFieldFill,
+                                            borderRadius: BorderRadius.circular(16),
                                             border: Border.all(
-                                              color: Colors.grey.shade300,
+                                              color: Colors.white.withValues(alpha: 0.84),
+                                              width: 1.1,
                                             ),
                                           ),
                                           padding: const EdgeInsets.symmetric(
@@ -719,7 +682,7 @@ class _BookMechanicChooseLocationScreenState
                     // Continue Button Pinned at Bottom
                     Padding(
                       padding: const EdgeInsets.all(20.0),
-                      child: GestureDetector(
+                      child: Pressable(
                         onTap: () {
                           final addr = _addressController.text.trim();
                           Navigator.push(
@@ -747,18 +710,14 @@ class _BookMechanicChooseLocationScreenState
                         },
                         child: Container(
                           width: double.infinity,
-                          height: 52,
+                          height: 54,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
+                            gradient: AppColors.primaryBannerGradient,
+                            borderRadius: BorderRadius.circular(18),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.brandPrimary.withOpacity(0.3),
-                                blurRadius: 10,
+                                color: AppColors.brandPrimary.withValues(alpha: 0.35),
+                                blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
                             ],
@@ -780,7 +739,6 @@ class _BookMechanicChooseLocationScreenState
                   ],
                 ),
               ),
-            ),
           ],
         ),
       ),

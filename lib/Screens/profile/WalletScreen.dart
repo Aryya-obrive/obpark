@@ -158,7 +158,7 @@ class _WalletScreenState extends State<WalletScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leading: const CustomBackButton(),
@@ -166,9 +166,9 @@ class _WalletScreenState extends State<WalletScreen> {
           'Wallet',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF000000),
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -268,11 +268,7 @@ class _WalletScreenState extends State<WalletScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
+      decoration: AppColors.frostedDecoration(borderRadius: 18),
       child: Column(
         children: [
           Row(
@@ -282,18 +278,18 @@ class _WalletScreenState extends State<WalletScreen> {
                 tx['title'],
                 style: const TextStyle(
                   fontFamily: 'HelveticaNeue',
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               Text(
                 '${tx['isAddition'] ? '+' : '-'} ₹${tx['amount'].toStringAsFixed(2)}',
                 style: const TextStyle(
                   fontFamily: 'HelveticaNeue',
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF008000),
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.success,
                 ),
               ),
             ],
@@ -306,16 +302,16 @@ class _WalletScreenState extends State<WalletScreen> {
                 tx['date'],
                 style: const TextStyle(
                   fontFamily: 'HelveticaNeue',
-                  fontSize: 12,
-                  color: Colors.grey,
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
                 ),
               ),
               Text(
                 'Balance ₹${tx['balanceAfter'].toStringAsFixed(2)}',
                 style: const TextStyle(
                   fontFamily: 'HelveticaNeue',
-                  fontSize: 12,
-                  color: Colors.grey,
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],

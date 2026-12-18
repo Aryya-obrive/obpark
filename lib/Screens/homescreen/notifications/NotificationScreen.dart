@@ -4,6 +4,7 @@ import '../../../../providers/notification_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import '../../profile/MyOrdersScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
@@ -50,15 +51,35 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                 children: [
                   CustomBackButton(),
                   const Text(
-                    'Notification',
+                    'Notifications',
                     style: TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(width: 40),
+                  if (notifications.isNotEmpty)
+                    Pressable(
+                      onTap: () {
+                        ref.read(notificationProvider.notifier).clearAll();
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: AppColors.frostedDecoration(borderRadius: 14),
+                        child: const Text(
+                          'Clear All',
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.brandContrast,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    const SizedBox(width: 40),
                 ],
               ),
             ),
@@ -128,13 +149,13 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                             Container(
                               padding: const EdgeInsets.all(20),
                               decoration: const BoxDecoration(
-                                color: AppColors.secondarySurface,
+                                color: AppColors.secondarySurfaceBadge,
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
                                 Icons.notifications_none_rounded,
                                 size: 40,
-                                color: AppColors.brandPrimary,
+                                color: AppColors.brandContrast,
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -162,100 +183,88 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                         ),
                       ),
                     )
-                  : Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey.shade200),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: ListView.separated(
-                          padding: EdgeInsets.zero,
-                          itemCount: notifications.length,
-                          separatorBuilder: (context, index) => Divider(
-                            height: 1,
-                            color: Colors.grey.shade200,
-                          ),
-                          itemBuilder: (context, index) {
-                            final notification = notifications[index];
-                            return InkWell(
-                              onTap: () {
-                                ref
-                                    .read(notificationProvider.notifier)
-                                    .markAsRead(notification.id);
-                                if (notification.type == 'order') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const MyOrdersScreen(),
-                                    ),
-                                  );
-                                }
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(16),
-                                color: notification.isRead
-                                    ? Colors.white
-                                    : AppColors.secondarySurface,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(12),
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.secondarySurface,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        _iconForType(notification.type),
-                                        color: AppColors.brandPrimary,
-                                        size: 20,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 16),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            notification.title,
-                                            style: const TextStyle(
-                                              fontFamily: 'HelveticaNeue',
-                                              fontSize: 13.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.textPrimary,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 6),
-                                          Text(
-                                            notification.description,
-                                            style: TextStyle(
-                                              fontFamily: 'HelveticaNeue',
-                                              fontSize: 12,
-                                              color: Colors.grey.shade700,
-                                              height: 1.4,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      notification.time,
-                                      style: const TextStyle(
-                                        fontFamily: 'HelveticaNeue',
-                                        fontSize: 11,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                  ],
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                      itemCount: notifications.length,
+                      separatorBuilder: (context, index) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final notification = notifications[index];
+                        return Pressable(
+                          onTap: () {
+                            ref
+                                .read(notificationProvider.notifier)
+                                .markAsRead(notification.id);
+                            if (notification.type == 'order') {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const MyOrdersScreen(),
                                 ),
-                              ),
-                            );
+                              );
+                            }
                           },
-                        ),
-                      ),
+                          child: Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: AppColors.frostedDecoration(
+                              selected: !notification.isRead,
+                              borderRadius: 20,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(11),
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.secondarySurfaceBadge,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    _iconForType(notification.type),
+                                    color: AppColors.brandContrast,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        notification.title,
+                                        style: const TextStyle(
+                                          fontFamily: 'HelveticaNeue',
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        notification.description,
+                                        style: const TextStyle(
+                                          fontFamily: 'HelveticaNeue',
+                                          fontSize: 13,
+                                          color: AppColors.textSecondary,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  notification.time,
+                                  style: const TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
             ),
           ],

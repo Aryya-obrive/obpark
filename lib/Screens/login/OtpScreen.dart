@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/pressable.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:async';
@@ -221,12 +222,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 children: List.generate(6, (index) {
                   return Container(
                     margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: 42,
-                    height: 50,
-                    decoration: const BoxDecoration(
-                      color: AppColors.border,
-                      shape: BoxShape.circle,
-                    ),
+                    width: 44,
+                    height: 52,
+                    decoration: AppColors.frostedDecoration(borderRadius: 16),
                     child: Center(
                       child: TextField(
                         autofocus: index == 0,
@@ -311,34 +309,53 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               const SizedBox(height: 16),
 
               // Verify Button
-              Container(
-                width: double.infinity,
-                height: 49,
-                decoration: BoxDecoration(
-                  color: AppColors.secondarySurface,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: _isVerifying ? null : () {
-                      if (_controllers.every((c) => c.text.isNotEmpty)) {
-                        _verifyOtp();
-                      }
-                    },
-                    child: Center(
-                      child: Text(
-                        _isVerifying ? 'Verifying...' : 'Verify',
-                        style: const TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                          letterSpacing: 0.25,
-                        ),
-                      ),
+              Pressable(
+                enabled: !_isVerifying,
+                onTap: _isVerifying
+                    ? null
+                    : () {
+                        if (_controllers.every((c) => c.text.isNotEmpty)) {
+                          _verifyOtp();
+                        }
+                      },
+                child: Container(
+                  width: double.infinity,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    gradient: AppColors.primaryBannerGradient,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.70),
+                      width: 1.1,
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.textPrimary.withValues(alpha: 0.08),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: _isVerifying
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.brandContrast,
+                            ),
+                          )
+                        : const Text(
+                            'Verify',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.brandContrast,
+                              letterSpacing: 0.25,
+                            ),
+                          ),
                   ),
                 ),
               ),

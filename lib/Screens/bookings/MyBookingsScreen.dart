@@ -7,6 +7,7 @@ import '../homescreen/book_driver/BookDriverPreferenceScreen.dart';
 import '../homescreen/book_mechanic/BookMechanicFindingScreen.dart';
 import 'widgets/BookingCard.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class MyBookingsScreen extends StatefulWidget {
   final VoidCallback? onBackPressed;
@@ -205,7 +206,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
@@ -221,13 +222,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
             fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          Pressable(
             onTap: () {
               setState(() {
                 _showSearch = !_showSearch;
@@ -239,8 +239,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
+                  color: AppColors.secondarySurfaceBadge,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.72),
+                    width: 1.0,
+                  ),
                 ),
                 child: Icon(
                   _showSearch ? Icons.close : Icons.search,
@@ -257,18 +261,14 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20.0, 4.0, 20.0, 8.0),
             child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(24),
-              ),
+              decoration: AppColors.frostedDecoration(borderRadius: 24),
               padding: const EdgeInsets.all(4),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(_tabs.length, (index) {
                   final isSelected = _selectedTabIndex == index;
                   return Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
+                    child: Pressable(
                       onTap: () {
                         if (_selectedTabIndex != index) {
                           setState(() {
@@ -277,11 +277,11 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                         }
                       },
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 140),
+                        duration: const Duration(milliseconds: 160),
                         curve: Curves.easeOut,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        padding: const EdgeInsets.symmetric(vertical: 11),
                         decoration: BoxDecoration(
-                          color: isSelected ? AppColors.brandPrimary : Colors.transparent,
+                          gradient: isSelected ? AppColors.primaryBannerGradient : null,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         alignment: Alignment.center,
@@ -290,8 +290,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                           style: TextStyle(
                             fontFamily: 'HelveticaNeue',
                             fontSize: 14,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            color: isSelected ? AppColors.brandContrast : Colors.grey,
+                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                            color: isSelected ? AppColors.brandContrast : AppColors.textSecondary,
                           ),
                         ),
                       ),
@@ -392,7 +392,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                                   20,
                                   12,
                                   20,
-                                  MediaQuery.of(context).padding.bottom + 96,
+                                  MediaQuery.of(context).padding.bottom + 116,
                                 ),
                                 itemCount: bookings.length,
                                 itemBuilder: (context, index) {

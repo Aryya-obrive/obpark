@@ -93,51 +93,36 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: Stack(
-          children: [
-            // Background Header Card (Matches EvStationFinderScreen style)
-            Container(
-              height: 220,
-              decoration: const BoxDecoration(
-                color: AppColors.brandPrimary,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(30),
-                  bottomRight: Radius.circular(30),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _buildHeaderRow(context),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: _buildSearchBar(context),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildMapCard(),
+                      _buildServicesSection(context),
+                      _buildTopPicksSection(context),
+                      const SizedBox(height: 30), // spacer before the fixed bottom button padding
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SafeArea(
-              child: Column(
-                children: [
-                  _buildHeaderRow(context),
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: _buildSearchBar(context),
-                  ),
-                  const SizedBox(height: 20),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildMapCard(),
-                          _buildServicesSection(context),
-                          _buildTopPicksSection(context),
-                          const SizedBox(height: 30), // spacer before the fixed bottom button padding
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         bottomNavigationBar: _buildFixedBottomButton(),
       ),
@@ -155,13 +140,13 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
             'Car Services Near You',
             style: TextStyle(
               fontFamily: 'HelveticaNeue',
-              fontSize: 18,
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+              fontSize: 20,
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.tune, color: Colors.white, size: 24),
+            icon: const Icon(Icons.tune, color: AppColors.brandContrast, size: 24),
             onPressed: () {
               Navigator.push(
                 context,
@@ -178,8 +163,12 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 2.0),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
+        color: AppColors.frostedFieldFill,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.84),
+          width: 1.1,
+        ),
       ),
       child: Row(
         children: [

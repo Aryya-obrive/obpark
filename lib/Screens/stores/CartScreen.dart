@@ -105,18 +105,14 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             'My Cart',
             style: TextStyle(
               fontFamily: 'HelveticaNeue',
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.border),
-            ),
+            decoration: AppColors.frostedDecoration(borderRadius: 99),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
