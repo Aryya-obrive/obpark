@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'BookMechanicVehicleDetailsScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ServiceItemData {
   final String title;
@@ -23,7 +24,7 @@ class BookMechanicScreen extends StatefulWidget {
 class _BookMechanicScreenState extends State<BookMechanicScreen> {
   final TextEditingController _searchController = TextEditingController();
 
-  static const Color primaryDark = Color(0xFF074139);
+  static const Color primaryDark = AppColors.textPrimary;
 
   final List<ServiceItemData> _popularServices = const [
     ServiceItemData(
@@ -96,7 +97,7 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: primaryDark,
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -112,7 +113,7 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
                         onPressed: () => Navigator.pop(context),
                         icon: const Icon(
                           Icons.arrow_back,
-                          color: Colors.white,
+                          color: AppColors.brandContrast,
                           size: 24,
                         ),
                       ),
@@ -121,8 +122,8 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
                           child: Text(
                             'Select Service',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              color: Colors.white,
+                              fontFamily: 'HelveticaNeue',
+                              color: AppColors.brandContrast,
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
@@ -136,8 +137,8 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
                   Text(
                     'What does your car need?',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white.withOpacity(0.85),
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast.withOpacity(0.85),
                       fontSize: 13,
                     ),
                   ),
@@ -191,6 +192,10 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
                               size: 24,
                             ),
                             border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            filled: false,
                             contentPadding: EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 14,
@@ -205,7 +210,7 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
                       const Text(
                         'Popular Services',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: primaryDark,
@@ -252,7 +257,7 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
                       const Text(
                         'More Services',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: primaryDark,
@@ -328,7 +333,7 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
                 service.title,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13.5,
                   fontWeight: FontWeight.bold,
                   color: primaryDark,

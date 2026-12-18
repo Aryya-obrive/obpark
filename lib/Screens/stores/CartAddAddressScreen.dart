@@ -7,6 +7,7 @@ import '../../providers/cart_provider.dart';
 import '../../providers/store_provider.dart';
 import '../../providers/user_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CartAddAddressScreen extends ConsumerStatefulWidget {
   final String? initialAddress;
@@ -112,7 +113,7 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: AppColors.background,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -121,10 +122,10 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
         title: const Text(
           'Add Address',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         leading: const CustomBackButton(),
@@ -134,7 +135,7 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
           // Background Google Map
           Positioned.fill(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFF00392F)))
+                ? const Center(child: CircularProgressIndicator(color: AppColors.brandContrast))
                 : GoogleMap(
                     initialCameraPosition: CameraPosition(
                       target: _currentPosition != null
@@ -185,9 +186,9 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                         const Text(
                           'Enter complete address',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         GestureDetector(
@@ -195,10 +196,10 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: const BoxDecoration(
-                              color: Color(0xFF00392F),
+                              color: AppColors.brandPrimary,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.close, size: 12, color: Colors.white),
+                            child: const Icon(Icons.close, size: 12, color: AppColors.brandContrast),
                           ),
                         ),
                       ],
@@ -207,7 +208,7 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.location_on, color: Color(0xFF00392F), size: 20),
+                        const Icon(Icons.location_on, color: AppColors.brandContrast, size: 20),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -217,9 +218,9 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                                 Text(
                                   _addressController.text,
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 12,
-                                    color: Color(0xFF00392F),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -227,18 +228,18 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                                   Text(
                                     _cityStateController.text,
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 10,
-                                      color: Color(0xFF888888),
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                               ] else ...[
                                 TextField(
                                   controller: _addressController,
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 12,
-                                    color: Color(0xFF00392F),
+                                    color: AppColors.textPrimary,
                                   ),
                                   decoration: const InputDecoration(
                                     isDense: true,
@@ -251,9 +252,9 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                                 TextField(
                                   controller: _cityStateController,
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 10,
-                                    color: Color(0xFF888888),
+                                    color: AppColors.textSecondary,
                                   ),
                                   decoration: const InputDecoration(
                                     isDense: true,
@@ -270,7 +271,7 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                         IconButton(
                           icon: Icon(
                             _isEditingAddress ? Icons.check : Icons.edit_outlined,
-                            color: const Color(0xFF00392F),
+                            color: AppColors.brandPrimary,
                             size: 18,
                           ),
                           padding: EdgeInsets.zero,
@@ -299,9 +300,9 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                     const Text(
                       'Save Address as',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -321,7 +322,7 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                       child: Container(
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                           ),
@@ -385,10 +386,10 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                           child: const Text(
                             'Save Address',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: Colors.white,
+                              color: AppColors.brandContrast,
                             ),
                           ),
                         ),
@@ -416,16 +417,16 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
           Text(
             text,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
-              color: Color(0xFF555555),
+              color: AppColors.textSecondary,
             ),
           ),
           if (isRequired)
             const Text(
               ' *',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 12,
                 color: Colors.red,
               ),
@@ -438,26 +439,30 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
   Widget _buildTextField(TextEditingController controller, String hint, {TextInputType keyboardType = TextInputType.text}) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF9F9F9),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
         style: const TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontSize: 12,
-          color: Color(0xFF00392F),
+          color: AppColors.textPrimary,
         ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 12,
-            color: Color(0xFFAAAAAA),
+            color: AppColors.textSecondary,
           ),
           border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          filled: false,
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
@@ -475,17 +480,17 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF00392F) : Colors.white,
+          color: isSelected ? AppColors.brandPrimary : Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: isSelected ? const Color(0xFF00392F) : const Color(0xFFEEEEEE)),
+          border: Border.all(color: isSelected ? AppColors.brandPrimary : AppColors.border),
         ),
         child: Text(
           type,
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 10,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? Colors.white : const Color(0xFF00392F),
+            color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
           ),
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../providers/user_provider.dart';
@@ -17,6 +18,7 @@ import '../bookings/MyBookingsScreen.dart';
 import '../homescreen/notifications/NotificationScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -26,23 +28,24 @@ class ProfileScreen extends ConsumerWidget {
     final userState = ref.watch(userProvider);
     
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         leading: const CustomBackButton(),
         title: const Text(
           "Profile",
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         centerTitle: true,
       ),
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -66,7 +69,7 @@ class ProfileScreen extends ConsumerWidget {
                     height: 100,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color(0xFFEAF8F5),
+                      color: AppColors.secondarySurface,
                     ),
                     // Letter placeholder always renders underneath; the photo
                     // (if any) paints on top of it. If the image file/URL fails
@@ -78,10 +81,10 @@ class ProfileScreen extends ConsumerWidget {
                           child: Text(
                             userState.name.isNotEmpty ? userState.name[0].toUpperCase() : "?",
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 40,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF00392F),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -106,10 +109,10 @@ class ProfileScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
-                      color: Color(0xFF00392F),
+                      color: AppColors.brandPrimary,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.edit, size: 16, color: Colors.white),
+                    child: const Icon(Icons.edit, size: 16, color: AppColors.brandContrast),
                   ),
                 ],
               ),
@@ -119,7 +122,7 @@ class ProfileScreen extends ConsumerWidget {
               Text(
                 userState.name.isNotEmpty ? userState.name : 'User',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontWeight: FontWeight.w700,
                   fontSize: 20,
                   color: Colors.black,
@@ -141,7 +144,7 @@ class ProfileScreen extends ConsumerWidget {
                         );
                       },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF00392F)),
+                        side: const BorderSide(color: AppColors.brandPrimary),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -150,9 +153,9 @@ class ProfileScreen extends ConsumerWidget {
                       child: const Text(
                         "Vehicle Info",
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -169,7 +172,7 @@ class ProfileScreen extends ConsumerWidget {
                         );
                       },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF00392F)),
+                        side: const BorderSide(color: AppColors.brandPrimary),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -178,9 +181,9 @@ class ProfileScreen extends ConsumerWidget {
                       child: const Text(
                         "Refer & Earn",
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -241,7 +244,7 @@ class ProfileScreen extends ConsumerWidget {
                     _showLogoutBottomSheet(context, ref);
                   },
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF00392F), width: 1.5),
+                    side: const BorderSide(color: AppColors.brandPrimary, width: 1.5),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),
@@ -250,10 +253,10 @@ class ProfileScreen extends ConsumerWidget {
                   child: const Text(
                     "Log Out",
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontWeight: FontWeight.w700,
                       fontSize: 18,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -265,7 +268,7 @@ class ProfileScreen extends ConsumerWidget {
                 child: const Text(
                   'Delete Account',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                     color: Colors.red,
@@ -284,30 +287,21 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   void _showLogoutBottomSheet(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) {
         return Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 24),
               const Text(
                 "Are you sure you want to logout?",
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
                   color: Colors.black,
@@ -324,7 +318,7 @@ class ProfileScreen extends ConsumerWidget {
                       },
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: Colors.transparent),
-                        backgroundColor: const Color(0xFFF5F5F5),
+                        backgroundColor: AppColors.background,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -333,7 +327,7 @@ class ProfileScreen extends ConsumerWidget {
                       child: const Text(
                         "Cancel",
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontWeight: FontWeight.w500,
                           fontSize: 16,
                           color: Colors.black,
@@ -355,7 +349,7 @@ class ProfileScreen extends ConsumerWidget {
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF00392F),
+                        backgroundColor: AppColors.brandPrimary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -365,10 +359,10 @@ class ProfileScreen extends ConsumerWidget {
                       child: const Text(
                         "Yes Logout",
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontWeight: FontWeight.w500,
                           fontSize: 16,
-                          color: Colors.white,
+                          color: AppColors.brandContrast,
                         ),
                       ),
                     ),
@@ -384,32 +378,23 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   void _showDeleteAccountDialog(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) {
         return Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 24),
               const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 48),
               const SizedBox(height: 12),
               const Text(
                 "Delete Account?",
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
                   color: Colors.red,
@@ -420,7 +405,7 @@ class ProfileScreen extends ConsumerWidget {
               const Text(
                 "This action is permanent and cannot be undone. All your data, bookings, and rewards will be deleted.",
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontWeight: FontWeight.w400,
                   fontSize: 12,
                   color: Colors.black54,
@@ -435,7 +420,7 @@ class ProfileScreen extends ConsumerWidget {
                       onPressed: () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: Colors.transparent),
-                        backgroundColor: const Color(0xFFF5F5F5),
+                        backgroundColor: AppColors.background,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -444,7 +429,7 @@ class ProfileScreen extends ConsumerWidget {
                       child: const Text(
                         "Cancel",
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontWeight: FontWeight.w500,
                           fontSize: 16,
                           color: Colors.black,
@@ -482,7 +467,7 @@ class ProfileScreen extends ConsumerWidget {
                       child: const Text(
                         "Delete",
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontWeight: FontWeight.w500,
                           fontSize: 16,
                           color: Colors.white,

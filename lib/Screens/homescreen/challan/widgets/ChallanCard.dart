@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../ChallanInfo.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ChallanCard extends StatelessWidget {
   final ChallanInfo challan;
@@ -40,7 +41,7 @@ class ChallanCard extends StatelessWidget {
                     const Text(
                       'CHALLAN NO.',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         color: Colors.grey,
                         fontSize: 9,
                         letterSpacing: 1,
@@ -50,7 +51,7 @@ class ChallanCard extends StatelessWidget {
                     Text(
                       c.challanNumber,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         color: Colors.black,
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
@@ -67,7 +68,7 @@ class ChallanCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: Color(0xFFEDEDED)),
+          const Divider(height: 1, color: AppColors.border),
           const SizedBox(height: 12),
           // Offence
           _detailLine(Icons.speed, 'Offence', c.offenseDetails),
@@ -81,14 +82,14 @@ class ChallanCard extends StatelessWidget {
                     (o) => Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8F6F3),
+                        color: AppColors.secondarySurface,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         o,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          color: Color(0xFF00392F),
+                          fontFamily: 'HelveticaNeue',
+                          color: AppColors.textPrimary,
                           fontSize: 10,
                         ),
                       ),
@@ -103,7 +104,7 @@ class ChallanCard extends StatelessWidget {
             _detailLine(Icons.location_on_outlined, 'Location', location),
           ],
           const SizedBox(height: 12),
-          const Divider(height: 1, color: Color(0xFFEDEDED)),
+          const Divider(height: 1, color: AppColors.border),
           const SizedBox(height: 10),
           // Footer: date + amount
           Row(
@@ -112,14 +113,14 @@ class ChallanCard extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 formatDate(c.date),
-                style: const TextStyle(fontFamily: 'Microgramma', color: Colors.grey, fontSize: 12),
+                style: const TextStyle(fontFamily: 'HelveticaNeue', color: Colors.grey, fontSize: 12),
               ),
               const Spacer(),
               Text(
                 '₹${formatAmount(c.amount)}',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  color: c.isPaid ? Colors.green.shade700 : const Color(0xFF00392F),
+                  fontFamily: 'HelveticaNeue',
+                  color: c.isPaid ? Colors.green.shade700 : AppColors.brandPrimary,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
@@ -137,8 +138,8 @@ class ChallanCard extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.all(8),
-          decoration: const BoxDecoration(color: Color(0xFFE8F6F3), shape: BoxShape.circle),
-          child: Icon(icon, color: const Color(0xFF00392F), size: 16),
+          decoration: const BoxDecoration(color: AppColors.secondarySurface, shape: BoxShape.circle),
+          child: Icon(icon, color: AppColors.brandContrast, size: 16),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -148,7 +149,7 @@ class ChallanCard extends StatelessWidget {
               Text(
                 label.toUpperCase(),
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   color: Colors.grey,
                   fontSize: 9,
                   letterSpacing: 0.8,
@@ -158,7 +159,7 @@ class ChallanCard extends StatelessWidget {
               Text(
                 value.isEmpty ? '—' : value,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   color: Colors.black87,
                   fontSize: 12.5,
                   height: 1.35,
@@ -181,7 +182,7 @@ class ChallanCard extends StatelessWidget {
       child: Text(
         isPaid ? 'PAID' : 'UNPAID',
         style: TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           color: isPaid ? Colors.green.shade700 : Colors.red,
           fontWeight: FontWeight.bold,
           fontSize: 10,
@@ -201,8 +202,8 @@ class ChallanCard extends StatelessWidget {
       child: const Text(
         'COURT',
         style: TextStyle(
-          fontFamily: 'Microgramma',
-          color: Color(0xFFE65100),
+          fontFamily: 'HelveticaNeue',
+          color: AppColors.warning,
           fontWeight: FontWeight.bold,
           fontSize: 9,
           letterSpacing: 0.5,

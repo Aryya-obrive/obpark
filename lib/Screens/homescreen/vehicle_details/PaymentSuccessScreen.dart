@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'PolicyReceiptScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PaymentSuccessScreen extends StatelessWidget {
   final String carNumber;
@@ -16,13 +17,13 @@ class PaymentSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           Container(
             height: 320,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -75,7 +76,7 @@ class PaymentSuccessScreen extends StatelessWidget {
           const Text(
             'Vehicle owner details',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
               color: Colors.white,
@@ -98,19 +99,19 @@ class PaymentSuccessScreen extends StatelessWidget {
     return const Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
         SizedBox(width: 8),
         Text(
           'DONE RIGHT', // Shortened slightly based on screenshot or keeping full
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 10,
-            color: Colors.white,
+            color: AppColors.brandContrast,
             letterSpacing: 1.5,
           ),
         ),
         SizedBox(width: 8),
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
       ],
     );
   }
@@ -134,10 +135,10 @@ class PaymentSuccessScreen extends StatelessWidget {
           const Text(
             'Congratulations!',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -146,7 +147,7 @@ class PaymentSuccessScreen extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.w500,
               height: 1.4,
             ),
@@ -160,7 +161,7 @@ class PaymentSuccessScreen extends StatelessWidget {
               shape: BoxShape.circle,
               color: Colors.white,
             ),
-            child: const Icon(Icons.security, size: 70, color: Color(0xFF00A95D)),
+            child: const Icon(Icons.security, size: 70, color: AppColors.success),
           ),
           
           const SizedBox(height: 24),
@@ -179,14 +180,14 @@ class PaymentSuccessScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00392F),
+                    color: AppColors.brandPrimary,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: const Text(
                     'IND',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -197,7 +198,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                   child: Text(
                     carNumber.isEmpty ? 'HP21011234' : carNumber,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.0,
@@ -238,7 +239,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                   height: 50,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                      colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     ),
@@ -269,7 +270,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.brandContrast,
                       ),
                     ),
                   ),
@@ -280,7 +281,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                   height: 50,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                      colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     ),
@@ -302,7 +303,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.brandContrast,
                       ),
                     ),
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/EvStationModel.dart';
 import 'EvHistoryScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class EvSessionSummaryScreen extends StatefulWidget {
   final EvStationModel station;
@@ -23,7 +24,7 @@ class _EvSessionSummaryScreenState extends State<EvSessionSummaryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF00392F), // Dark green background at top
+      backgroundColor: AppColors.brandPrimary, // Dark green background at top
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -51,10 +52,10 @@ class _EvSessionSummaryScreenState extends State<EvSessionSummaryScreen> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -87,10 +88,10 @@ class _EvSessionSummaryScreenState extends State<EvSessionSummaryScreen> {
                                 child: Text(
                                   'Total Cost',
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF00392F),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                               ),
@@ -98,10 +99,10 @@ class _EvSessionSummaryScreenState extends State<EvSessionSummaryScreen> {
                               Text(
                                 '₹${widget.amount.toStringAsFixed(2)}',
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF00392F),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ],
@@ -117,7 +118,7 @@ class _EvSessionSummaryScreenState extends State<EvSessionSummaryScreen> {
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFAFAFA),
+                            color: AppColors.background,
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Column(
@@ -145,7 +146,7 @@ class _EvSessionSummaryScreenState extends State<EvSessionSummaryScreen> {
                                       child: Icon(
                                         Icons.star,
                                         size: 40,
-                                        color: index < _rating ? const Color(0xFF00A95D) : Colors.grey.shade300,
+                                        color: index < _rating ? AppColors.success : Colors.grey.shade300,
                                       ),
                                     ),
                                   );
@@ -155,10 +156,10 @@ class _EvSessionSummaryScreenState extends State<EvSessionSummaryScreen> {
                               Text(
                                 _getRatingText(),
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF00A95D),
+                                  color: AppColors.success,
                                 ),
                               ),
                             ],
@@ -173,7 +174,7 @@ class _EvSessionSummaryScreenState extends State<EvSessionSummaryScreen> {
                           height: 50,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             ),
@@ -195,7 +196,7 @@ class _EvSessionSummaryScreenState extends State<EvSessionSummaryScreen> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppColors.brandContrast,
                               ),
                             ),
                           ),
@@ -223,10 +224,10 @@ class _EvSessionSummaryScreenState extends State<EvSessionSummaryScreen> {
           const Text(
             'Session Summary',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           GestureDetector(

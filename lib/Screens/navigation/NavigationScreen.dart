@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../../services/google_maps_service.dart';
 import 'ActiveNavigationScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 // ─── Category config ─────────────────────────────────────────────────────────
 
@@ -32,7 +33,7 @@ const _categories = [
     label: 'EV Stations',
     types: ['electric_vehicle_charging_station'],
     icon: Icons.ev_station_rounded,
-    color: Color(0xFF00A95D),
+    color: AppColors.success,
     markerHue: BitmapDescriptor.hueGreen,
   ),
   _Category(
@@ -46,7 +47,7 @@ const _categories = [
     label: 'Petrol Pumps',
     types: ['gas_station'],
     icon: Icons.local_gas_station_rounded,
-    color: Color(0xFFE65100),
+    color: AppColors.warning,
     markerHue: BitmapDescriptor.hueOrange,
   ),
   _Category(
@@ -60,7 +61,7 @@ const _categories = [
     label: 'Hospitals',
     types: ['hospital'],
     icon: Icons.local_hospital_rounded,
-    color: Color(0xFFC62828),
+    color: AppColors.error,
     markerHue: BitmapDescriptor.hueRed,
   ),
 ];
@@ -301,7 +302,7 @@ class _NavigationScreenState extends State<NavigationScreen>
           ..add(Polyline(
             polylineId: const PolylineId('route'),
             points: route.polylinePoints,
-            color: const Color(0xFF1A73E8),
+            color: AppColors.brandPrimary,
             width: 6,
           ));
         _routeInfo = route;
@@ -569,8 +570,8 @@ class _NavigationScreenState extends State<NavigationScreen>
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg,
-          style: const TextStyle(fontFamily: 'Inter', color: Colors.white)),
-      backgroundColor: error ? Colors.red.shade700 : const Color(0xFF00392F),
+          style: const TextStyle(fontFamily: 'HelveticaNeue', color: Colors.white)),
+      backgroundColor: error ? Colors.red.shade700 : AppColors.brandPrimary,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.all(16),
@@ -622,7 +623,7 @@ class _NavigationScreenState extends State<NavigationScreen>
                 color: Colors.black.withValues(alpha: 0.18),
                 child: const Center(
                   child: CircularProgressIndicator(
-                    color: Color(0xFF00392F),
+                    color: AppColors.brandPrimary,
                     strokeWidth: 3,
                   ),
                 ),
@@ -674,7 +675,7 @@ class _NavigationScreenState extends State<NavigationScreen>
           // ── My Location FAB ──
           Positioned(
             right: 16,
-            bottom: (_selectedPlace != null ? 240 : 32) + bottom,
+            bottom: (_selectedPlace != null ? 314 : 96) + bottom,
             child: _LocateFab(onTap: () {
               if (_currentPosition != null) {
                 _animateToUser();
@@ -687,7 +688,7 @@ class _NavigationScreenState extends State<NavigationScreen>
           // ── Route info banner ──
           if (_routeInfo != null)
             Positioned(
-              bottom: 234 + bottom,
+              bottom: 308 + bottom,
               left: 16,
               right: 64,
               child: _RouteBanner(
@@ -703,7 +704,7 @@ class _NavigationScreenState extends State<NavigationScreen>
           // ── Place detail card ──
           if (_selectedPlace != null)
             Positioned(
-              bottom: bottom + 12,
+              bottom: bottom + 86,
               left: 12,
               right: 12,
               child: SlideTransition(
@@ -786,8 +787,8 @@ class _SearchBarState extends State<_SearchBar> {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
-            color: const Color(0xFF00392F),
+            icon: const Icon(Icons.arrow_back, size: 24),
+            color: AppColors.brandContrast,
             onPressed: widget.onBack,
           ),
           Expanded(
@@ -800,15 +801,19 @@ class _SearchBarState extends State<_SearchBar> {
               decoration: InputDecoration(
                 hintText: 'Search places, parking, EV...',
                 hintStyle: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   color: Colors.grey.shade500,
                 ),
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                filled: false,
                 isDense: true,
               ),
               style: const TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
                 color: Color(0xFF111111),
               ),
@@ -862,17 +867,17 @@ class _PredictionList extends StatelessWidget {
           return ListTile(
             dense: true,
             leading: const Icon(Icons.location_on_outlined,
-                color: Color(0xFF00392F), size: 20),
+                color: AppColors.brandPrimary, size: 20),
             title: Text(p.mainText,
                 style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontWeight: FontWeight.w600,
                     fontSize: 13)),
             subtitle: Text(p.secondaryText,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 11,
                     color: Colors.grey.shade500)),
             onTap: () => onTap(p),
@@ -933,12 +938,12 @@ class _CategoryChips extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(cat.label,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'HelveticaNeue',
                         fontWeight: FontWeight.w600,
                         fontSize: 12,
                         color: isActive
                             ? Colors.white
-                            : const Color(0xFF333333),
+                            : AppColors.textPrimary,
                       )),
                 ],
               ),
@@ -960,7 +965,7 @@ class _LocateFab extends StatelessWidget {
       heroTag: 'locate_me',
       mini: true,
       backgroundColor: Colors.white,
-      foregroundColor: const Color(0xFF00392F),
+      foregroundColor: AppColors.brandContrast,
       elevation: 4,
       onPressed: onTap,
       child: const Icon(Icons.my_location_rounded),
@@ -979,7 +984,7 @@ class _RouteBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A73E8),
+        color: AppColors.brandPrimary,
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
@@ -991,7 +996,7 @@ class _RouteBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.navigation_rounded, color: Colors.white, size: 20),
+          const Icon(Icons.navigation_rounded, color: AppColors.brandContrast, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -1000,16 +1005,16 @@ class _RouteBanner extends StatelessWidget {
               children: [
                 Text(route.duration,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     )),
                 Text(route.distance,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: AppColors.brandContrast.withValues(alpha: 0.85),
                     )),
               ],
             ),
@@ -1019,10 +1024,10 @@ class _RouteBanner extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: AppColors.brandContrast.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.close, color: Colors.white, size: 14),
+              child: const Icon(Icons.close, color: AppColors.brandContrast, size: 14),
             ),
           ),
         ],
@@ -1090,23 +1095,23 @@ class _PlaceCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         )),
                     const SizedBox(height: 4),
                     Row(
                       children: [
                         const Icon(Icons.location_on,
-                            size: 13, color: Color(0xFF00A95D)),
+                            size: 13, color: AppColors.success),
                         const SizedBox(width: 3),
                         Expanded(
                           child: Text(place.address,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 12,
                                 color: Colors.grey.shade600,
                               )),
@@ -1124,16 +1129,16 @@ class _PlaceCard extends StatelessWidget {
                     _Badge(
                       label: '★ ${place.rating!.toStringAsFixed(1)}',
                       bg: const Color(0xFFFFF3E0),
-                      fg: const Color(0xFFE65100),
+                      fg: AppColors.warning,
                     ),
                   const SizedBox(height: 4),
                   _Badge(
                     label: place.isOpen ? 'Open' : 'Closed',
                     bg: place.isOpen
-                        ? const Color(0xFFE8F5E9)
+                        ? AppColors.secondarySurface
                         : const Color(0xFFFFEBEE),
                     fg: place.isOpen
-                        ? const Color(0xFF00A95D)
+                        ? AppColors.success
                         : Colors.red.shade700,
                   ),
                 ],
@@ -1154,15 +1159,15 @@ class _PlaceCard extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(Icons.directions_car_rounded,
-                      size: 16, color: Color(0xFF1A73E8)),
+                      size: 16, color: AppColors.brandContrast),
                   const SizedBox(width: 8),
                   Text(
                     '${routeInfo!.duration}  ·  ${routeInfo!.distance}',
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
-                      color: Color(0xFF1A73E8),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -1181,7 +1186,7 @@ class _PlaceCard extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     side: const BorderSide(
-                        color: Color(0xFF1A73E8), width: 1.5),
+                        color: AppColors.brandContrast, width: 1.5),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
@@ -1191,17 +1196,17 @@ class _PlaceCard extends StatelessWidget {
                           height: 14,
                           child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Color(0xFF1A73E8)),
+                              color: AppColors.brandContrast),
                         )
                       : const Icon(Icons.alt_route_rounded,
-                          size: 16, color: Color(0xFF1A73E8)),
+                          size: 16, color: AppColors.brandContrast),
                   label: Text(
                     routeInfo == null ? 'Directions' : 'Reroute',
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
-                      color: Color(0xFF1A73E8),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   onPressed: isBusy ? null : onDirections,
@@ -1212,21 +1217,21 @@ class _PlaceCard extends StatelessWidget {
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00392F),
+                    backgroundColor: AppColors.brandPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
                   icon: const Icon(Icons.navigation_rounded,
-                      size: 16, color: Colors.white),
+                      size: 16, color: AppColors.brandContrast),
                   label: const Text(
                     'Start',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                   onPressed: onStart,
@@ -1254,7 +1259,7 @@ class _Badge extends StatelessWidget {
           BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
       child: Text(label,
           style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontWeight: FontWeight.w700,
               fontSize: 11,
               color: fg)),

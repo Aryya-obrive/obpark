@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'ExtendParkingScreen.dart';
 import 'CancelParkingScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class TrackTimeScreen extends StatefulWidget {
   final int totalAmount;
@@ -100,32 +101,25 @@ class _TrackTimeScreenState extends State<TrackTimeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: Colors.black),
+          child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
               onPressed: () => Navigator.pop(context),
             ),
-          ),
         ),
         title: const Text(
           'Track Time',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF074139),
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
@@ -179,10 +173,10 @@ class _TrackTimeScreenState extends State<TrackTimeScreen> {
                 Text(
                   _formattedTime,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 28,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF074139),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 
@@ -190,7 +184,7 @@ class _TrackTimeScreenState extends State<TrackTimeScreen> {
                 const Text(
                   'Remaining Parking Time',
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     color: Colors.grey,
                   ),
@@ -258,7 +252,7 @@ class _TrackTimeScreenState extends State<TrackTimeScreen> {
                   onPressed: () {},
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    side: const BorderSide(color: Color(0xFF074139)),
+                    side: const BorderSide(color: AppColors.brandPrimary),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),
@@ -266,10 +260,10 @@ class _TrackTimeScreenState extends State<TrackTimeScreen> {
                   child: const Text(
                     'Find My Vehicle',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF074139),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -281,7 +275,7 @@ class _TrackTimeScreenState extends State<TrackTimeScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                          colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                         ),
@@ -314,10 +308,10 @@ class _TrackTimeScreenState extends State<TrackTimeScreen> {
                         child: const Text(
                           'Extend Parking',
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -331,12 +325,12 @@ class _TrackTimeScreenState extends State<TrackTimeScreen> {
                           context: context,
                           builder: (context) => AlertDialog(
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            title: const Text('Cancel Parking', style: TextStyle(fontFamily: 'Microgramma', color: Color(0xFF074139))),
-                            content: const Text('Are you sure you want to cancel before time?', style: TextStyle(fontFamily: 'Inter')),
+                            title: const Text('Cancel Parking', style: TextStyle(fontFamily: 'HelveticaNeue', color: AppColors.textPrimary)),
+                            content: const Text('Are you sure you want to cancel before time?', style: TextStyle(fontFamily: 'HelveticaNeue')),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(context),
-                                child: const Text('No', style: TextStyle(color: Colors.grey, fontFamily: 'Inter')),
+                                child: const Text('No', style: TextStyle(color: Colors.grey, fontFamily: 'HelveticaNeue')),
                               ),
                               ElevatedButton(
                                 onPressed: () {
@@ -346,8 +340,8 @@ class _TrackTimeScreenState extends State<TrackTimeScreen> {
                                     MaterialPageRoute(builder: (context) => const CancelParkingScreen()),
                                   );
                                 },
-                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF074139)),
-                                child: const Text('Yes', style: TextStyle(color: Colors.white, fontFamily: 'Inter')),
+                                style: ElevatedButton.styleFrom(backgroundColor: AppColors.brandPrimary),
+                                child: const Text('Yes', style: TextStyle(color: AppColors.brandContrast, fontFamily: 'HelveticaNeue')),
                               ),
                             ],
                           ),
@@ -363,10 +357,10 @@ class _TrackTimeScreenState extends State<TrackTimeScreen> {
                       child: const Text(
                         'End Parking',
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppColors.brandContrast,
                         ),
                       ),
                     ),
@@ -387,7 +381,7 @@ class _TrackTimeScreenState extends State<TrackTimeScreen> {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'HelveticaNeue',
             fontSize: 12,
             color: Colors.grey,
             fontWeight: FontWeight.w400,
@@ -397,7 +391,7 @@ class _TrackTimeScreenState extends State<TrackTimeScreen> {
         Text(
           value,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 14,
             color: Colors.black87,
             fontWeight: FontWeight.w600,
@@ -427,7 +421,7 @@ class TimerRingPainter extends CustomPainter {
 
     // Foreground arc (dark green)
     final Paint fgPaint = Paint()
-      ..color = const Color(0xFF074139)
+      ..color = AppColors.brandPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 14
       ..strokeCap = StrokeCap.round;
@@ -453,7 +447,7 @@ class TimerRingPainter extends CustomPainter {
     double dotY = center.dy + radius * math.sin(endAngle);
 
     final Paint dotPaint = Paint()
-      ..color = const Color(0xFF074139)
+      ..color = AppColors.brandPrimary
       ..style = PaintingStyle.fill;
       
     // The dot might be slightly larger than the stroke width to match the design

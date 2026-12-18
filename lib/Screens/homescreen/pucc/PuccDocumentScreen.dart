@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'PuccPaymentScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PuccDocumentScreen extends StatefulWidget {
   final String amount;
@@ -22,7 +23,7 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator(color: Color(0xFF00392F))),
+      builder: (context) => const Center(child: CircularProgressIndicator(color: AppColors.brandContrast)),
     );
 
     Future.delayed(const Duration(seconds: 1), () {
@@ -44,7 +45,7 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please upload all mandatory documents (RC & Insurance)'),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.error,
         ),
       );
       return;
@@ -61,14 +62,14 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark Green Header Background
           Container(
             height: 250,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -89,8 +90,8 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
                         const Text(
                           'PUC Certificate',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Colors.white,
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.brandContrast,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -108,19 +109,19 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                       const SizedBox(width: 8),
                       const Text(
                         'PUC MADE EASY  •  DONE RIGHT',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          color: Colors.white70,
+                          fontFamily: 'HelveticaNeue',
+                          color: AppColors.brandContrast,
                           fontSize: 10,
                           letterSpacing: 1.2,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                     ],
                   ),
                   const SizedBox(height: 30),
@@ -145,10 +146,10 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
                         const Text(
                           'Upload Documents',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 25),
@@ -181,7 +182,7 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
                         Container(
                           padding: const EdgeInsets.all(15),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE0F4E8),
+                            color: AppColors.secondarySurface,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
@@ -192,8 +193,8 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
                                 child: Text(
                                   'Your information is\nsafe and secure',
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
-                                    color: Color(0xFF00392F),
+                                    fontFamily: 'HelveticaNeue',
+                                    color: AppColors.textPrimary,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -215,7 +216,7 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
                       child: Container(
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                           ),
@@ -234,8 +235,8 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
                           child: const Text(
                             'Submit & Proceed',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              color: Colors.white,
+                              fontFamily: 'HelveticaNeue',
+                              color: AppColors.brandContrast,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),
@@ -276,7 +277,7 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
@@ -286,7 +287,7 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
                 Text(
                   subtitle,
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
                     color: Colors.grey.shade500,
                   ),
@@ -300,12 +301,12 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
             child: Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: isUploaded ? Colors.grey.shade200 : const Color(0xFFE0F4E8),
+                color: isUploaded ? Colors.grey.shade200 : AppColors.secondarySurface,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 isUploaded ? Icons.check : Icons.upload_file,
-                color: isUploaded ? Colors.green : const Color(0xFF00392F),
+                color: isUploaded ? Colors.green : AppColors.brandPrimary,
                 size: 20,
               ),
             ),

@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../onboarding/Onboarding1.dart';
 import '../homescreen/HomeScreen.dart';
 import '../../data/services/api_client.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -67,84 +68,104 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // 1. Background Image
-          Image.asset(
-            'assets/images/splash_screen.jpg',
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
-          ),
+      backgroundColor: AppColors.surface,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final double shortestSide = constraints.biggest.shortestSide;
+          final bool isTablet = shortestSide >= 600;
+          final double logoWidth = (shortestSide * 0.34).clamp(110.0, 220.0);
+          final double wordmarkWidth = (shortestSide * 0.40).clamp(130.0, 260.0);
+          final double bottomOffset =
+              (constraints.maxHeight * 0.055).clamp(28.0, 64.0);
 
-          // 2. Center Logo & Brand Name
-          Center(
-            child: FadeTransition(
-              opacity: _fadeAnim,
-              child: ScaleTransition(
-                scale: _scaleAnim,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Image.asset(
-                      'assets/images/splash_screenlogo/logo.png',
-                      width: 175,
-                      fit: BoxFit.contain,
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              // 1. Responsive Background Image
+              Image.asset(
+                'assets/images/splash_screen_new.png',
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+                cacheWidth: isTablet ? 1600 : 1080,
+              ),
+
+              // 2. Center Logo & Brand Name
+              Center(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: constraints.maxHeight * 0.06),
+                  child: FadeTransition(
+                    opacity: _fadeAnim,
+                    child: ScaleTransition(
+                      scale: _scaleAnim,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SvgPicture.asset(
+                            'assets/images/app icon and logo/OBPARK FINAL LOGO (1).svg',
+                            width: logoWidth,
+                            fit: BoxFit.contain,
+                          ),
+                          SizedBox(height: isTablet ? 20 : 14),
+                          SvgPicture.asset(
+                            'assets/images/splash_screenlogo/name_under_logo.svg',
+                            width: wordmarkWidth,
+                            fit: BoxFit.contain,
+                            colorFilter: const ColorFilter.mode(
+                              AppColors.brandContrast,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 14),
-                    SvgPicture.asset(
-                      'assets/images/splash_screenlogo/name_under_logo.svg',
-                      width: 165,
-                      fit: BoxFit.contain,
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
 
-          // 3. Bottom Slogan & Subtitle
-          Positioned(
-            left: 20,
-            right: 20,
-            bottom: 48,
-            child: SafeArea(
-              top: false,
-              child: FadeTransition(
-                opacity: _textFadeAnim,
-                child: const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'FIND. PARK. NAVIGATE',
-                      style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.6,
-                      ),
-                      textAlign: TextAlign.center,
+              // 3. Bottom Slogan & Subtitle
+              Positioned(
+                left: 20,
+                right: 20,
+                bottom: bottomOffset,
+                child: SafeArea(
+                  top: false,
+                  child: FadeTransition(
+                    opacity: _textFadeAnim,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'FIND. PARK. NAVIGATE',
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.brandContrast,
+                            fontSize: isTablet ? 22 : 17,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.6,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Powered by AI/AR',
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.brandContrast.withValues(alpha: 0.85),
+                            fontSize: isTablet ? 15 : 12.5,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 1.1,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Powered by AI/AR',
-                      style: TextStyle(
-                        fontFamily: 'Michroma',
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: 1.1,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

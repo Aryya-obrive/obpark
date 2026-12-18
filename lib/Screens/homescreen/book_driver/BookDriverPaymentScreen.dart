@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'BookDriverPreferenceScreen.dart';
 import 'BookDriverConfirmedScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PaymentMethodItem {
   final String id;
@@ -65,8 +66,8 @@ class BookDriverPaymentScreen extends StatefulWidget {
 }
 
 class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color borderColor = Color(0xFFE5ECE9);
+  static const Color primaryDark = AppColors.textPrimary;
+  static const Color borderColor = AppColors.border;
 
   String _selectedMethodId = 'upi';
 
@@ -82,7 +83,7 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
         trailingIcon: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
           decoration: BoxDecoration(
-            color: const Color(0xFFF2F4F7),
+            color: AppColors.background,
             borderRadius: BorderRadius.circular(4),
           ),
           child: Row(
@@ -91,11 +92,11 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
               Text(
                 'UPI',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
                   fontStyle: FontStyle.italic,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               SizedBox(width: 2),
@@ -160,7 +161,7 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: primaryDark,
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -178,10 +179,10 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                           'Payment',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -192,9 +193,9 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                   const Text(
                     'Choose your preferred payment method',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
-                      color: Colors.white70,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ],
@@ -227,7 +228,7 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                         const Text(
                           'Total Payable',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                             color: primaryDark,
@@ -236,7 +237,7 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                         Text(
                           widget.driverPreference.priceText,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
                             color: primaryDark,
@@ -253,7 +254,7 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                     const Text(
                       'Payment Methods',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: primaryDark,
@@ -295,7 +296,7 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: isSelected ? primaryDark : const Color(0xFFB0BEC5),
+                                        color: isSelected ? primaryDark : AppColors.border,
                                         width: isSelected ? 5 : 1.5,
                                       ),
                                     ),
@@ -307,7 +308,7 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                                     child: Text(
                                       item.title,
                                       style: const TextStyle(
-                                        fontFamily: 'Microgramma',
+                                        fontFamily: 'HelveticaNeue',
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
                                         color: primaryDark,
@@ -332,7 +333,7 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                       child: ElevatedButton(
                         onPressed: _onPaySecurely,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryDark,
+                          backgroundColor: AppColors.brandPrimary,
                           elevation: 2,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -341,10 +342,10 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                         child: Text(
                           'Pay ${widget.driverPreference.priceText} Securely',
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -361,7 +362,7 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                         Text(
                           '100% Secure Payment',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: primaryDark,

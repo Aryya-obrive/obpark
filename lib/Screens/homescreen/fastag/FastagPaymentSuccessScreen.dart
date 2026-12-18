@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class FastagPaymentSuccessScreen extends StatelessWidget {
   const FastagPaymentSuccessScreen({super.key});
@@ -7,7 +8,7 @@ class FastagPaymentSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFD1F3E9), // Mint green background
+      backgroundColor: AppColors.secondarySurface, // Mint green background
       body: SafeArea(
         child: Column(
           children: [
@@ -30,14 +31,14 @@ class FastagPaymentSuccessScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFF00392F),
+                          color: AppColors.brandPrimary,
                           width: 8,
                         ),
                       ),
                       child: const Center(
                         child: Icon(
                           Icons.check,
-                          color: Color(0xFF00392F),
+                          color: AppColors.brandPrimary,
                           size: 80,
                         ),
                       ),
@@ -46,7 +47,7 @@ class FastagPaymentSuccessScreen extends StatelessWidget {
                     const Text(
                       'Payment Successful',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
                         color: Colors.black,
@@ -57,9 +58,9 @@ class FastagPaymentSuccessScreen extends StatelessWidget {
                     const Text(
                       'Please click button to find your car from\nparking location',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
-                        color: Color(0xFF555555),
+                        color: AppColors.textSecondary,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -73,7 +74,7 @@ class FastagPaymentSuccessScreen extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -96,10 +97,10 @@ class FastagPaymentSuccessScreen extends StatelessWidget {
                   child: const Text(
                     'Home',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                     fontWeight: FontWeight.w500,
-                    color: Colors.white,
+                    color: AppColors.brandContrast,
                   ),
                 ),
               ),

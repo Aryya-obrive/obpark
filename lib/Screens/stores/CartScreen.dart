@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/store_provider.dart';
@@ -7,6 +8,7 @@ import 'CartLocationMapScreen.dart';
 import 'CartPaymentGatewayScreen.dart';
 import '../../services/store_location_mismatch_service.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -34,7 +36,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final cartNotifier = ref.read(cartProvider.notifier);
     
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -60,9 +62,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                             child: Text(
                               'Your cart is empty',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
-                                color: Color(0xFF555555),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ),
@@ -102,10 +104,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           const Text(
             'My Cart',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           Container(
@@ -113,12 +115,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFEEEEEE)),
+              border: Border.all(color: AppColors.border),
             ),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                const Icon(Icons.shopping_cart_outlined, size: 18, color: Color(0xFF00392F)),
+                const Icon(Icons.shopping_cart_outlined, size: 18, color: AppColors.brandContrast),
                 if (itemCount > 0)
                   Positioned(
                     right: -4,
@@ -126,7 +128,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(4),
                       decoration: const BoxDecoration(
-                        color: Color(0xFFE53935),
+                        color: AppColors.error,
                         shape: BoxShape.circle,
                       ),
                       child: Text(
@@ -156,17 +158,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFD3F9D8),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF8CE99A)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(2),
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.attach_money, size: 14, color: Colors.white),
+            child: const Icon(Icons.attach_money, size: 14, color: AppColors.brandContrast),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -175,10 +177,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -191,10 +193,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     return Text(
       title,
       style: const TextStyle(
-        fontFamily: 'Microgramma',
+        fontFamily: 'HelveticaNeue',
         fontSize: 12,
         fontWeight: FontWeight.w900,
-        color: Color(0xFF00392F),
+        color: AppColors.textPrimary,
       ),
     );
   }
@@ -204,7 +206,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black12,
@@ -217,7 +219,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: items.length,
-        separatorBuilder: (context, index) => const Divider(color: Color(0xFFEEEEEE), height: 1),
+        separatorBuilder: (context, index) => const Divider(color: AppColors.border, height: 1),
         itemBuilder: (context, index) {
           final item = items[index];
           return Padding(
@@ -238,9 +240,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                             ? Image.network(
                                 item.imageUrl!,
                                 fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, color: Color(0xFFCCCCCC)),
+                                errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, color: AppColors.border),
                               )
-                            : const Icon(Icons.image_outlined, color: Color(0xFFCCCCCC)),
+                            : const Icon(Icons.image_outlined, color: AppColors.border),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -251,19 +253,19 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           Text(
                             item.name,
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 10,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF00392F),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             item.brand,
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 8,
-                              color: Color(0xFFAAAAAA),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -272,9 +274,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                               Text(
                                 '₹${item.originalPrice.toStringAsFixed(0)}',
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 8,
-                                  color: Color(0xFFAAAAAA),
+                                  color: AppColors.textSecondary,
                                   decoration: TextDecoration.lineThrough,
                                 ),
                               ),
@@ -282,10 +284,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                               Text(
                                 '₹${item.currentPrice.toStringAsFixed(0)}',
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 10,
                                   fontWeight: FontWeight.w900,
-                                  color: Color(0xFF00392F),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ],
@@ -300,11 +302,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE8FCEB),
+                              color: AppColors.secondarySurface,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFF8CE99A)),
+                              border: Border.all(color: AppColors.border),
                             ),
-                            child: const Icon(Icons.remove, size: 16, color: Color(0xFF00392F)),
+                            child: const Icon(Icons.remove, size: 16, color: AppColors.brandContrast),
                           ),
                         ),
                         Padding(
@@ -312,10 +314,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           child: Text(
                             '${item.quantity}',
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 12,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF00392F),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -324,11 +326,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE8FCEB),
+                              color: AppColors.secondarySurface,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFF8CE99A)),
+                              border: Border.all(color: AppColors.border),
                             ),
-                            child: const Icon(Icons.add, size: 16, color: Color(0xFF00392F)),
+                            child: const Icon(Icons.add, size: 16, color: AppColors.brandContrast),
                           ),
                         ),
                       ],
@@ -338,14 +340,14 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 const SizedBox(height: 12),
                 const Row(
                   children: [
-                    Icon(Icons.local_shipping_outlined, size: 12, color: Color(0xFFAAAAAA)),
+                    Icon(Icons.local_shipping_outlined, size: 12, color: AppColors.textSecondary),
                     SizedBox(width: 4),
                     Text(
                       'Delivery within 15 mins',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 8,
-                        color: Color(0xFFAAAAAA),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -389,7 +391,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFEEEEEE)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -401,10 +403,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           Container(
                             padding: const EdgeInsets.all(2),
                             decoration: const BoxDecoration(
-                              color: Color(0xFF00392F),
+                              color: AppColors.brandPrimary,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.percent, size: 10, color: Colors.white),
+                            child: const Icon(Icons.percent, size: 10, color: AppColors.brandContrast),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -413,16 +415,16 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 10,
-                                color: Color(0xFF555555),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Divider(color: Color(0xFFEEEEEE), height: 1),
+                    const Divider(color: AppColors.border, height: 1),
                     Padding(
                       padding: const EdgeInsets.all(12.0),
                       child: Row(
@@ -437,9 +439,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                   ? Image.network(
                                       product.fullImageUrl,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, color: Color(0xFFCCCCCC)),
+                                      errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, color: AppColors.border),
                                     )
-                                  : const Icon(Icons.image_outlined, color: Color(0xFFCCCCCC)),
+                                  : const Icon(Icons.image_outlined, color: AppColors.border),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -452,10 +454,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 10,
                                     fontWeight: FontWeight.w900,
-                                    color: Color(0xFF00392F),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 3),
@@ -466,9 +468,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 8,
-                                    color: Color(0xFFAAAAAA),
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                                 const SizedBox(height: 6),
@@ -481,9 +483,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                       Text(
                                         '₹${origPrice.toInt()}',
                                         style: const TextStyle(
-                                          fontFamily: 'Microgramma',
+                                          fontFamily: 'HelveticaNeue',
                                           fontSize: 8,
-                                          color: Color(0xFFAAAAAA),
+                                          color: AppColors.textSecondary,
                                           decoration: TextDecoration.lineThrough,
                                         ),
                                       ),
@@ -491,10 +493,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                       Text(
                                         '₹${currentPrice.toInt()}',
                                         style: const TextStyle(
-                                          fontFamily: 'Microgramma',
+                                          fontFamily: 'HelveticaNeue',
                                           fontSize: 10,
                                           fontWeight: FontWeight.w900,
-                                          color: Color(0xFF00392F),
+                                          color: AppColors.textPrimary,
                                         ),
                                       ),
                                     ],
@@ -515,11 +517,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                     child: Container(
                                       padding: const EdgeInsets.all(3),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFE8FCEB),
+                                        color: AppColors.secondarySurface,
                                         borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(color: const Color(0xFF8CE99A)),
+                                        border: Border.all(color: AppColors.border),
                                       ),
-                                      child: const Icon(Icons.remove, size: 14, color: Color(0xFF00392F)),
+                                      child: const Icon(Icons.remove, size: 14, color: AppColors.brandContrast),
                                     ),
                                   ),
                                   Padding(
@@ -527,10 +529,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                     child: Text(
                                       '${item.quantity}',
                                       style: const TextStyle(
-                                        fontFamily: 'Microgramma',
+                                        fontFamily: 'HelveticaNeue',
                                         fontSize: 11,
                                         fontWeight: FontWeight.w900,
-                                        color: Color(0xFF00392F),
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
                                   ),
@@ -539,11 +541,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                     child: Container(
                                       padding: const EdgeInsets.all(3),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFE8FCEB),
+                                        color: AppColors.secondarySurface,
                                         borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(color: const Color(0xFF8CE99A)),
+                                        border: Border.all(color: AppColors.border),
                                       ),
-                                      child: const Icon(Icons.add, size: 14, color: Color(0xFF00392F)),
+                                      child: const Icon(Icons.add, size: 14, color: AppColors.brandContrast),
                                     ),
                                   ),
                                 ],
@@ -561,15 +563,15 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: const Color(0xFF00392F)),
+                                  border: Border.all(color: AppColors.brandPrimary),
                                 ),
                                 child: const Text(
                                   'ADD',
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF00392F),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                               ),
@@ -587,7 +589,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       },
       loading: () => const SizedBox(
         height: 180,
-        child: Center(child: CircularProgressIndicator(color: Color(0xFF00392F))),
+        child: Center(child: CircularProgressIndicator(color: AppColors.brandContrast)),
       ),
       error: (_, __) => _buildFallbackSpecialOffers(cartState, cartNotifier),
     );
@@ -633,7 +635,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFEEEEEE)),
+              border: Border.all(color: AppColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -645,10 +647,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       Container(
                         padding: const EdgeInsets.all(2),
                         decoration: const BoxDecoration(
-                          color: Color(0xFF00392F),
+                          color: AppColors.brandPrimary,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.percent, size: 10, color: Colors.white),
+                        child: const Icon(Icons.percent, size: 10, color: AppColors.brandContrast),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -657,16 +659,16 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 10,
-                            color: Color(0xFF555555),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Divider(color: Color(0xFFEEEEEE), height: 1),
+                const Divider(color: AppColors.border, height: 1),
                 Padding(
                   padding: const EdgeInsets.all(12.0),
                   child: Row(
@@ -681,9 +683,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                               ? Image.network(
                                   offer['imageUrl'],
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, color: Color(0xFFCCCCCC)),
+                                  errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, color: AppColors.border),
                                 )
-                              : const Icon(Icons.image_outlined, color: Color(0xFFCCCCCC)),
+                              : const Icon(Icons.image_outlined, color: AppColors.border),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -696,10 +698,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 10,
                                 fontWeight: FontWeight.w900,
-                                color: Color(0xFF00392F),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -708,9 +710,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 8,
-                                color: Color(0xFFAAAAAA),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -723,9 +725,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                   Text(
                                     '₹${offer['originalPrice'].toInt()}',
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 8,
-                                      color: Color(0xFFAAAAAA),
+                                      color: AppColors.textSecondary,
                                       decoration: TextDecoration.lineThrough,
                                     ),
                                   ),
@@ -733,10 +735,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                   Text(
                                     '₹${offer['currentPrice'].toInt()}',
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 10,
                                       fontWeight: FontWeight.w900,
-                                      color: Color(0xFF00392F),
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                 ],
@@ -757,11 +759,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.all(3),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFE8FCEB),
+                                    color: AppColors.secondarySurface,
                                     borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(color: const Color(0xFF8CE99A)),
+                                    border: Border.all(color: AppColors.border),
                                   ),
-                                  child: const Icon(Icons.remove, size: 14, color: Color(0xFF00392F)),
+                                  child: const Icon(Icons.remove, size: 14, color: AppColors.brandContrast),
                                 ),
                               ),
                               Padding(
@@ -769,10 +771,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                 child: Text(
                                   '${item.quantity}',
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 11,
                                     fontWeight: FontWeight.w900,
-                                    color: Color(0xFF00392F),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                               ),
@@ -781,11 +783,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.all(3),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFE8FCEB),
+                                    color: AppColors.secondarySurface,
                                     borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(color: const Color(0xFF8CE99A)),
+                                    border: Border.all(color: AppColors.border),
                                   ),
-                                  child: const Icon(Icons.add, size: 14, color: Color(0xFF00392F)),
+                                  child: const Icon(Icons.add, size: 14, color: AppColors.brandContrast),
                                 ),
                               ),
                             ],
@@ -810,15 +812,15 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: const Color(0xFF00392F)),
+                              border: Border.all(color: AppColors.brandPrimary),
                             ),
                             child: const Text(
                               'ADD',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF00392F),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ),
@@ -842,7 +844,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFEEEEEE)),
+          border: Border.all(color: AppColors.border),
           boxShadow: const [
             BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 2)),
           ],
@@ -856,10 +858,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
-                      color: Color(0xFF00392F),
+                      color: AppColors.brandPrimary,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.percent, size: 12, color: Colors.white),
+                    child: const Icon(Icons.percent, size: 12, color: AppColors.brandContrast),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -871,10 +873,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -885,9 +887,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 8,
-                            color: Color(0xFFAAAAAA),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -903,9 +905,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 Text(
                   cartState.appliedCoupon == 'FREEDELIVERY' ? '-₹35' : '-₹50',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 10,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -916,10 +918,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   child: const Text(
                     'Remove',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 8,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                       decoration: TextDecoration.underline,
                     ),
                   ),
@@ -940,29 +942,29 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8FCEB),
+            color: AppColors.secondarySurface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF8CE99A)),
+            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Row(
                 children: [
-                  Icon(Icons.local_offer_outlined, size: 16, color: Color(0xFF00392F)),
+                  Icon(Icons.local_offer_outlined, size: 16, color: AppColors.brandContrast),
                   SizedBox(width: 12),
                   Text(
                     'Apply Coupon',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
               ),
-              const Icon(Icons.arrow_forward_ios, size: 12, color: Color(0xFF00392F)),
+              const Icon(Icons.arrow_forward_ios, size: 12, color: AppColors.brandContrast),
             ],
           ),
         ),
@@ -975,7 +977,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black12,
@@ -1000,22 +1002,22 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   const Text(
                     'Payment Summary',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   Icon(
                     _isPaymentSummaryExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                    color: const Color(0xFF00392F),
+                    color: AppColors.brandPrimary,
                   ),
                 ],
               ),
             ),
           ),
           if (_isPaymentSummaryExpanded) ...[
-            const Divider(color: Color(0xFFEEEEEE), height: 1),
+            const Divider(color: AppColors.border, height: 1),
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -1034,7 +1036,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                     _buildSummaryRow('Discount (${cartState.appliedCoupon})', '-₹${cartNotifier.discountFreeDelivery.toStringAsFixed(2)}', false),
                   ],
                   const SizedBox(height: 16),
-                  const Divider(color: Color(0xFFEEEEEE), height: 1),
+                  const Divider(color: AppColors.border, height: 1),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1042,19 +1044,19 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       const Text(
                         'Grand Total',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 12,
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       Text(
                         '₹${cartNotifier.grandTotal.toStringAsFixed(2)}',
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 12,
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -1078,9 +1080,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 10,
-              color: Color(0xFF757575),
+              color: AppColors.textSecondary,
             ),
           ),
         ),
@@ -1088,10 +1090,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         Text(
           value,
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 10,
             fontWeight: isBoldValue ? FontWeight.w900 : FontWeight.normal,
-            color: const Color(0xFF555555),
+            color: AppColors.textSecondary,
           ),
         ),
       ],
@@ -1103,7 +1105,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        border: const Border(top: BorderSide(color: Color(0xFFEEEEEE))),
+        border: const Border(top: BorderSide(color: AppColors.border)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -1120,7 +1122,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         height: 50,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -1147,10 +1149,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 child: Text(
                   hasAddress ? 'Proceed to Payment (₹${cartNotifier.grandTotal.toStringAsFixed(0)})' : 'Add/Select Address',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: Colors.white,
+                    color: AppColors.brandContrast,
                   ),
                 ),
               ),
@@ -1164,7 +1166,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   }
 
   void _showAddressConfirmationBottomSheet(CartState cartState, CartNotifier cartNotifier) {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       backgroundColor: Colors.white,
       isScrollControlled: true,
@@ -1180,26 +1182,14 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 : (liveCartState.selectedAddress != null ? [liveCartState.selectedAddress!] : <Map<String, dynamic>>[]);
             final currentSelected = liveCartState.selectedAddress;
 
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[300],
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Expanded(
                           child: Text(
@@ -1207,15 +1197,15 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF00392F),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close, size: 20, color: Color(0xFF555555)),
+                          icon: const Icon(Icons.close, size: 20, color: AppColors.textSecondary),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
                           onPressed: () => Navigator.pop(context),
@@ -1249,10 +1239,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: isSelected ? const Color(0xFFE8FCEB) : const Color(0xFFF9F9F9),
+                                color: isSelected ? AppColors.secondarySurface : AppColors.background,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: isSelected ? const Color(0xFF00392F) : const Color(0xFFEEEEEE),
+                                  color: isSelected ? AppColors.brandPrimary : AppColors.border,
                                   width: isSelected ? 1.5 : 1,
                                 ),
                               ),
@@ -1261,7 +1251,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                 children: [
                                   Icon(
                                     isSelected ? Icons.check_circle : Icons.location_on,
-                                    color: const Color(0xFF00392F),
+                                    color: AppColors.brandPrimary,
                                     size: 20,
                                   ),
                                   const SizedBox(width: 12),
@@ -1272,19 +1262,19 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                         Text(
                                           '${addr['name'] ?? addr['label'] ?? 'Home'}',
                                           style: const TextStyle(
-                                            fontFamily: 'Microgramma',
+                                            fontFamily: 'HelveticaNeue',
                                             fontSize: 14,
                                             fontWeight: FontWeight.bold,
-                                            color: Color(0xFF00392F),
+                                            color: AppColors.textPrimary,
                                           ),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
                                           fullDetails.isNotEmpty ? fullDetails : (addr['city'] ?? 'Saved Address'),
                                           style: const TextStyle(
-                                            fontFamily: 'Microgramma',
+                                            fontFamily: 'HelveticaNeue',
                                             fontSize: 12,
-                                            color: Color(0xFF555555),
+                                            color: AppColors.textSecondary,
                                             height: 1.4,
                                           ),
                                           maxLines: 2,
@@ -1307,7 +1297,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       child: Container(
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                           ),
@@ -1333,10 +1323,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           child: const Text(
                             'Continue with this address',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: Colors.white,
+                              color: AppColors.brandContrast,
                             ),
                           ),
                         ),
@@ -1355,7 +1345,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           );
                         },
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFF074139)),
+                          side: const BorderSide(color: AppColors.brandContrast),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(25),
                           ),
@@ -1363,10 +1353,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         child: const Text(
                           'Add Another Address',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF074139),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -1374,8 +1364,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                     const SizedBox(height: 8),
                   ],
                 ),
-              ),
-            );
+              );
           },
         );
       },

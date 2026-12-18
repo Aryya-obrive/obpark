@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'PaymentSummaryScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class UploadDocumentsScreen extends StatefulWidget {
   final String carNumber;
@@ -27,7 +28,7 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator(color: Color(0xFF00392F))),
+      builder: (context) => const Center(child: CircularProgressIndicator(color: AppColors.brandContrast)),
     );
 
     Future.delayed(const Duration(seconds: 1), () {
@@ -49,7 +50,7 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please upload all mandatory documents (RC & DL)'),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.error,
         ),
       );
       return;
@@ -70,13 +71,13 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           Container(
             height: 320,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -116,10 +117,10 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
           const Text(
             'Vehicle owner details',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -139,19 +140,19 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
     return const Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
         SizedBox(width: 8),
         Text(
           'CAR INSURANCE  •  DONE RIGHT',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 10,
-            color: Colors.white,
+            color: AppColors.brandContrast,
             letterSpacing: 1.5,
           ),
         ),
         SizedBox(width: 8),
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
       ],
     );
   }
@@ -175,17 +176,17 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
           const Text(
             'Upload Documents',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'Keep the following documents ready',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               color: Colors.teal.shade800,
             ),
@@ -214,7 +215,7 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -232,10 +233,10 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
                   child: const Text(
                     'Submit & Proceed',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -254,10 +255,10 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isUploaded ? const Color(0xFFE4F8EE) : Colors.white,
+          color: isUploaded ? AppColors.secondarySurface : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isUploaded ? const Color(0xFF00A95D) : Colors.grey.shade200,
+            color: isUploaded ? AppColors.success : Colors.grey.shade200,
             width: 1,
           ),
         ),
@@ -271,19 +272,19 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
                   Text(
                     title,
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: isUploaded ? const Color(0xFF00392F) : Colors.black87,
+                      color: isUploaded ? AppColors.brandPrimary : Colors.black87,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 11,
-                      color: isUploaded ? const Color(0xFF00A95D) : Colors.black54,
+                      color: isUploaded ? AppColors.success : Colors.black54,
                     ),
                   ),
                 ],
@@ -292,12 +293,12 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: isUploaded ? Colors.white : const Color(0xFFE4F8EE),
+                color: isUploaded ? Colors.white : AppColors.secondarySurface,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: isUploaded
-                  ? const Icon(Icons.check_circle, color: Color(0xFF00A95D), size: 20)
-                  : const Icon(Icons.upload_file, color: Color(0xFF00392F), size: 20),
+                  ? const Icon(Icons.check_circle, color: AppColors.success, size: 20)
+                  : const Icon(Icons.upload_file, color: AppColors.brandContrast, size: 20),
             ),
           ],
         ),
@@ -310,21 +311,21 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFE4F8EE),
+        color: AppColors.secondarySurface,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Icon(Icons.security, color: Color(0xFF00A95D), size: 24),
+          const Icon(Icons.security, color: AppColors.success, size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               'Your information is\nsafe and secure',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 13,
-                color: const Color(0xFF00392F),
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
                 height: 1.4,
               ),

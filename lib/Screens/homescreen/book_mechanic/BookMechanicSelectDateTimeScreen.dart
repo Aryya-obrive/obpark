@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/data/services/mechanic_service.dart';
 import 'BookMechanicBookingSummaryScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class DateSlotData {
   final DateTime date;
@@ -51,7 +52,7 @@ class BookMechanicSelectDateTimeScreen extends StatefulWidget {
 
 class _BookMechanicSelectDateTimeScreenState
     extends State<BookMechanicSelectDateTimeScreen> {
-  static const Color primaryDark = Color(0xFF074139);
+  static const Color primaryDark = AppColors.textPrimary;
 
   static const List<String> _dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   static const List<String> _monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -128,8 +129,9 @@ class _BookMechanicSelectDateTimeScreenState
     ];
 
     return Scaffold(
-      backgroundColor: primaryDark,
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Top Header Section
@@ -143,7 +145,7 @@ class _BookMechanicSelectDateTimeScreenState
                         onPressed: () => Navigator.pop(context),
                         icon: const Icon(
                           Icons.arrow_back,
-                          color: Colors.white,
+                          color: AppColors.brandContrast,
                           size: 24,
                         ),
                       ),
@@ -152,8 +154,8 @@ class _BookMechanicSelectDateTimeScreenState
                           child: Text(
                             'Select Date & Time',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              color: Colors.white,
+                              fontFamily: 'HelveticaNeue',
+                              color: AppColors.brandContrast,
                               fontSize: 19,
                               fontWeight: FontWeight.bold,
                             ),
@@ -167,8 +169,8 @@ class _BookMechanicSelectDateTimeScreenState
                   Text(
                     'Pick a convenient slot',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white.withOpacity(0.85),
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast.withOpacity(0.85),
                       fontSize: 13,
                     ),
                   ),
@@ -211,17 +213,17 @@ class _BookMechanicSelectDateTimeScreenState
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(vertical: 12),
                                         decoration: BoxDecoration(
-                                          color: _isImmediate ? primaryDark : Colors.transparent,
+                                          color: _isImmediate ? AppColors.brandPrimary : Colors.transparent,
                                           borderRadius: BorderRadius.circular(11),
                                         ),
                                         alignment: Alignment.center,
                                         child: Text(
                                           'Book Now (ASAP)',
                                           style: TextStyle(
-                                            fontFamily: 'Microgramma',
+                                            fontFamily: 'HelveticaNeue',
                                             fontSize: 12,
                                             fontWeight: FontWeight.bold,
-                                            color: _isImmediate ? Colors.white : primaryDark,
+                                            color: _isImmediate ? AppColors.brandContrast : primaryDark,
                                           ),
                                         ),
                                       ),
@@ -233,17 +235,17 @@ class _BookMechanicSelectDateTimeScreenState
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(vertical: 12),
                                         decoration: BoxDecoration(
-                                          color: !_isImmediate ? primaryDark : Colors.transparent,
+                                          color: !_isImmediate ? AppColors.brandPrimary : Colors.transparent,
                                           borderRadius: BorderRadius.circular(11),
                                         ),
                                         alignment: Alignment.center,
                                         child: Text(
                                           'Schedule Later',
                                           style: TextStyle(
-                                            fontFamily: 'Microgramma',
+                                            fontFamily: 'HelveticaNeue',
                                             fontSize: 12,
                                             fontWeight: FontWeight.bold,
-                                            color: !_isImmediate ? Colors.white : primaryDark,
+                                            color: !_isImmediate ? AppColors.brandContrast : primaryDark,
                                           ),
                                         ),
                                       ),
@@ -259,7 +261,7 @@ class _BookMechanicSelectDateTimeScreenState
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFE8F7F0),
+                                  color: AppColors.secondarySurface,
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(color: primaryDark.withOpacity(0.2)),
                                 ),
@@ -286,7 +288,7 @@ class _BookMechanicSelectDateTimeScreenState
                             const Text(
                               'Date',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
                                 color: primaryDark,
@@ -322,20 +324,20 @@ class _BookMechanicSelectDateTimeScreenState
                                           ),
                                           decoration: BoxDecoration(
                                             color: isSelected
-                                                ? primaryDark
+                                                ? AppColors.brandPrimary
                                                 : Colors.white,
                                             borderRadius: BorderRadius.circular(14),
                                             border: Border.all(
                                               color: isSelected
-                                                  ? primaryDark
+                                                  ? AppColors.brandContrast
                                                   : Colors.grey.shade300,
                                               width: 1.2,
                                             ),
                                             boxShadow: isSelected
                                                 ? [
                                                     BoxShadow(
-                                                      color: primaryDark
-                                                          .withOpacity(0.3),
+                                                      color: AppColors.brandPrimary
+                                                          .withValues(alpha: 0.3),
                                                       blurRadius: 6,
                                                       offset: const Offset(0, 3),
                                                     ),
@@ -353,7 +355,7 @@ class _BookMechanicSelectDateTimeScreenState
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w600,
                                                   color: isSelected
-                                                      ? Colors.white
+                                                      ? AppColors.brandContrast
                                                       : Colors.grey.shade600,
                                                 ),
                                               ),
@@ -361,11 +363,11 @@ class _BookMechanicSelectDateTimeScreenState
                                               Text(
                                                 slot.dayNumber,
                                                 style: TextStyle(
-                                                  fontFamily: 'Microgramma',
+                                                  fontFamily: 'HelveticaNeue',
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.bold,
                                                   color: isSelected
-                                                      ? Colors.white
+                                                      ? AppColors.brandContrast
                                                       : primaryDark,
                                                 ),
                                               ),
@@ -376,7 +378,7 @@ class _BookMechanicSelectDateTimeScreenState
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w500,
                                                   color: isSelected
-                                                      ? Colors.white.withOpacity(0.9)
+                                                      ? AppColors.brandContrast.withOpacity(0.9)
                                                       : Colors.grey.shade600,
                                                 ),
                                               ),
@@ -396,7 +398,7 @@ class _BookMechanicSelectDateTimeScreenState
                             const Text(
                               'Time',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
                                 color: primaryDark,
@@ -436,7 +438,7 @@ class _BookMechanicSelectDateTimeScreenState
                             const Text(
                               'Available Slots',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
                                 color: primaryDark,
@@ -481,7 +483,7 @@ class _BookMechanicSelectDateTimeScreenState
                                         Text(
                                           slotText,
                                           style: TextStyle(
-                                            fontFamily: 'Microgramma',
+                                            fontFamily: 'HelveticaNeue',
                                             fontSize: 14,
                                             fontWeight: isSelected
                                                 ? FontWeight.bold
@@ -517,7 +519,7 @@ class _BookMechanicSelectDateTimeScreenState
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text('Please pick a future time slot or choose "Book Now (ASAP)".'),
-                                backgroundColor: primaryDark,
+                                backgroundColor: AppColors.darkBackground,
                               ),
                             );
                             return;
@@ -556,14 +558,14 @@ class _BookMechanicSelectDateTimeScreenState
                           height: 52,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             ),
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF1A817F).withOpacity(0.3),
+                                color: AppColors.brandPrimary.withOpacity(0.3),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -573,10 +575,10 @@ class _BookMechanicSelectDateTimeScreenState
                             child: Text(
                               'Continue',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppColors.brandContrast,
                               ),
                             ),
                           ),
@@ -616,16 +618,16 @@ class _BookMechanicSelectDateTimeScreenState
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
           decoration: BoxDecoration(
-            color: isSelected ? primaryDark : Colors.white,
+            color: isSelected ? AppColors.brandPrimary : Colors.white,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isSelected ? primaryDark : Colors.grey.shade300,
+              color: isSelected ? AppColors.brandContrast : Colors.grey.shade300,
               width: 1.2,
             ),
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: primaryDark.withOpacity(0.3),
+                      color: AppColors.brandPrimary.withValues(alpha: 0.3),
                       blurRadius: 6,
                       offset: const Offset(0, 3),
                     ),
@@ -639,10 +641,10 @@ class _BookMechanicSelectDateTimeScreenState
                 title,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.white : primaryDark,
+                  color: isSelected ? AppColors.brandContrast : primaryDark,
                 ),
               ),
               const SizedBox(height: 4),
@@ -653,7 +655,7 @@ class _BookMechanicSelectDateTimeScreenState
                   fontSize: 10.5,
                   fontWeight: FontWeight.w500,
                   color: isSelected
-                      ? Colors.white.withOpacity(0.9)
+                      ? AppColors.brandContrast.withValues(alpha: 0.85)
                       : Colors.grey.shade600,
                 ),
               ),

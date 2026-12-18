@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/EvStationModel.dart';
 import 'EvSessionSummaryScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class EvChargingProgressScreen extends StatelessWidget {
   final EvStationModel station;
@@ -16,14 +17,14 @@ class EvChargingProgressScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Background Header
           Container(
             height: 120,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -59,10 +60,10 @@ class EvChargingProgressScreen extends StatelessWidget {
                             const Text(
                               'Charging in Progress',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF00392F),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -79,10 +80,10 @@ class EvChargingProgressScreen extends StatelessWidget {
                               child: Text(
                                 'Charging...',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF00392F),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ),
@@ -99,8 +100,8 @@ class EvChargingProgressScreen extends StatelessWidget {
                                     child: CircularProgressIndicator(
                                       value: 0.65,
                                       strokeWidth: 14,
-                                      backgroundColor: const Color(0xFFE8F3EF),
-                                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF00A95D)),
+                                      backgroundColor: AppColors.secondarySurface,
+                                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.success),
                                       strokeCap: StrokeCap.round,
                                     ),
                                   ),
@@ -117,7 +118,7 @@ class EvChargingProgressScreen extends StatelessWidget {
                                             style: TextStyle(
                                               fontSize: 48,
                                               fontWeight: FontWeight.bold,
-                                              color: Color(0xFF00392F),
+                                              color: AppColors.textPrimary,
                                             ),
                                           ),
                                           Text(
@@ -125,7 +126,7 @@ class EvChargingProgressScreen extends StatelessWidget {
                                             style: TextStyle(
                                               fontSize: 24,
                                               fontWeight: FontWeight.bold,
-                                              color: Color(0xFF00392F),
+                                              color: AppColors.textPrimary,
                                             ),
                                           ),
                                         ],
@@ -170,7 +171,7 @@ class EvChargingProgressScreen extends StatelessWidget {
                                 children: [
                                   Row(
                                     children: const [
-                                      Icon(Icons.ev_station, size: 14, color: Color(0xFF00A95D)),
+                                      Icon(Icons.ev_station, size: 14, color: AppColors.success),
                                       SizedBox(width: 4),
                                       Text(
                                         'Estimated Cost',
@@ -186,10 +187,10 @@ class EvChargingProgressScreen extends StatelessWidget {
                                   Text(
                                     '₹${amount.toStringAsFixed(2)}',
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 24,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF00392F),
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
@@ -213,7 +214,7 @@ class EvChargingProgressScreen extends StatelessWidget {
                               child: Container(
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
-                                    colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
                                   ),
@@ -243,7 +244,7 @@ class EvChargingProgressScreen extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
-                                      color: Colors.white,
+                                      color: AppColors.brandContrast,
                                     ),
                                   ),
                                 ),
@@ -284,13 +285,13 @@ class EvChargingProgressScreen extends StatelessWidget {
           const Text(
             'Charging in Progress',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
-          const Icon(Icons.headset_mic_outlined, color: Colors.white, size: 24),
+          const Icon(Icons.headset_mic_outlined, color: AppColors.brandContrast, size: 24),
         ],
       ),
     );
@@ -317,7 +318,7 @@ class EvChargingProgressScreen extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             Text(

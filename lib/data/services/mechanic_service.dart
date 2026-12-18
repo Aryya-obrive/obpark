@@ -54,9 +54,19 @@ class MechanicContactDto {
     final data = (json['data'] is Map<String, dynamic>)
         ? json['data'] as Map<String, dynamic>
         : json;
+    final mechanic = (data['mechanic'] is Map<String, dynamic>)
+        ? data['mechanic'] as Map<String, dynamic>
+        : null;
+    final rawName = mechanic?['name'] ?? data['mechanicName'] ?? data['name'];
+    final rawPhone = mechanic?['phone'] ??
+        mechanic?['phoneNumber'] ??
+        data['phoneNumber'] ??
+        data['mechanicPhone'];
     return MechanicContactDto(
-      name: (data['mechanicName'] ?? data['name'] ?? 'Assigned Mechanic').toString(),
-      phoneNumber: (data['phoneNumber'] ?? data['mechanicPhone'] ?? '').toString(),
+      name: (rawName != null && rawName.toString().trim().isNotEmpty)
+          ? rawName.toString().trim()
+          : 'Assigned Mechanic',
+      phoneNumber: rawPhone != null ? rawPhone.toString().trim() : '',
     );
   }
 }

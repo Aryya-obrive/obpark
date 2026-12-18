@@ -5,6 +5,7 @@ import 'BookDriverPreferenceScreen.dart';
 import 'BookDriverTrackDriverScreen.dart';
 import 'BookDriverBookingSummaryScreen.dart';
 import '../HomeScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookDriverConfirmedScreen extends StatelessWidget {
   final DriverPreferenceOption driverPreference;
@@ -50,9 +51,9 @@ class BookDriverConfirmedScreen extends StatelessWidget {
     this.dropoffLng,
   });
 
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color accentGreen = Color(0xFFE8F7F0);
-  static const Color borderColor = Color(0xFFE5ECE9);
+  static const Color primaryDark = AppColors.textPrimary;
+  static const Color accentGreen = AppColors.secondarySurface;
+  static const Color borderColor = AppColors.border;
 
   String get _displayDriverName =>
       (driverName != null && driverName!.trim().isNotEmpty)
@@ -62,16 +63,23 @@ class BookDriverConfirmedScreen extends StatelessWidget {
   String get _displayDriverPhone =>
       (driverPhone != null && driverPhone!.trim().isNotEmpty)
           ? driverPhone!.trim()
-          : '+919876543210';
+          : '';
 
   void _makePhoneCall(BuildContext context) async {
-    final uri = Uri.parse('tel:$_displayDriverPhone');
+    final phone = _displayDriverPhone;
+    if (phone.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Phone number unavailable')),
+      );
+      return;
+    }
+    final uri = Uri(scheme: 'tel', path: phone);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
     } else {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Calling $_displayDriverName ($_displayDriverPhone)...')),
+          SnackBar(content: Text('Calling $_displayDriverName ($phone)...')),
         );
       }
     }
@@ -81,7 +89,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Opening live chat with driver $_displayDriverName...'),
-        backgroundColor: primaryDark,
+        backgroundColor: AppColors.darkBackground,
       ),
     );
   }
@@ -101,7 +109,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
         }
       },
       child: Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
@@ -116,7 +124,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                 height: 90,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFB9F6CA).withValues(alpha: 0.5),
+                  color: AppColors.secondarySurface.withValues(alpha: 0.5),
                 ),
                 child: Center(
                   child: Container(
@@ -124,7 +132,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                     height: 68,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color(0xFF00C853),
+                      color: AppColors.success,
                     ),
                     child: const Icon(
                       Icons.check,
@@ -141,7 +149,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
               const Text(
                 'Payment Done!',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                   color: primaryDark,
@@ -152,9 +160,9 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                 'Booking confirmed • Rate your driver after the trip',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
-                  color: Color(0xFF607D8B),
+                  color: AppColors.textSecondary,
                 ),
               ),
 
@@ -165,7 +173,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF9FBFB),
+                  color: AppColors.background,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: borderColor, width: 1.2),
                 ),
@@ -174,17 +182,17 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                     Text(
                       'Driver will arrive in',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF546E7A),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     SizedBox(height: 8),
                     Text(
                       '25 mins',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 28,
                         fontWeight: FontWeight.w900,
                         color: primaryDark,
@@ -194,9 +202,9 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                     Text(
                       '(Approx.)',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 11,
-                        color: Color(0xFF90A4AE),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -210,7 +218,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF9FBFB),
+                  color: AppColors.background,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: borderColor, width: 1.2),
                 ),
@@ -235,7 +243,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                           Text(
                             _displayDriverName,
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
                               color: primaryDark,
@@ -249,10 +257,10 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                               Text(
                                 (driverRating ?? 4.8).toStringAsFixed(1),
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF607D8B),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ],
@@ -263,7 +271,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                                 ? 'OTP: $startOtp${bookingCode != null ? ' • $bookingCode' : ''}'
                                 : (bookingCode ?? 'Verified Partner'),
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: primaryDark,
@@ -343,7 +351,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryDark,
+                    backgroundColor: AppColors.brandPrimary,
                     elevation: 2,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -352,10 +360,10 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                   child: const Text(
                     'Track Driver',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -405,7 +413,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                   child: const Text(
                     'View Booking',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: primaryDark,

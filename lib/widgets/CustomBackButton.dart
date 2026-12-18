@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CustomBackButton extends StatelessWidget {
   final VoidCallback? onPressed;
@@ -9,26 +10,17 @@ class CustomBackButton extends StatelessWidget {
     super.key,
     this.onPressed,
     this.color = Colors.white,
-    this.iconColor = const Color(0xFF00392F),
+    this.iconColor = AppColors.brandContrast,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onPressed ?? () => Navigator.pop(context),
-      child: Container(
-        margin: const EdgeInsets.all(8),
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: Icon(
-          Icons.arrow_back_ios_new,
-          size: 16,
-          color: iconColor,
-        ),
+    return IconButton(
+      onPressed: onPressed ?? () => Navigator.pop(context),
+      icon: Icon(
+        Icons.arrow_back,
+        size: 24,
+        color: iconColor ?? AppColors.brandContrast,
       ),
     );
   }

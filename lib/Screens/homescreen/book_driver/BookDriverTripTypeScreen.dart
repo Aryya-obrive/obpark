@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'BookDriverSelectDateTimeScreen.dart';
 import 'BookDriverChooseLocationScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookDriverTripTypeScreen extends StatefulWidget {
   const BookDriverTripTypeScreen({super.key});
@@ -11,15 +13,15 @@ class BookDriverTripTypeScreen extends StatefulWidget {
 }
 
 class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color accentGreen = Color(0xFFE8F7F0);
-  static const Color borderColor = Color(0xFFE5ECE9);
+  static const Color primaryDark = AppColors.textPrimary;
+  static const Color accentGreen = AppColors.secondarySurface;
+  static const Color borderColor = AppColors.border;
 
   String _nowEstimate = '~ 30 mins';
   DateTime? _scheduledDateTime;
 
   void _showNowEstimatePicker() {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
@@ -28,7 +30,8 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
       builder: (context) {
         final options = ['~ 15 mins', '~ 30 mins', '~ 45 mins', '~ 60 mins'];
         return SafeArea(
-          child: Padding(
+        bottom: false,
+        child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -37,7 +40,7 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
                 const Text(
                   'Select Arrival Estimate',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: primaryDark,
@@ -51,7 +54,7 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
                     title: Text(
                       opt,
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
                         color: isSel ? primaryDark : Colors.black87,
@@ -122,7 +125,7 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: primaryDark,
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -140,10 +143,10 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
                           'Choose Trip Type',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -154,9 +157,9 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
                   const Text(
                     'Select how you need a driver',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 13,
-                      color: Colors.white70,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ],
@@ -168,7 +171,7 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
               child: Container(
                 width: double.infinity,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF9FBFB),
+                  color: AppColors.background,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 ),
                 padding: const EdgeInsets.all(20),
@@ -266,7 +269,7 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
                       Text(
                         title,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: primaryDark,
@@ -276,7 +279,7 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
                       Text(
                         subtitle,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 12,
                           color: Color(0xFF6E7E79),
                         ),
@@ -312,7 +315,7 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
                       Text(
                         pillText,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: primaryDark,

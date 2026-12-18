@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CustomTextField extends StatelessWidget {
   final String hintText;
@@ -23,9 +24,9 @@ class CustomTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF9F9F9),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF0F0F0)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -38,7 +39,7 @@ class CustomTextField extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   color: Colors.black26,
                   fontSize: 14,
                 ),
@@ -46,7 +47,7 @@ class CustomTextField extends StatelessWidget {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               ),
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 color: Colors.black87,
                 fontSize: 14,
               ),

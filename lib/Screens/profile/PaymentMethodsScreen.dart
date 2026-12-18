@@ -3,6 +3,7 @@ import 'package:ob_park/data/services/customer_garage_service.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'WalletScreen.dart';
 import 'AddCardScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PaymentMethodsScreen extends StatefulWidget {
   const PaymentMethodsScreen({super.key});
@@ -46,19 +47,19 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         leading: const CustomBackButton(),
         title: const Text(
           'Payment Methods',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -75,7 +76,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
               child: Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F5E9),
+                  color: AppColors.secondarySurface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: Colors.green.shade100),
                 ),
@@ -88,9 +89,9 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                         Text(
                           'OBPARK Wallet',
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -98,10 +99,10 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                         Text(
                           '₹120.00',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ],
@@ -112,7 +113,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.account_balance_wallet, color: Color(0xFF00392F)),
+                      child: const Icon(Icons.account_balance_wallet, color: AppColors.brandContrast),
                     ),
                   ],
                 ),
@@ -124,10 +125,10 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
             const Text(
               'Saved Cards',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 16),
@@ -141,7 +142,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                 padding: EdgeInsets.only(bottom: 12),
                 child: Text(
                   'No saved cards yet.',
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: Colors.grey),
+                  style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13, color: Colors.grey),
                 ),
               )
             else
@@ -189,10 +190,10 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
             const Text(
               'UPI',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 16),
@@ -221,13 +222,13 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FDFB),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade200),
       ),
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xFF00392F)),
+          Icon(icon, color: AppColors.brandContrast),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -236,17 +237,17 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
                     color: Colors.grey,
                   ),
@@ -259,7 +260,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
               onPressed: onSetDefault,
               child: const Text(
                 'Default',
-                style: TextStyle(fontSize: 11, color: Color(0xFF00392F)),
+                style: TextStyle(fontSize: 11, color: AppColors.textPrimary),
               ),
             ),
           IconButton(
@@ -282,19 +283,19 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF00392F).withValues(alpha: 0.3)),
+          border: Border.all(color: AppColors.brandPrimary.withValues(alpha: 0.3)),
         ),
         child: Row(
           children: [
-            Icon(icon, color: const Color(0xFF00392F)),
+            Icon(icon, color: AppColors.brandContrast),
             const SizedBox(width: 16),
             Text(
               title,
               style: const TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
           ],
@@ -310,13 +311,13 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
       builder: (context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text('Add UPI ID', style: TextStyle(fontFamily: 'Microgramma', color: Color(0xFF00392F), fontSize: 18)),
+          title: const Text('Add UPI ID', style: TextStyle(fontFamily: 'HelveticaNeue', color: AppColors.textPrimary, fontSize: 18)),
           content: TextField(
             controller: upiController,
             decoration: InputDecoration(
               hintText: 'e.g. name@bank',
               filled: true,
-              fillColor: const Color(0xFFF9FDFB),
+              fillColor: AppColors.background,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
             ),
           ),
@@ -340,7 +341,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00392F),
+                backgroundColor: AppColors.darkBackground,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               child: const Text('Add', style: TextStyle(color: Colors.white)),

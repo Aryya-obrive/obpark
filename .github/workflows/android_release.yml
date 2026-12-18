@@ -1,9 +1,6 @@
 name: Build & Release Android (APK + AAB)
 
 on:
-  push:
-    branches: [master]
-    paths: [pubspec.yaml]
   workflow_dispatch:
 
 permissions:

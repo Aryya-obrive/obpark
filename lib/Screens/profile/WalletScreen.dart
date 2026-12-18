@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'PaymentSelectionScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -55,7 +57,7 @@ class _WalletScreenState extends State<WalletScreen> {
   void _showAddMoneyBottomSheet() {
     final TextEditingController amountController = TextEditingController();
 
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -73,10 +75,10 @@ class _WalletScreenState extends State<WalletScreen> {
               const Text(
                 'Enter Amount',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 24),
@@ -86,19 +88,19 @@ class _WalletScreenState extends State<WalletScreen> {
                 decoration: InputDecoration(
                   prefixText: '₹ ',
                   prefixStyle: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                   hintText: '0.00',
                   hintStyle: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     color: Colors.grey.shade400,
                     fontSize: 24,
                   ),
                   filled: true,
-                  fillColor: const Color(0xFFF9FDFB),
+                  fillColor: AppColors.background,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide.none,
@@ -106,10 +108,10 @@ class _WalletScreenState extends State<WalletScreen> {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 ),
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 24),
@@ -127,7 +129,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00392F),
+                    backgroundColor: AppColors.brandPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
@@ -136,10 +138,10 @@ class _WalletScreenState extends State<WalletScreen> {
                   child: const Text(
                     'Proceed to Add Money',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -154,16 +156,16 @@ class _WalletScreenState extends State<WalletScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         leading: const CustomBackButton(),
         title: const Text(
           'Wallet',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: Color(0xFF000000),
@@ -179,7 +181,7 @@ class _WalletScreenState extends State<WalletScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8F5E9),
+                color: AppColors.darkBackground,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -191,19 +193,19 @@ class _WalletScreenState extends State<WalletScreen> {
                       const Text(
                         'Wallet Balance',
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 14,
-                          color: Color(0xFF00392F),
+                          color: AppColors.secondarySurface,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.brandPrimary,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.account_balance_wallet, color: Color(0xFF00392F), size: 20),
+                        child: const Icon(Icons.account_balance_wallet, color: AppColors.brandContrast, size: 20),
                       ),
                     ],
                   ),
@@ -211,10 +213,10 @@ class _WalletScreenState extends State<WalletScreen> {
                   Text(
                     '₹${_balance.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 28,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF000000),
+                      color: AppColors.surface,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -223,7 +225,8 @@ class _WalletScreenState extends State<WalletScreen> {
                     child: ElevatedButton(
                       onPressed: _showAddMoneyBottomSheet,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF00392F),
+                        backgroundColor: AppColors.brandPrimary,
+                        foregroundColor: AppColors.brandContrast,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
@@ -232,10 +235,10 @@ class _WalletScreenState extends State<WalletScreen> {
                       child: const Text(
                         'Add Money',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: AppColors.brandContrast,
                         ),
                       ),
                     ),
@@ -247,7 +250,7 @@ class _WalletScreenState extends State<WalletScreen> {
             const Text(
               'Today',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: Colors.grey,
@@ -278,16 +281,16 @@ class _WalletScreenState extends State<WalletScreen> {
               Text(
                 tx['title'],
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF757575),
+                  color: AppColors.textSecondary,
                 ),
               ),
               Text(
                 '${tx['isAddition'] ? '+' : '-'} ₹${tx['amount'].toStringAsFixed(2)}',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF008000),
@@ -302,7 +305,7 @@ class _WalletScreenState extends State<WalletScreen> {
               Text(
                 tx['date'],
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
                   color: Colors.grey,
                 ),
@@ -310,7 +313,7 @@ class _WalletScreenState extends State<WalletScreen> {
               Text(
                 'Balance ₹${tx['balanceAfter'].toStringAsFixed(2)}',
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
                   color: Colors.grey,
                 ),

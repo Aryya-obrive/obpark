@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'ChallanHistoryScreen.dart';
 import 'ChallanReceiptScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ChallanSuccessScreen extends StatelessWidget {
   final String challanNo;
@@ -32,14 +33,14 @@ class ChallanSuccessScreen extends StatelessWidget {
     String paymentDate = _formatDate(DateTime.now());
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark Green Header Background
           Container(
             height: 250,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -60,8 +61,8 @@ class ChallanSuccessScreen extends StatelessWidget {
                         const Text(
                           'E-challan',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Colors.white,
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.brandContrast,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -79,19 +80,19 @@ class ChallanSuccessScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                       const SizedBox(width: 8),
                       const Text(
                         'CAR INSURANCE  •  DONE RIGHT',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          color: Colors.white70,
+                          fontFamily: 'HelveticaNeue',
+                          color: AppColors.brandContrast,
                           fontSize: 10,
                           letterSpacing: 1.2,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                     ],
                   ),
                   const SizedBox(height: 30),
@@ -130,10 +131,10 @@ class ChallanSuccessScreen extends StatelessWidget {
                               width: 70,
                               height: 70,
                               decoration: const BoxDecoration(
-                                color: Color(0xFF00392F),
+                                color: AppColors.brandPrimary,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.check, color: Colors.white, size: 40),
+                              child: const Icon(Icons.check, color: AppColors.brandContrast, size: 40),
                             ),
                             // Small decorative dots
                             Positioned(top: 10, left: 0, child: CircleAvatar(radius: 3, backgroundColor: Colors.greenAccent)),
@@ -147,7 +148,7 @@ class ChallanSuccessScreen extends StatelessWidget {
                         const Text(
                           'Payment Successful!',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             color: Colors.green,
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -158,7 +159,7 @@ class ChallanSuccessScreen extends StatelessWidget {
                           'Your e-challan payment\nhas been processed successfully.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             color: Colors.black87,
                             fontSize: 14,
                             height: 1.4,
@@ -194,7 +195,7 @@ class ChallanSuccessScreen extends StatelessWidget {
                           child: Container(
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                               ),
@@ -225,8 +226,8 @@ class ChallanSuccessScreen extends StatelessWidget {
                               child: const Text(
                                 'View Receipt',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  color: Colors.white,
+                                  fontFamily: 'HelveticaNeue',
+                                  color: AppColors.brandContrast,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -258,8 +259,8 @@ class ChallanSuccessScreen extends StatelessWidget {
                             child: const Text(
                               'View Challan History',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
-                                color: Color(0xFF00392F),
+                                fontFamily: 'HelveticaNeue',
+                                color: AppColors.textPrimary,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -285,8 +286,8 @@ class ChallanSuccessScreen extends StatelessWidget {
                             child: const Text(
                               'Back to Home',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
-                                color: Color(0xFF00392F),
+                                fontFamily: 'HelveticaNeue',
+                                color: AppColors.textPrimary,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -313,7 +314,7 @@ class ChallanSuccessScreen extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             color: Colors.grey,
             fontSize: 12,
           ),
@@ -321,7 +322,7 @@ class ChallanSuccessScreen extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             color: Colors.black87,
             fontWeight: FontWeight.bold,
             fontSize: 12,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/challan_provider.dart';
 import 'ChallanSuccessScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ChallanPaymentScreen extends ConsumerStatefulWidget {
   final int challanAmount;
@@ -29,14 +30,14 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
     int totalAmount = widget.challanAmount + convenienceFee;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark Green Header Background
           Container(
             height: 250,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -57,8 +58,8 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
                         const Text(
                           'Payment',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Colors.white,
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.brandContrast,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -76,19 +77,19 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                       const SizedBox(width: 8),
                       const Text(
                         'SECURE PAYMENT  •  OBPARK',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          color: Colors.white70,
+                          fontFamily: 'HelveticaNeue',
+                          color: AppColors.brandContrast,
                           fontSize: 10,
                           letterSpacing: 1.2,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                     ],
                   ),
                   const SizedBox(height: 30),
@@ -114,10 +115,10 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
                         const Text(
                           'Payment Summary',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 20),
@@ -129,7 +130,7 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
                             const Text(
                               'Challan Amount',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 color: Colors.grey,
                                 fontSize: 14,
                               ),
@@ -137,7 +138,7 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
                             Text(
                               '₹${widget.challanAmount}',
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -151,7 +152,7 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
                             const Text(
                               'Convenience Fee',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 color: Colors.grey,
                                 fontSize: 14,
                               ),
@@ -159,7 +160,7 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
                             Text(
                               '₹$convenienceFee',
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -175,19 +176,19 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
                             const Text(
                               'Total Amount',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF00392F),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             Text(
                               '₹$totalAmount',
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF00392F),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ],
@@ -198,10 +199,10 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
                         const Text(
                           'Payment Method',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 15),
@@ -221,7 +222,7 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                               ),
@@ -260,8 +261,8 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
                               child: Text(
                                 'Pay ₹$totalAmount',
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  color: Colors.white,
+                                  fontFamily: 'HelveticaNeue',
+                                  color: AppColors.brandContrast,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -293,9 +294,9 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE8F6F3) : Colors.white,
+          color: isSelected ? AppColors.secondarySurface : Colors.white,
           border: Border.all(
-            color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade300,
+            color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
             width: 1.5,
           ),
           borderRadius: BorderRadius.circular(12),
@@ -304,15 +305,15 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
           children: [
             Icon(
               icon,
-              color: isSelected ? const Color(0xFF00392F) : Colors.grey,
+              color: isSelected ? AppColors.brandPrimary : Colors.grey,
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 method,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  color: isSelected ? const Color(0xFF00392F) : Colors.black87,
+                  fontFamily: 'HelveticaNeue',
+                  color: isSelected ? AppColors.brandPrimary : Colors.black87,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                   fontSize: 14,
                 ),
@@ -321,7 +322,7 @@ class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
             if (isSelected)
               const Icon(
                 Icons.check_circle,
-                color: Color(0xFF00392F),
+                color: AppColors.brandPrimary,
               )
             else
               const Icon(

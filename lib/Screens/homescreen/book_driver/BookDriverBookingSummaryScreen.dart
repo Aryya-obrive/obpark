@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'BookDriverPreferenceScreen.dart';
 import 'BookDriverPaymentScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookDriverBookingSummaryScreen extends StatefulWidget {
   final DriverPreferenceOption driverPreference;
@@ -54,9 +56,9 @@ class BookDriverBookingSummaryScreen extends StatefulWidget {
 
 class _BookDriverBookingSummaryScreenState
     extends State<BookDriverBookingSummaryScreen> {
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color accentGreen = Color(0xFFE8F7F0);
-  static const Color borderColor = Color(0xFFE5ECE9);
+  static const Color primaryDark = AppColors.textPrimary;
+  static const Color accentGreen = AppColors.secondarySurface;
+  static const Color borderColor = AppColors.border;
 
   String get _formattedDateTime {
     final months = [
@@ -77,7 +79,7 @@ class _BookDriverBookingSummaryScreenState
   }
 
   void _showFareDetailsSheet() {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
@@ -96,7 +98,7 @@ class _BookDriverBookingSummaryScreenState
                   const Text(
                     'Fare Breakdown',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: primaryDark,
@@ -131,16 +133,16 @@ class _BookDriverBookingSummaryScreenState
         Text(
           label,
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: isTotal ? 13 : 12,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-            color: isTotal ? primaryDark : const Color(0xFF607D8B),
+            color: isTotal ? primaryDark : AppColors.textSecondary,
           ),
         ),
         Text(
           value,
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: isTotal ? 16 : 13,
             fontWeight: isTotal ? FontWeight.w900 : FontWeight.bold,
             color: primaryDark,
@@ -182,7 +184,7 @@ class _BookDriverBookingSummaryScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: primaryDark,
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -200,10 +202,10 @@ class _BookDriverBookingSummaryScreenState
                           'Booking Summary',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -214,9 +216,9 @@ class _BookDriverBookingSummaryScreenState
                   const Text(
                     'Please review your trip details',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
-                      color: Colors.white70,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ],
@@ -282,7 +284,7 @@ class _BookDriverBookingSummaryScreenState
                             ? 'Driver Details'
                             : 'Driver Assignment',
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: primaryDark,
@@ -299,7 +301,7 @@ class _BookDriverBookingSummaryScreenState
                               height: 52,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: const Color(0xFFE8F7F0),
+                                color: AppColors.secondarySurface,
                                 border: Border.all(color: borderColor, width: 1.5),
                               ),
                               child: const ClipOval(
@@ -314,7 +316,7 @@ class _BookDriverBookingSummaryScreenState
                                   Text(
                                     widget.driverName!.trim(),
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold,
                                       color: primaryDark,
@@ -324,9 +326,9 @@ class _BookDriverBookingSummaryScreenState
                                   Text(
                                     widget.driverPreference.title,
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 12,
-                                      color: Color(0xFF607D8B),
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                                 ],
@@ -340,7 +342,7 @@ class _BookDriverBookingSummaryScreenState
                                   Text(
                                     widget.driverRating!.toStringAsFixed(1),
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold,
                                       color: primaryDark,
@@ -391,16 +393,16 @@ class _BookDriverBookingSummaryScreenState
                               const Text(
                                 'Estimated Fare',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 11,
-                                  color: Color(0xFF90A4AE),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 widget.driverPreference.priceText,
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 22,
                                   fontWeight: FontWeight.w900,
                                   color: primaryDark,
@@ -415,7 +417,7 @@ class _BookDriverBookingSummaryScreenState
                             child: const Text(
                               'View Fare Details',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                                 color: primaryDark,
@@ -434,7 +436,7 @@ class _BookDriverBookingSummaryScreenState
                         child: ElevatedButton(
                           onPressed: _onProceedToPayment,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryDark,
+                            backgroundColor: AppColors.brandPrimary,
                             elevation: 2,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -443,10 +445,10 @@ class _BookDriverBookingSummaryScreenState
                           child: const Text(
                             'Proceed to Payment',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: AppColors.brandContrast,
                             ),
                           ),
                         ),
@@ -490,7 +492,7 @@ class _BookDriverBookingSummaryScreenState
               Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   color: primaryDark,
@@ -500,9 +502,9 @@ class _BookDriverBookingSummaryScreenState
               Text(
                 value,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
-                  color: Color(0xFF607D8B),
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],

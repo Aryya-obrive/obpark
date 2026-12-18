@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'PaymentSuccessScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PaymentProcessingScreen extends StatefulWidget {
   final double amount;
@@ -31,22 +32,22 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: const [
             CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF00392F)),
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
             ),
             SizedBox(height: 24),
             Text(
               'Processing Payment...',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
           ],

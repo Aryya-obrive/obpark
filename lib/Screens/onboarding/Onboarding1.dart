@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../login/Loginpage.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class OnboardingScreen extends StatefulWidget {
   final int initialPage;
@@ -84,8 +85,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFBDFFF6),
-              Color(0xFFE2FFFB),
+              AppColors.background,
+              AppColors.secondarySurface,
             ],
           ),
         ),
@@ -114,6 +115,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             data.image,
                             height: imageHeight,
                             fit: BoxFit.contain,
+                            cacheWidth: 960,
                           ),
 
                           const Spacer(flex: 1),
@@ -122,27 +124,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           Text(
                             data.title,
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 22,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 24,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF137E75),
+                              color: AppColors.brandContrast,
                               letterSpacing: 2.0,
                             ),
                             textAlign: TextAlign.center,
                           ),
 
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 12),
 
                           // Subtitle
                           Text(
                             data.subtitle,
-                            style: const TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              color: Color(0xFF50847F),
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textPrimary.withValues(alpha: 0.82),
                               height: 1.45,
-                              letterSpacing: 0.5,
+                              letterSpacing: 0.3,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -184,13 +186,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               ),
-              child: const Text(
+              child: Text(
                 'SKIP',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 16,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF7EC7BC),
+                  color: AppColors.brandContrast.withValues(alpha: 0.72),
                   letterSpacing: 1.5,
                 ),
               ),
@@ -202,15 +204,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             mainAxisSize: MainAxisSize.min,
             children: List.generate(3, (index) {
               final isActive = index == _currentPage;
-              return Container(
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
                 margin: const EdgeInsets.symmetric(horizontal: 4),
-                width: 7,
+                width: isActive ? 22 : 7,
                 height: 7,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
+                  borderRadius: BorderRadius.circular(99),
                   color: isActive
-                      ? const Color(0xFF00392F)
-                      : const Color(0xFFA5E3DB),
+                      ? AppColors.brandContrast
+                      : AppColors.border,
                 ),
               );
             }),
@@ -227,10 +230,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: const Text(
                 'NEXT',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF00392F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.brandContrast,
                   letterSpacing: 1.5,
                 ),
               ),
@@ -247,11 +250,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       width: double.infinity,
       height: 56,
       decoration: BoxDecoration(
-        color: const Color(0xFF074139),
+        color: AppColors.brandPrimary,
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF074139).withValues(alpha: 0.25),
+            color: AppColors.brandPrimary.withValues(alpha: 0.25),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -266,10 +269,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: Text(
               'Get Started',
               style: TextStyle(
-                fontFamily: 'Michroma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: AppColors.brandContrast,
                 letterSpacing: 0.8,
               ),
             ),

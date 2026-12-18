@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../../models/EvStationModel.dart';
 import 'EvPaymentSuccessScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class EvPaymentScreen extends StatefulWidget {
   final EvStationModel station;
@@ -33,7 +34,7 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFF00392F),
+        backgroundColor: AppColors.brandPrimary,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -44,7 +45,7 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
                 child: Container(
                   width: double.infinity,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFFAFAFA),
+                    color: AppColors.background,
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(24),
                       topRight: Radius.circular(24),
@@ -58,10 +59,10 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
                         const Text(
                           'Order Summary',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -70,10 +71,10 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
                         const Text(
                           'Payment Methods',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -85,15 +86,15 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: const [
-                              Icon(Icons.lock, size: 14, color: Color(0xFF00392F)),
+                              Icon(Icons.lock, size: 14, color: AppColors.brandContrast),
                               SizedBox(width: 6),
                               Text(
                                 '100% Secure Payment',
                                 style: TextStyle(
-                                  fontFamily: 'Inter',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF00392F),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ],
@@ -122,10 +123,10 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
           const Text(
             'Payment',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           const SizedBox(width: 38), // placeholder to balance the row
@@ -157,17 +158,17 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             '12 May 2025, ${widget.selectedTimeSlot}',
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               color: Colors.grey,
             ),
@@ -191,7 +192,7 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -199,10 +200,10 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
               Text(
                 '₹${widget.estimatedCost.toStringAsFixed(2)}',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
@@ -223,10 +224,10 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
         ),
@@ -234,7 +235,7 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
         Text(
           value,
           style: const TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'HelveticaNeue',
             fontSize: 13,
             color: Colors.black87,
           ),
@@ -271,7 +272,7 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFF00A95D) : Colors.grey.shade200,
+            color: isSelected ? AppColors.success : Colors.grey.shade200,
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -279,7 +280,7 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
           children: [
             Icon(
               isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-              color: isSelected ? const Color(0xFF00A95D) : Colors.grey.shade400,
+              color: isSelected ? AppColors.success : Colors.grey.shade400,
               size: 20,
             ),
             const SizedBox(width: 16),
@@ -287,14 +288,14 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
                 ),
               ),
             ),
-            Icon(icon, color: const Color(0xFF00392F), size: 24),
+            Icon(icon, color: AppColors.brandContrast, size: 24),
           ],
         ),
       ),
@@ -308,7 +309,7 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
       child: Container(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -338,10 +339,10 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
             child: Text(
               'Pay ₹${widget.estimatedCost.toStringAsFixed(2)} Securely',
               style: const TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: AppColors.brandContrast,
               ),
             ),
           ),

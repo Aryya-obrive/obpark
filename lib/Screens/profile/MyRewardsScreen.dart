@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class MyRewardsScreen extends StatefulWidget {
   const MyRewardsScreen({super.key});
@@ -17,53 +19,32 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
     final phoneController = TextEditingController();
     final formKey = GlobalKey<FormState>();
 
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
         return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
-          child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-            child: SingleChildScrollView(
-              child: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Pull Handle
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade300,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-
-                    // Header
+          padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
+          child: SingleChildScrollView(
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header
                     Row(
                       children: [
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE8F7F0),
+                            color: AppColors.secondarySurface,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
                             Icons.account_balance,
-                            color: Color(0xFF00392F),
+                            color: AppColors.brandPrimary,
                             size: 24,
                           ),
                         ),
@@ -75,10 +56,10 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                               Text(
                                 'Personal Loan Application',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF00392F),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                               SizedBox(height: 2),
@@ -102,27 +83,31 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                     const Text(
                       'Full Name',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF7FBF9),
+                        color: AppColors.background,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.grey.shade200),
                       ),
                       child: TextFormField(
                         controller: nameController,
-                        style: const TextStyle(fontFamily: 'Inter', fontSize: 14),
+                        style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14),
                         decoration: const InputDecoration(
                           hintText: 'Enter your full name',
                           hintStyle: TextStyle(fontSize: 13, color: Colors.grey),
-                          prefixIcon: Icon(Icons.person_outline, color: Color(0xFF00392F), size: 20),
+                          prefixIcon: Icon(Icons.person_outline, color: AppColors.brandContrast, size: 20),
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          filled: false,
                           contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         ),
                         validator: (value) {
@@ -139,28 +124,32 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                     const Text(
                       'Gmail / Email',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF7FBF9),
+                        color: AppColors.background,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.grey.shade200),
                       ),
                       child: TextFormField(
                         controller: emailController,
                         keyboardType: TextInputType.emailAddress,
-                        style: const TextStyle(fontFamily: 'Inter', fontSize: 14),
+                        style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14),
                         decoration: const InputDecoration(
                           hintText: 'e.g. yourname@gmail.com',
                           hintStyle: TextStyle(fontSize: 13, color: Colors.grey),
-                          prefixIcon: Icon(Icons.mail_outline, color: Color(0xFF00392F), size: 20),
+                          prefixIcon: Icon(Icons.mail_outline, color: AppColors.brandContrast, size: 20),
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          filled: false,
                           contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         ),
                         validator: (value) {
@@ -180,16 +169,16 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                     const Text(
                       'Phone Number',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF7FBF9),
+                        color: AppColors.background,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.grey.shade200),
                       ),
@@ -197,13 +186,17 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                         controller: phoneController,
                         keyboardType: TextInputType.phone,
                         maxLength: 10,
-                        style: const TextStyle(fontFamily: 'Inter', fontSize: 14),
+                        style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14),
                         decoration: const InputDecoration(
                           hintText: '10-digit mobile number',
                           hintStyle: TextStyle(fontSize: 13, color: Colors.grey),
-                          prefixIcon: Icon(Icons.phone_outlined, color: Color(0xFF00392F), size: 20),
+                          prefixIcon: Icon(Icons.phone_outlined, color: AppColors.brandContrast, size: 20),
                           counterText: '',
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          filled: false,
                           contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         ),
                         validator: (value) {
@@ -223,7 +216,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                       child: Container(
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                           ),
@@ -246,10 +239,10 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                           child: const Text(
                             'Submit Application',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: AppColors.brandContrast,
                             ),
                           ),
                         ),
@@ -259,7 +252,6 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                 ),
               ),
             ),
-          ),
         );
       },
     );
@@ -278,19 +270,19 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
               width: 64,
               height: 64,
               decoration: const BoxDecoration(
-                color: Color(0xFFE8FCEB),
+                color: AppColors.secondarySurface,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.check_circle, color: Color(0xFF00A95D), size: 36),
+              child: const Icon(Icons.check_circle, color: AppColors.success, size: 36),
             ),
             const SizedBox(height: 16),
             const Text(
               'Application Submitted!',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -299,7 +291,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 12,
-                color: Color(0xFF546E7A),
+                color: AppColors.textSecondary,
                 height: 1.4,
               ),
             ),
@@ -310,7 +302,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00392F),
+                  backgroundColor: AppColors.brandPrimary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -318,10 +310,10 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                 child: const Text(
                   'Great!',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppColors.brandContrast,
                   ),
                 ),
               ),
@@ -335,8 +327,9 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Top App Bar
@@ -382,7 +375,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
       decoration: BoxDecoration(
-        color: const Color(0xFF005646),
+        color: AppColors.brandPrimary,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -390,10 +383,10 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
           Text(
             'My Rewards',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           SizedBox(height: 8),
@@ -401,7 +394,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
             'Unlock technical advantages',
             style: TextStyle(
               fontSize: 14,
-              color: Colors.white70,
+              color: AppColors.brandContrast,
             ),
           ),
         ],
@@ -438,7 +431,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
         margin: const EdgeInsets.symmetric(horizontal: 4),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF3F8F6),
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
@@ -453,7 +446,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                     color: const Color(0xFFD4EAE3),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: Icon(icon, size: 16, color: const Color(0xFF00392F)),
+                  child: Icon(icon, size: 16, color: AppColors.brandContrast),
                 ),
                 const Icon(Icons.chevron_right, size: 16, color: Colors.grey),
               ],
@@ -462,10 +455,10 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
             Text(
               value,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 4),
@@ -503,16 +496,16 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF005646),
+                      color: AppColors.brandPrimary,
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Text(
                       'PERSONAL LOAN',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: AppColors.brandContrast,
                       ),
                     ),
                   ),
@@ -520,7 +513,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                   const Text(
                     'Get ₹15 Lakhs @\n7.8%* interest rate',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -533,7 +526,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
                       Text(
                         'Check now',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -584,10 +577,10 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
               child: Text(
                 'All',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: _selectedTab == 0 ? const Color(0xFF00392F) : Colors.grey,
+                  color: _selectedTab == 0 ? AppColors.brandPrimary : Colors.grey,
                 ),
               ),
             ),
@@ -596,10 +589,10 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
               child: Text(
                 'Expired',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: _selectedTab == 1 ? const Color(0xFF00392F) : Colors.grey,
+                  color: _selectedTab == 1 ? AppColors.brandPrimary : Colors.grey,
                 ),
               ),
             ),
@@ -618,7 +611,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
               child: Container(
                 width: MediaQuery.of(context).size.width * 0.45,
                 height: 2,
-                color: const Color(0xFF00392F),
+                color: AppColors.brandPrimary,
               ),
             ),
           ],
@@ -641,10 +634,10 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
         const Text(
           "You don't have any reward",
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
       ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/EvStationModel.dart';
 import 'EvChargingProgressScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class EvStartChargingScreen extends StatelessWidget {
   final EvStationModel station;
@@ -16,14 +17,14 @@ class EvStartChargingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Background Header
           Container(
             height: 120,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -59,10 +60,10 @@ class EvStartChargingScreen extends StatelessWidget {
                             Text(
                               station.name,
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF00392F),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -100,10 +101,10 @@ class EvStartChargingScreen extends StatelessWidget {
                             const Text(
                               'Instructions',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF00392F),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -120,7 +121,7 @@ class EvStartChargingScreen extends StatelessWidget {
                               child: Container(
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
-                                    colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
                                   ),
@@ -148,10 +149,10 @@ class EvStartChargingScreen extends StatelessWidget {
                                   child: const Text(
                                     'Start Charging',
                                     style: TextStyle(
-                                      fontFamily: 'Inter',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
-                                      color: Colors.white,
+                                      color: AppColors.brandContrast,
                                     ),
                                   ),
                                 ),
@@ -181,13 +182,13 @@ class EvStartChargingScreen extends StatelessWidget {
           const Text(
             'Start Charging',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
-          const Icon(Icons.headset_mic_outlined, color: Colors.white, size: 24),
+          const Icon(Icons.headset_mic_outlined, color: AppColors.brandContrast, size: 24),
         ],
       ),
     );
@@ -202,7 +203,7 @@ class EvStartChargingScreen extends StatelessWidget {
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(width: 8),
@@ -211,7 +212,7 @@ class EvStartChargingScreen extends StatelessWidget {
             instruction,
             style: const TextStyle(
               fontSize: 14,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
         ),

@@ -7,6 +7,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:ob_park/services/google_maps_service.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'BookDriverPreferenceScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class LocationSuggestion {
   final String title;
@@ -43,8 +44,8 @@ class _BookDriverChooseLocationScreenState
     extends State<BookDriverChooseLocationScreen> {
   GoogleMapController? _mapController;
 
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color borderColor = Color(0xFFE5ECE9);
+  static const Color primaryDark = AppColors.textPrimary;
+  static const Color borderColor = AppColors.border;
 
   // Default coordinate: Bangalore center (Koramangala)
   static const LatLng _defaultPickup = LatLng(12.9352, 77.6245); // Koramangala
@@ -447,7 +448,7 @@ class _BookDriverChooseLocationScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: primaryDark,
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -463,12 +464,12 @@ class _BookDriverChooseLocationScreenState
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
+                      color: AppColors.brandContrast.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.access_time, size: 14, color: Colors.white),
+                        const Icon(Icons.access_time, size: 14, color: AppColors.brandContrast),
                         const SizedBox(width: 6),
                         Text(
                           widget.isImmediate
@@ -477,10 +478,10 @@ class _BookDriverChooseLocationScreenState
                                   ? '${widget.scheduledDateTime!.day}/${widget.scheduledDateTime!.month} ${widget.scheduledDateTime!.hour}:${widget.scheduledDateTime!.minute.toString().padLeft(2, '0')}'
                                   : 'Scheduled'),
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ],
@@ -518,7 +519,7 @@ class _BookDriverChooseLocationScreenState
                     bottom: 16,
                     child: FloatingActionButton.small(
                       backgroundColor: Colors.white,
-                      foregroundColor: primaryDark,
+                      foregroundColor: AppColors.brandContrast,
                       elevation: 3,
                       onPressed: _fitMapBounds,
                       child: const Icon(Icons.center_focus_strong, size: 20),
@@ -553,7 +554,7 @@ class _BookDriverChooseLocationScreenState
                       const Text(
                         'Pickup Location',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: primaryDark,
@@ -600,7 +601,7 @@ class _BookDriverChooseLocationScreenState
                                   : const Text(
                                       'Current Location',
                                       style: TextStyle(
-                                        fontFamily: 'Microgramma',
+                                        fontFamily: 'HelveticaNeue',
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
                                         color: primaryDark,
@@ -621,7 +622,7 @@ class _BookDriverChooseLocationScreenState
                       const Text(
                         'Drop-off Location',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: primaryDark,
@@ -646,7 +647,7 @@ class _BookDriverChooseLocationScreenState
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text('Stop / custom drop-off selected'),
-                                  backgroundColor: primaryDark,
+                                  backgroundColor: AppColors.darkBackground,
                                 ),
                               );
                             },
@@ -675,7 +676,7 @@ class _BookDriverChooseLocationScreenState
                       const Text(
                         'Trip Type',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: primaryDark,
@@ -707,7 +708,7 @@ class _BookDriverChooseLocationScreenState
                                   content: Text(
                                     'Please enter both pickup and drop-off locations.',
                                   ),
-                                  backgroundColor: primaryDark,
+                                  backgroundColor: AppColors.darkBackground,
                                 ),
                               );
                               return;
@@ -731,7 +732,7 @@ class _BookDriverChooseLocationScreenState
                             );
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryDark,
+                            backgroundColor: AppColors.brandPrimary,
                             elevation: 2,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -740,10 +741,10 @@ class _BookDriverChooseLocationScreenState
                           child: const Text(
                             'Continue',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: AppColors.brandContrast,
                             ),
                           ),
                         ),
@@ -767,7 +768,7 @@ class _BookDriverChooseLocationScreenState
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FBFB),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: borderColor, width: 1.2),
       ),
@@ -776,7 +777,7 @@ class _BookDriverChooseLocationScreenState
         focusNode: focusNode,
         onChanged: onChanged,
         style: const TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: primaryDark,
@@ -785,18 +786,22 @@ class _BookDriverChooseLocationScreenState
           prefixIcon: const Icon(Icons.location_on_outlined, color: primaryDark, size: 20),
           hintText: hintText,
           hintStyle: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 11,
-            color: Color(0xFF90A4AE),
+            color: AppColors.textSecondary,
           ),
           border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          filled: false,
           contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           suffixIcon: ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (_, value, __) {
               if (value.text.isEmpty) return const SizedBox.shrink();
               return IconButton(
-                icon: const Icon(Icons.close, size: 18, color: Color(0xFF90A4AE)),
+                icon: const Icon(Icons.close, size: 18, color: AppColors.textSecondary),
                 onPressed: () {
                   controller.clear();
                   if (identical(controller, _pickupController)) {
@@ -844,7 +849,7 @@ class _BookDriverChooseLocationScreenState
             title: Text(
               s.title,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 color: primaryDark,
@@ -855,9 +860,9 @@ class _BookDriverChooseLocationScreenState
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 10,
-                color: Color(0xFF78909C),
+                color: AppColors.textSecondary,
               ),
             ),
             onTap: () {
@@ -886,7 +891,7 @@ class _BookDriverChooseLocationScreenState
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFFE8F7F0) : Colors.white,
+            color: isSelected ? AppColors.secondarySurface : Colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSelected ? primaryDark : borderColor,
@@ -899,16 +904,16 @@ class _BookDriverChooseLocationScreenState
               Icon(
                 isSelected ? Icons.check_circle : Icons.circle_outlined,
                 size: 16,
-                color: isSelected ? primaryDark : const Color(0xFF90A4AE),
+                color: isSelected ? primaryDark : AppColors.textSecondary,
               ),
               const SizedBox(width: 8),
               Text(
                 type,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                  color: isSelected ? primaryDark : const Color(0xFF607D8B),
+                  color: isSelected ? primaryDark : AppColors.textSecondary,
                 ),
               ),
             ],

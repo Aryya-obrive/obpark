@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:ob_park/data/services/active_driver_trip_store.dart';
 import 'package:ob_park/data/services/driver_booking_service.dart';
 import 'package:ob_park/data/services/mechanic_service.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../HomeScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/services/receipt_service.dart';
 
 class BookMechanicCompletedScreen extends StatefulWidget {
   final String serviceTitle;
@@ -26,7 +29,7 @@ class BookMechanicCompletedScreen extends StatefulWidget {
 
 class _BookMechanicCompletedScreenState
     extends State<BookMechanicCompletedScreen> {
-  static const Color primaryDark = Color(0xFF074139);
+  static const Color primaryDark = AppColors.textPrimary;
 
   int _rating = 5;
   final MechanicService _mechanicService = MechanicService();
@@ -201,7 +204,7 @@ class _BookMechanicCompletedScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Payment verified! Booking marked as PAID.'),
-          backgroundColor: primaryDark,
+          backgroundColor: AppColors.darkBackground,
         ),
       );
     } catch (e) {
@@ -253,7 +256,7 @@ class _BookMechanicCompletedScreenState
   Future<void> _showWarrantySheet() async {
     if (widget.bookingId == null) return;
     final reasonCtrl = TextEditingController();
-    await showModalBottomSheet<void>(
+    await showLiquidGlassBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
@@ -274,7 +277,7 @@ class _BookMechanicCompletedScreenState
             const Text(
               '7-Day Workmanship Warranty',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: primaryDark,
@@ -283,7 +286,7 @@ class _BookMechanicCompletedScreenState
             const SizedBox(height: 8),
             Text(
               'Status: ${_warranty?.status ?? 'ACTIVE'}${_warranty?.expiresAt != null ? ' • Expires: ${_warranty!.expiresAt}' : ''}',
-              style: const TextStyle(fontSize: 13, color: Color(0xFF607D8B)),
+              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -322,7 +325,7 @@ class _BookMechanicCompletedScreenState
                         }
                       },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryDark,
+                  backgroundColor: AppColors.darkBackground,
                   foregroundColor: Colors.white,
                 ),
                 child: Text(
@@ -356,9 +359,21 @@ class _BookMechanicCompletedScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: primaryDark,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => const ObparkHomeScreen()),
+            (route) => false,
+          );
+        }
+      },
+      child: Scaffold(
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Top Header Section
@@ -371,8 +386,8 @@ class _BookMechanicCompletedScreenState
                     'Service Completed!',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
@@ -382,8 +397,8 @@ class _BookMechanicCompletedScreenState
                     'We hope you\'re satisfied with our service',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white.withOpacity(0.85),
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast.withOpacity(0.85),
                       fontSize: 13,
                     ),
                   ),
@@ -432,7 +447,7 @@ class _BookMechanicCompletedScreenState
                                       width: 48,
                                       height: 48,
                                       decoration: const BoxDecoration(
-                                        color: Color(0xFF00E676),
+                                        color: AppColors.success,
                                         shape: BoxShape.circle,
                                         boxShadow: [
                                           BoxShadow(
@@ -445,7 +460,7 @@ class _BookMechanicCompletedScreenState
                                       child: const Center(
                                         child: Icon(
                                           Icons.check_rounded,
-                                          color: Colors.white,
+                                          color: AppColors.brandContrast,
                                           size: 32,
                                         ),
                                       ),
@@ -484,7 +499,7 @@ class _BookMechanicCompletedScreenState
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
-                                            fontFamily: 'Microgramma',
+                                            fontFamily: 'HelveticaNeue',
                                             fontSize: 14,
                                             fontWeight: FontWeight.bold,
                                             color: primaryDark,
@@ -498,7 +513,7 @@ class _BookMechanicCompletedScreenState
                                             ? 'Calculating...'
                                             : _displayAmount,
                                         style: const TextStyle(
-                                          fontFamily: 'Microgramma',
+                                          fontFamily: 'HelveticaNeue',
                                           fontSize: 20,
                                           fontWeight: FontWeight.bold,
                                           color: primaryDark,
@@ -570,7 +585,7 @@ class _BookMechanicCompletedScreenState
                                             ? Icons.check_circle_rounded
                                             : Icons.schedule_rounded,
                                         color: _isPaid
-                                            ? const Color(0xFF00E676)
+                                            ? AppColors.success
                                             : Colors.orange.shade700,
                                         size: 18,
                                       ),
@@ -591,7 +606,7 @@ class _BookMechanicCompletedScreenState
                                               ? Icons.verified
                                               : Icons.payment,
                                           color: _isPaid
-                                              ? const Color(0xFF00C853)
+                                              ? AppColors.success
                                               : primaryDark,
                                           size: 18,
                                         ),
@@ -605,11 +620,11 @@ class _BookMechanicCompletedScreenState
                                                     : 'Pay Now ($_displayAmount)'),
                                             maxLines: 1,
                                             style: TextStyle(
-                                              fontFamily: 'Microgramma',
+                                              fontFamily: 'HelveticaNeue',
                                               fontSize: 13,
                                               fontWeight: FontWeight.bold,
                                               color: _isPaid
-                                                  ? const Color(0xFF00C853)
+                                                  ? AppColors.success
                                                   : primaryDark,
                                             ),
                                           ),
@@ -617,7 +632,7 @@ class _BookMechanicCompletedScreenState
                                         style: OutlinedButton.styleFrom(
                                           side: BorderSide(
                                             color: _isPaid
-                                                ? const Color(0xFF00C853)
+                                                ? AppColors.success
                                                 : primaryDark,
                                             width: 1.4,
                                           ),
@@ -639,7 +654,7 @@ class _BookMechanicCompletedScreenState
                             const Text(
                               'Rate your experience',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 color: primaryDark,
@@ -665,7 +680,7 @@ class _BookMechanicCompletedScreenState
                                           ? Icons.star_rounded
                                           : Icons.star_outline_rounded,
                                       color: starValue <= _rating
-                                          ? const Color(0xFF00E676)
+                                          ? AppColors.success
                                           : Colors.grey.shade300,
                                       size: 38,
                                     ),
@@ -678,7 +693,7 @@ class _BookMechanicCompletedScreenState
                             Text(
                               _ratingLabel,
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 color: primaryDark,
@@ -696,8 +711,8 @@ class _BookMechanicCompletedScreenState
                                       ? null
                                       : _submitRating,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: primaryDark,
-                                    foregroundColor: Colors.white,
+                                    backgroundColor: AppColors.brandPrimary,
+                                    foregroundColor: AppColors.brandContrast,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),
                                     ),
@@ -709,7 +724,7 @@ class _BookMechanicCompletedScreenState
                                             ? 'Submitting...'
                                             : 'Submit Rating'),
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -745,7 +760,7 @@ class _BookMechanicCompletedScreenState
                                     '7-Day Warranty & Claim',
                                     maxLines: 1,
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
                                       color: primaryDark,
@@ -763,39 +778,75 @@ class _BookMechanicCompletedScreenState
                             const SizedBox(height: 12),
                           ],
 
-                          // View Invoice Outline Button
-                          Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              onTap: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Downloading service invoice PDF...'),
+                          // Download Receipt & Invoice Button
+                          SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: OutlinedButton.icon(
+                              onPressed: () {
+                                final code = (_bookingCode != null &&
+                                        _bookingCode!.trim().isNotEmpty)
+                                    ? _bookingCode!.trim()
+                                    : (widget.bookingId ?? 'MECH');
+                                final items = (_quote != null &&
+                                        _quote!.items.isNotEmpty)
+                                    ? _quote!.items
+                                        .map((e) => ReceiptLineItem(
+                                              label: e.quantity > 1
+                                                  ? '${e.name} (x${e.quantity})'
+                                                  : e.name,
+                                              amount: e.totalPrice > 0
+                                                  ? e.totalPrice
+                                                  : e.unitPrice,
+                                            ))
+                                        .toList()
+                                    : <ReceiptLineItem>[
+                                        ReceiptLineItem(
+                                          label: widget.serviceTitle,
+                                          amount: _resolvedAmount,
+                                        ),
+                                      ];
+                                ReceiptService.downloadAndPreviewReceipt(
+                                  context,
+                                  ReceiptData(
+                                    title: 'Service Receipt & Invoice',
+                                    serviceType: 'Book Mechanic',
+                                    bookingCode: code,
+                                    bookingId: widget.bookingId,
+                                    dateTime: DateTime.now(),
+                                    crewName: 'OBCREW Mechanic',
+                                    locationSummary: 'Doorstep / Garage Service',
+                                    serviceDetail: widget.serviceTitle,
+                                    items: items,
+                                    totalAmount: _resolvedAmount,
+                                    paymentStatus:
+                                        _isPaid ? 'Paid' : 'Completed',
+                                    paymentMethod: widget.paymentMethod,
                                   ),
                                 );
                               },
-                              borderRadius: BorderRadius.circular(12),
-                              child: Container(
-                                width: double.infinity,
-                                height: 50,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: Colors.grey.shade300,
-                                    width: 1.2,
-                                  ),
+                              icon: const Icon(
+                                Icons.receipt_long_rounded,
+                                color: AppColors.brandContrast,
+                                size: 18,
+                              ),
+                              label: const Text(
+                                'Download Receipt & Invoice',
+                                style: TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.brandContrast,
                                 ),
-                                child: const Center(
-                                  child: Text(
-                                    'View Invoice',
-                                    style: TextStyle(
-                                      fontFamily: 'Microgramma',
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                      color: primaryDark,
-                                    ),
-                                  ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                side: const BorderSide(
+                                  color: AppColors.brandContrast,
+                                  width: 1.2,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
                             ),
@@ -818,14 +869,14 @@ class _BookMechanicCompletedScreenState
                               height: 52,
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
-                                  colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                                  colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                 ),
                                 borderRadius: BorderRadius.circular(12),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF1A817F).withOpacity(0.3),
+                                    color: AppColors.brandPrimary.withOpacity(0.3),
                                     blurRadius: 10,
                                     offset: const Offset(0, 4),
                                   ),
@@ -835,10 +886,10 @@ class _BookMechanicCompletedScreenState
                                 child: Text(
                                   'Book Again',
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    color: AppColors.brandContrast,
                                   ),
                                 ),
                               ),
@@ -853,6 +904,7 @@ class _BookMechanicCompletedScreenState
             ),
           ],
         ),
+      ),
       ),
     );
   }

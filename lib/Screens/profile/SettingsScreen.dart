@@ -4,6 +4,7 @@ import 'package:ob_park/widgets/CustomBackButton.dart';
 import '../../services/notification_service.dart';
 import '../bookings/MyBookingsScreen.dart';
 import 'SavedAddressScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -42,7 +43,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       setState(() => _isUpdatingPref = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: const Color(0xFF00392F),
+          backgroundColor: AppColors.darkBackground,
           content: Text(
             value
                 ? 'Push notifications enabled'
@@ -57,18 +58,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         leading: const CustomBackButton(),
         title: const Text(
           'Settings',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         centerTitle: false,
@@ -83,15 +84,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: 'Push Notifications',
             trailing: Switch(
               value: _notificationsEnabled,
-              activeTrackColor: const Color(0xFF00392F),
+              activeTrackColor: AppColors.brandPrimary,
               onChanged: _isUpdatingPref ? null : _toggleNotifications,
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFF0F0F0)),
+          const Divider(height: 1, color: AppColors.border),
           _settingsTile(
             icon: Icons.directions_car_outlined,
             title: 'My Bookings',
-            trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFFCCCCCC)),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.border),
             onTap: () {
               Navigator.push(
                 context,
@@ -99,11 +100,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               );
             },
           ),
-          const Divider(height: 1, color: Color(0xFFF0F0F0)),
+          const Divider(height: 1, color: AppColors.border),
           _settingsTile(
             icon: Icons.location_on_outlined,
             title: 'Saved Addresses',
-            trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFFCCCCCC)),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.border),
             onTap: () {
               Navigator.push(
                 context,
@@ -111,7 +112,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               );
             },
           ),
-          const Divider(height: 1, color: Color(0xFFF0F0F0)),
+          const Divider(height: 1, color: AppColors.border),
 
           // --- Account ---
           const SizedBox(height: 24),
@@ -123,7 +124,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             titleColor: Colors.red,
             onTap: () => Navigator.pop(context),
           ),
-          const Divider(height: 1, color: Color(0xFFF0F0F0)),
+          const Divider(height: 1, color: AppColors.border),
           const SizedBox(height: 40),
         ],
       ),
@@ -136,7 +137,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Text(
         title.toUpperCase(),
         style: const TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: Colors.black45,
@@ -151,7 +152,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required String title,
     Widget? trailing,
     VoidCallback? onTap,
-    Color iconColor = const Color(0xFF00392F),
+    Color iconColor = AppColors.brandPrimary,
     Color titleColor = Colors.black87,
   }) {
     return InkWell(
@@ -166,7 +167,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Text(
                 title,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: titleColor,

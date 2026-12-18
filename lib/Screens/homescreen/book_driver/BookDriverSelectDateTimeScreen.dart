@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class DateItem {
   final DateTime date;
@@ -33,8 +34,8 @@ class BookDriverSelectDateTimeScreen extends StatefulWidget {
 
 class _BookDriverSelectDateTimeScreenState
     extends State<BookDriverSelectDateTimeScreen> {
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color borderColor = Color(0xFFE5ECE9);
+  static const Color primaryDark = AppColors.textPrimary;
+  static const Color borderColor = AppColors.border;
 
   static const List<String> _dayNames = [
     'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'
@@ -195,7 +196,7 @@ class _BookDriverSelectDateTimeScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: primaryDark,
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -211,10 +212,10 @@ class _BookDriverSelectDateTimeScreenState
                       'Select Date & Time',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: AppColors.brandContrast,
                       ),
                     ),
                   ),
@@ -240,10 +241,10 @@ class _BookDriverSelectDateTimeScreenState
                     const Text(
                       'Date',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -296,30 +297,30 @@ class _BookDriverSelectDateTimeScreenState
                                   Text(
                                     dateItem.dayName,
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
-                                      color: isSelected ? Colors.white70 : const Color(0xFF00392F),
+                                      color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     dateItem.dayNumber,
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
-                                      color: isSelected ? Colors.white : const Color(0xFF00392F),
+                                      color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     dateItem.monthName,
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 10,
                                       fontWeight: FontWeight.w500,
-                                      color: isSelected ? Colors.white70 : const Color(0xFF888888),
+                                      color: isSelected ? AppColors.brandContrast : AppColors.textSecondary,
                                     ),
                                   ),
                                 ],
@@ -336,10 +337,10 @@ class _BookDriverSelectDateTimeScreenState
                     const Text(
                       'Time',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -400,12 +401,12 @@ class _BookDriverSelectDateTimeScreenState
                                 child: Text(
                                   timeStr,
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: isSelected ? 16 : 13,
                                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                                     color: isSelected
-                                        ? const Color(0xFF00392F)
-                                        : const Color(0xFF90A4AE),
+                                        ? AppColors.brandPrimary
+                                        : AppColors.textSecondary,
                                   ),
                                 ),
                               );
@@ -430,7 +431,7 @@ class _BookDriverSelectDateTimeScreenState
                           Navigator.pop(context, selected);
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryDark,
+                          backgroundColor: AppColors.brandPrimary,
                           elevation: 2,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -439,10 +440,10 @@ class _BookDriverSelectDateTimeScreenState
                         child: const Text(
                           'Confirm Time',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -477,10 +478,10 @@ class _BookDriverSelectDateTimeScreenState
             child: Text(
               title,
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 11,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                color: isSelected ? Colors.white : const Color(0xFF00392F),
+                color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
               ),
             ),
           ),

@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../models/EvStationModel.dart';
 import 'EvStationDetailsScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class FilteredEvStationsScreen extends StatefulWidget {
   final String? selectedQuickPlace;
@@ -109,7 +110,7 @@ class _FilteredEvStationsScreenState extends State<FilteredEvStationsScreen> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: AppColors.background,
       body: Column(
         children: [
           _buildTopBar(context),
@@ -138,7 +139,7 @@ class _FilteredEvStationsScreenState extends State<FilteredEvStationsScreen> {
 
   Widget _buildTopBar(BuildContext context) {
     return Container(
-      color: const Color(0xFF00392F),
+      color: AppColors.brandPrimary,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -152,13 +153,13 @@ class _FilteredEvStationsScreenState extends State<FilteredEvStationsScreen> {
                   const Text(
                     'EV Stations Near You',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
-                  const Icon(Icons.notifications_none, color: Colors.white, size: 28),
+                  const Icon(Icons.notifications_none, color: AppColors.brandContrast, size: 28),
                 ],
               ),
             ),
@@ -178,10 +179,10 @@ class _FilteredEvStationsScreenState extends State<FilteredEvStationsScreen> {
                   Text(
                     '${_filteredStations.length} stations found',
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   Container(
@@ -195,11 +196,11 @@ class _FilteredEvStationsScreenState extends State<FilteredEvStationsScreen> {
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: _currentSort,
-                        icon: const Icon(Icons.keyboard_arrow_down, size: 18, color: Color(0xFF00392F)),
+                        icon: const Icon(Icons.keyboard_arrow_down, size: 18, color: AppColors.brandContrast),
                         elevation: 4,
                         dropdownColor: Colors.white,
                         style: const TextStyle(
-                          color: Color(0xFF00392F), 
+                          color: AppColors.textPrimary, 
                           fontSize: 13, 
                           fontWeight: FontWeight.w600
                         ),
@@ -269,10 +270,10 @@ class _FilteredEvStationsScreenState extends State<FilteredEvStationsScreen> {
                     Text(
                       station.name,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -318,7 +319,7 @@ class _FilteredEvStationsScreenState extends State<FilteredEvStationsScreen> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: station.availableSlots > 0 ? const Color(0xFF00392F) : Colors.red,
+                      color: station.availableSlots > 0 ? AppColors.brandPrimary : Colors.red,
                     ),
                   ),
                 ],
@@ -331,7 +332,7 @@ class _FilteredEvStationsScreenState extends State<FilteredEvStationsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F3EF),
+                  color: AppColors.secondarySurface,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -341,7 +342,7 @@ class _FilteredEvStationsScreenState extends State<FilteredEvStationsScreen> {
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     if (speedBadge.split(' ').length > 1) ...[
@@ -350,13 +351,13 @@ class _FilteredEvStationsScreenState extends State<FilteredEvStationsScreen> {
                         speedBadge.split(' ').sublist(1).join(' '), // e.g. "Fast"
                         style: const TextStyle(
                           fontSize: 11,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
                     const Icon(
                       Icons.ev_station,
-                      color: Color(0xFF00392F),
+                      color: AppColors.brandPrimary,
                       size: 20,
                     ),
                   ],

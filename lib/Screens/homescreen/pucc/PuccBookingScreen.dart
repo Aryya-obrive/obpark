@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'PuccDocumentScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PuccBookingScreen extends StatefulWidget {
   final String vehicleNumber;
@@ -49,14 +50,14 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark Green Header Background
           Container(
             height: 250,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -77,8 +78,8 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
                         const Text(
                           'PUC Certificate',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Colors.white,
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.brandContrast,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -96,19 +97,19 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                       const SizedBox(width: 8),
                       const Text(
                         'PUC MADE EASY  •  DONE RIGHT',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          color: Colors.white70,
+                          fontFamily: 'HelveticaNeue',
+                          color: AppColors.brandContrast,
                           fontSize: 10,
                           letterSpacing: 1.2,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                     ],
                   ),
                   const SizedBox(height: 30),
@@ -135,10 +136,10 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
                           child: Text(
                             'Select PUC Center',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF00392F),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -155,10 +156,10 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
                         const Text(
                           'Select Date',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -175,10 +176,10 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
                         const Text(
                           'Select Time Slot',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -198,7 +199,7 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                               ),
@@ -225,8 +226,8 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
                               child: const Text(
                                 'Continue',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  color: Colors.white,
+                                  fontFamily: 'HelveticaNeue',
+                                  color: AppColors.brandContrast,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -264,7 +265,7 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade200,
+            color: isSelected ? AppColors.brandPrimary : Colors.grey.shade200,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -273,7 +274,7 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
           children: [
             Icon(
               isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-              color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade400,
+              color: isSelected ? AppColors.brandPrimary : Colors.grey.shade400,
               size: 24,
             ),
             const SizedBox(width: 12),
@@ -284,7 +285,7 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
                   Text(
                     center['name'],
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: Colors.black87,
@@ -294,7 +295,7 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
                   Text(
                     center['distance'],
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
                       color: Colors.grey.shade600,
                     ),
@@ -307,7 +308,7 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
                       Text(
                         center['rating'],
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 12,
                           color: Colors.grey.shade600,
                         ),
@@ -320,7 +321,7 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
             Text(
               center['price'],
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
@@ -346,10 +347,10 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
         width: 65,
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF00392F) : Colors.white,
+          color: isSelected ? AppColors.brandPrimary : Colors.white,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade200,
+            color: isSelected ? AppColors.brandPrimary : Colors.grey.shade200,
           ),
         ),
         child: Column(
@@ -357,18 +358,18 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
             Text(
               date['day']!,
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 12,
-                color: isSelected ? Colors.white : Colors.black87,
+                color: isSelected ? AppColors.brandContrast : Colors.black87,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               date['date']!,
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 10,
-                color: isSelected ? Colors.white70 : Colors.grey.shade600,
+                color: isSelected ? AppColors.brandContrast : Colors.grey.shade600,
               ),
             ),
           ],
@@ -391,19 +392,19 @@ class _PuccBookingScreenState extends State<PuccBookingScreen> {
         width: (MediaQuery.of(context).size.width - 40 - 40 - 10) / 2, // 2 columns with spacing
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF00392F) : Colors.white,
+          color: isSelected ? AppColors.brandPrimary : Colors.white,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade200,
+            color: isSelected ? AppColors.brandPrimary : Colors.grey.shade200,
           ),
         ),
         child: Center(
           child: Text(
             time,
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
-              color: isSelected ? Colors.white : Colors.black87,
+              color: isSelected ? AppColors.brandContrast : Colors.black87,
             ),
           ),
         ),

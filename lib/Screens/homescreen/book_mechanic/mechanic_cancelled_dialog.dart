@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/Screens/homescreen/HomeScreen.dart';
 import 'package:ob_park/data/services/active_driver_trip_store.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 /// Shows a cancellation summary dialog when a mechanic cancels the repair job
 /// and navigates cleanly back to [ObparkHomeScreen].
@@ -22,18 +23,18 @@ Future<void> showMechanicCancelledDialog(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) {
-      const primaryDark = Color(0xFF074139);
+      const primaryDark = AppColors.brandPrimary;
       return AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(Icons.cancel_outlined, color: Colors.redAccent, size: 26),
+            const Icon(Icons.cancel_outlined, color: AppColors.error, size: 26),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: primaryDark,
@@ -55,7 +56,7 @@ Future<void> showMechanicCancelledDialog(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF7FBF9),
+                color: AppColors.background,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFFD5E9E2)),
               ),
@@ -104,8 +105,8 @@ Future<void> showMechanicCancelledDialog(
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryDark,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.brandPrimary,
+                foregroundColor: AppColors.brandContrast,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -113,7 +114,7 @@ Future<void> showMechanicCancelledDialog(
               child: const Text(
                 'Back to Home',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),

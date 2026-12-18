@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'ParkingLotScreen.dart';
 import '../../navigation/NavigationScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/obpark_loader.dart';
 
 class NearbyParkingScreen extends StatefulWidget {
   const NearbyParkingScreen({super.key});
@@ -77,31 +79,25 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: Colors.black),
+          child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
               onPressed: () => Navigator.pop(context),
             ),
-          ),
         ),
         title: const Text(
           'Nearby Parking',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF074139),
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
@@ -182,6 +178,8 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                           width: 100,
                           height: 100,
                           fit: BoxFit.cover,
+                          cacheWidth: 240,
+                          filterQuality: FilterQuality.medium,
                           errorBuilder: (context, error, stackTrace) {
                             return Container(
                               width: 100,
@@ -193,7 +191,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                               child: const Icon(
                                 Icons.local_parking,
                                 size: 36,
-                                color: Color(0xFF074139),
+                                color: AppColors.brandPrimary,
                               ),
                             );
                           },
@@ -206,16 +204,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                                 color: Colors.grey.shade100,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Center(
-                                child: SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Color(0xFF074139),
-                                  ),
-                                ),
-                              ),
+                              child: const ObparkLoader(compact: true),
                             );
                           },
                         ),
@@ -232,7 +221,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                           child: const Icon(
                             Icons.favorite_border,
                             size: 14,
-                            color: Color(0xFF074139),
+                            color: AppColors.brandPrimary,
                           ),
                         ),
                       ),
@@ -261,16 +250,16 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                                   const Icon(
                                     Icons.circle,
                                     size: 6,
-                                    color: Color(0xFF00A95D),
+                                    color: AppColors.success,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
                                     spot['type'],
                                     style: const TextStyle(
-                                      fontFamily: 'Inter',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF074139),
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                 ],
@@ -287,10 +276,10 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                                 Text(
                                   '${spot['rating']}',
                                   style: const TextStyle(
-                                    fontFamily: 'Inter',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF074139),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                               ],
@@ -303,10 +292,10 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFF074139),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -321,7 +310,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                             Text(
                               spot['location'],
                               style: const TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 12,
                                 color: Colors.grey,
                               ),
@@ -335,16 +324,16 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                             Text(
                               spot['price'],
                               style: const TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF074139),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const Text(
                               ' /hr',
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 12,
                                 color: Colors.grey,
                               ),
@@ -369,13 +358,13 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                         const Icon(
                           Icons.access_time_filled,
                           size: 14,
-                          color: Color(0xFF074139),
+                          color: AppColors.brandPrimary,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           spot['time'],
                           style: const TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 12,
                             color: Colors.grey,
                           ),
@@ -384,13 +373,13 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                         const Icon(
                           Icons.directions_car,
                           size: 14,
-                          color: Color(0xFF074139),
+                          color: AppColors.brandPrimary,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           '${spot['spots']} Spots',
                           style: const TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 12,
                             color: Colors.grey,
                           ),
@@ -401,7 +390,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                   Container(
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                        colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
@@ -432,10 +421,10 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                       child: const Text(
                         'Book Slot',
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppColors.brandContrast,
                         ),
                       ),
                     ),

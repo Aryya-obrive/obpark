@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../bookings/MyBookingsScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class LiveTrackingScreen extends StatelessWidget {
   final String shopTitle;
@@ -21,14 +22,14 @@ class LiveTrackingScreen extends StatelessWidget {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         body: Column(
         children: [
           // Custom App Bar with curved bottom
           Container(
             padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top + 16, bottom: 24, left: 16, right: 16),
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(24),
                 bottomRight: Radius.circular(24),
@@ -46,10 +47,10 @@ class LiveTrackingScreen extends StatelessWidget {
                 const Text(
                   'Live Tracking',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppColors.brandContrast,
                   ),
                 ),
                 GestureDetector(
@@ -61,7 +62,7 @@ class LiveTrackingScreen extends StatelessWidget {
                       ),
                     );
                   },
-                  child: const Icon(Icons.history, color: Colors.white, size: 24),
+                  child: const Icon(Icons.history, color: AppColors.brandContrast, size: 24),
                 ),
               ],
             ),
@@ -91,19 +92,19 @@ class LiveTrackingScreen extends StatelessWidget {
                             Text(
                               'Your Car is Being Serviced',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF00392F),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             SizedBox(height: 4),
                             Text(
                               'Estimated completion 12:00 PM',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 12,
-                                color: Color(0xFF757575),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -117,9 +118,9 @@ class LiveTrackingScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _buildTimelineStep('Received', '10:00 AM', Icons.check_circle, const Color(0xFF00A95D), true),
-                      _buildTimelineLine(const Color(0xFF00A95D)),
-                      _buildTimelineStep('In Progress', '10:20 AM', Icons.camera_alt, const Color(0xFF00392F), true),
+                      _buildTimelineStep('Received', '10:00 AM', Icons.check_circle, AppColors.success, true),
+                      _buildTimelineLine(AppColors.success),
+                      _buildTimelineStep('In Progress', '10:20 AM', Icons.camera_alt, AppColors.brandPrimary, true),
                       _buildTimelineLine(Colors.grey.shade300),
                       _buildTimelineStep('Quality\nCheck', '', Icons.receipt_long, Colors.grey.shade400, false),
                       _buildTimelineLine(Colors.grey.shade300),
@@ -151,14 +152,14 @@ class LiveTrackingScreen extends StatelessWidget {
                                     shape: BoxShape.circle,
                                     boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
                                   ),
-                                  child: const Icon(Icons.directions_car, color: Color(0xFF00392F), size: 20),
+                                  child: const Icon(Icons.directions_car, color: AppColors.brandContrast, size: 20),
                                 ),
                                 Container(
                                   height: 4,
                                   width: 100,
                                   color: Colors.blue,
                                 ),
-                                const Icon(Icons.location_on, color: Color(0xFF00A95D), size: 30),
+                                const Icon(Icons.location_on, color: AppColors.success, size: 30),
                               ],
                             ),
                           ),
@@ -183,28 +184,28 @@ class LiveTrackingScreen extends StatelessWidget {
                         Text(
                           shopTitle,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           selectedServices.isNotEmpty ? selectedServices.map((e) => e['title'] ?? 'Car Service').join(', ') : 'Car Service',
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
-                            color: Color(0xFF006B56),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 8),
                         const Text(
                           'Our technician is working on your car',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 12,
-                            color: Color(0xFF757575),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -237,7 +238,7 @@ class LiveTrackingScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                      colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     ),
@@ -247,10 +248,10 @@ class LiveTrackingScreen extends StatelessWidget {
                     child: Text(
                       'Call Service Center',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: AppColors.brandContrast,
                       ),
                     ),
                   ),
@@ -281,10 +282,10 @@ class LiveTrackingScreen extends StatelessWidget {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 12,
             fontWeight: active ? FontWeight.bold : FontWeight.normal,
-            color: active ? const Color(0xFF00392F) : Colors.grey.shade600,
+            color: active ? AppColors.brandPrimary : Colors.grey.shade600,
           ),
         ),
         if (time.isNotEmpty) ...[
@@ -292,9 +293,9 @@ class LiveTrackingScreen extends StatelessWidget {
           Text(
             time,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 10,
-              color: Color(0xFF757575),
+              color: AppColors.textSecondary,
             ),
           ),
         ] else ...[

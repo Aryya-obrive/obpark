@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
@@ -18,6 +19,7 @@ import 'package:ob_park/widgets/DriverAvatar.dart';
 import 'BookDriverPreferenceScreen.dart';
 import 'BookDriverTripCompletedScreen.dart';
 import '../book_mechanic/mechanic_cancelled_dialog.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookDriverTrackDriverScreen extends StatefulWidget {
   final DriverPreferenceOption driverPreference;
@@ -72,9 +74,9 @@ class BookDriverTrackDriverScreen extends StatefulWidget {
 
 class _BookDriverTrackDriverScreenState
     extends State<BookDriverTrackDriverScreen> {
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color accentGreen = Color(0xFFE8F7F0);
-  static const Color borderColor = Color(0xFFE5ECE9);
+  static const Color primaryDark = AppColors.textPrimary;
+  static const Color accentGreen = AppColors.secondarySurface;
+  static const Color borderColor = AppColors.border;
 
   static const LatLng _fallbackPickup = LatLng(12.9352, 77.6245);
   static const LatLng _driverInitialFallback = LatLng(12.9510, 77.6180);
@@ -130,7 +132,7 @@ class _BookDriverTrackDriverScreenState
   String get _displayDriverPhone =>
       (_driverPhone != null && _driverPhone!.trim().isNotEmpty)
           ? _driverPhone!.trim()
-          : '+919876543210';
+          : '';
 
   String get _displayDriverRating =>
       (_driverRating ?? 4.8).toStringAsFixed(1);
@@ -421,7 +423,7 @@ class _BookDriverTrackDriverScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(bannerText),
-          backgroundColor: primaryDark,
+          backgroundColor: AppColors.darkBackground,
         ),
       );
     }
@@ -591,7 +593,16 @@ class _BookDriverTrackDriverScreenState
   }
 
   void _makePhoneCall() async {
-    final uri = Uri.parse('tel:$_displayDriverPhone');
+    final phone = _displayDriverPhone;
+    if (phone.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Phone number unavailable')),
+        );
+      }
+      return;
+    }
+    final uri = Uri(scheme: 'tel', path: phone);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
     } else {
@@ -599,7 +610,7 @@ class _BookDriverTrackDriverScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Calling $_displayDriverName ($_displayDriverPhone)...',
+              'Calling $_displayDriverName ($phone)...',
             ),
           ),
         );
@@ -611,7 +622,7 @@ class _BookDriverTrackDriverScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Opening live chat with driver $_displayDriverName...'),
-        backgroundColor: primaryDark,
+        backgroundColor: AppColors.darkBackground,
       ),
     );
   }
@@ -629,7 +640,7 @@ class _BookDriverTrackDriverScreenState
     if (!_hasRealBooking || _isBottomSheetOpen || !mounted) return;
     _isBottomSheetOpen = true;
     try {
-      final submitted = await showModalBottomSheet<bool>(
+      final submitted = await showLiquidGlassBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.white,
@@ -647,7 +658,7 @@ class _BookDriverTrackDriverScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Thanks for rating your driver!'),
-            backgroundColor: primaryDark,
+            backgroundColor: AppColors.darkBackground,
           ),
         );
       }
@@ -660,7 +671,7 @@ class _BookDriverTrackDriverScreenState
     if (!_hasRealBooking || _isBottomSheetOpen || !mounted) return;
     _isBottomSheetOpen = true;
     try {
-      final submitted = await showModalBottomSheet<bool>(
+      final submitted = await showLiquidGlassBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.white,
@@ -678,7 +689,7 @@ class _BookDriverTrackDriverScreenState
             content: Text(
               'Incident report submitted. Our support team will review it.',
             ),
-            backgroundColor: primaryDark,
+            backgroundColor: AppColors.darkBackground,
           ),
         );
       }
@@ -697,7 +708,7 @@ class _BookDriverTrackDriverScreenState
         }
       },
       child: Scaffold(
-        backgroundColor: primaryDark,
+        backgroundColor: AppColors.brandPrimary,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -720,10 +731,10 @@ class _BookDriverTrackDriverScreenState
                           'Track Your Driver',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -733,9 +744,9 @@ class _BookDriverTrackDriverScreenState
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 11,
-                            color: Colors.white70,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ],
@@ -747,7 +758,7 @@ class _BookDriverTrackDriverScreenState
                           tooltip: 'Report Issue',
                           icon: const Icon(
                             Icons.shield_outlined,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         )
                       : const SizedBox(width: 48), // Balance back button
@@ -807,17 +818,17 @@ class _BookDriverTrackDriverScreenState
                                 ? 'Trip ETA'
                                 : 'Arriving in',
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF78909C),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             _etaText,
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
                               color: primaryDark,
@@ -875,7 +886,7 @@ class _BookDriverTrackDriverScreenState
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
                                   color: primaryDark,
@@ -890,10 +901,10 @@ class _BookDriverTrackDriverScreenState
                                   Text(
                                     _displayDriverRating,
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF607D8B),
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                                 ],
@@ -906,7 +917,7 @@ class _BookDriverTrackDriverScreenState
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   color: primaryDark,
@@ -916,9 +927,9 @@ class _BookDriverTrackDriverScreenState
                               Text(
                                 _vehicleModelText,
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 10,
-                                  color: Color(0xFF90A4AE),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ],
@@ -972,8 +983,8 @@ class _BookDriverTrackDriverScreenState
                               child: ElevatedButton(
                                 onPressed: _showRatingSheet,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: primaryDark,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: AppColors.brandPrimary,
+                                  foregroundColor: AppColors.brandContrast,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14),
                                   ),
@@ -981,7 +992,7 @@ class _BookDriverTrackDriverScreenState
                                 child: const Text(
                                   'Rate Driver',
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -1006,7 +1017,7 @@ class _BookDriverTrackDriverScreenState
                               child: const Text(
                                 'Share Trip Details',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   color: primaryDark,
@@ -1045,8 +1056,8 @@ class _RatingBottomSheet extends StatefulWidget {
 }
 
 class _RatingBottomSheetState extends State<_RatingBottomSheet> {
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color borderColor = Color(0xFFE5ECE9);
+  static const Color primaryDark = AppColors.textPrimary;
+  static const Color borderColor = AppColors.border;
 
   int _selectedStars = 5;
   bool _isSubmitting = false;
@@ -1099,7 +1110,7 @@ class _RatingBottomSheetState extends State<_RatingBottomSheet> {
           Text(
             'Rate ${widget.driverName}',
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 17,
               fontWeight: FontWeight.bold,
               color: primaryDark,
@@ -1108,7 +1119,7 @@ class _RatingBottomSheetState extends State<_RatingBottomSheet> {
           const SizedBox(height: 6),
           const Text(
             'How was your trip? Your feedback helps us maintain great service.',
-            style: TextStyle(fontSize: 13, color: Color(0xFF607D8B)),
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 16),
           Row(
@@ -1148,8 +1159,8 @@ class _RatingBottomSheetState extends State<_RatingBottomSheet> {
             child: ElevatedButton(
               onPressed: _isSubmitting ? null : _submit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryDark,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.brandPrimary,
+                foregroundColor: AppColors.brandContrast,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -1160,13 +1171,13 @@ class _RatingBottomSheetState extends State<_RatingBottomSheet> {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: AppColors.brandContrast,
                       ),
                     )
                   : const Text(
                       'Submit Rating',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -1192,9 +1203,9 @@ class _IncidentBottomSheet extends StatefulWidget {
 }
 
 class _IncidentBottomSheetState extends State<_IncidentBottomSheet> {
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color accentGreen = Color(0xFFE8F7F0);
-  static const Color borderColor = Color(0xFFE5ECE9);
+  static const Color primaryDark = AppColors.textPrimary;
+  static const Color accentGreen = AppColors.secondarySurface;
+  static const Color borderColor = AppColors.border;
 
   static const List<String> _quickShortcuts = [
     'Rash driving',
@@ -1296,7 +1307,7 @@ class _IncidentBottomSheetState extends State<_IncidentBottomSheet> {
             const Text(
               'Report Safety or Trip Issue',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
                 color: primaryDark,
@@ -1305,7 +1316,7 @@ class _IncidentBottomSheetState extends State<_IncidentBottomSheet> {
             const SizedBox(height: 6),
             const Text(
               'Select an issue category and describe what happened.',
-              style: TextStyle(fontSize: 13, color: Color(0xFF607D8B)),
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -1422,7 +1433,7 @@ class _IncidentBottomSheetState extends State<_IncidentBottomSheet> {
                     : const Text(
                         'Submit Incident Report',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontWeight: FontWeight.bold,
                         ),
                       ),

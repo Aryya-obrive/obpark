@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ObparkPremiumScreen extends ConsumerWidget {
   const ObparkPremiumScreen({super.key});
 
-  static const Color primaryDark = Color(0xFF00392F);
+  static const Color primaryDark = AppColors.textPrimary;
   static const Color accentMint = Color(0xFF90F9E8);
 
   void _showKnowMoreSheet(
@@ -15,34 +17,17 @@ class ObparkPremiumScreen extends ConsumerWidget {
     required String description,
     required List<String> features,
   }) {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Pull Bar
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-
               // Title Header
               Row(
                 children: [
@@ -50,7 +35,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F7F0),
+                      color: AppColors.secondarySurface,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(icon, color: primaryDark, size: 28),
@@ -60,7 +45,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                     child: Text(
                       title,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: primaryDark,
@@ -76,7 +61,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                 description,
                 style: const TextStyle(
                   fontSize: 13,
-                  color: Color(0xFF546E7A),
+                  color: AppColors.textSecondary,
                   height: 1.4,
                 ),
               ),
@@ -85,7 +70,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
               const Text(
                 'Key Capabilities:',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: primaryDark,
@@ -100,7 +85,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.check_circle, size: 16, color: Color(0xFF00C853)),
+                      const Icon(Icons.check_circle, size: 16, color: AppColors.success),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -129,7 +114,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                     _showCallbackSuccessDialog(context, serviceName: title);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryDark,
+                    backgroundColor: AppColors.brandPrimary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -137,10 +122,10 @@ class ObparkPremiumScreen extends ConsumerWidget {
                   child: const Text(
                     'Request Solution Quote',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -166,7 +151,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                 width: 64,
                 height: 64,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFE8FCEB),
+                  color: AppColors.secondarySurface,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.phone_in_talk, color: primaryDark, size: 32),
@@ -175,7 +160,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
               const Text(
                 'Request Received!',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
                   color: primaryDark,
@@ -189,7 +174,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF607D8B),
+                  color: AppColors.textSecondary,
                   height: 1.4,
                 ),
               ),
@@ -200,7 +185,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(context),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryDark,
+                    backgroundColor: AppColors.brandPrimary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -208,10 +193,10 @@ class ObparkPremiumScreen extends ConsumerWidget {
                   child: const Text(
                     'Got It',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -226,7 +211,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7FBF9),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Background Gradient at the top
@@ -234,7 +219,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
             height: 380,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF8CF4E2), Color(0xFFE6FDF9), Color(0xFFF7FBF9)],
+                colors: [AppColors.secondarySurface, AppColors.background, AppColors.background],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
@@ -242,7 +227,8 @@ class ObparkPremiumScreen extends ConsumerWidget {
           ),
 
           SafeArea(
-            child: Column(
+        bottom: false,
+        child: Column(
               children: [
                 _buildAppBar(context),
                 Expanded(
@@ -257,7 +243,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                           'The best of obpark\nservices for your needs',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                             color: primaryDark,
@@ -269,7 +255,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                           'Over 7,500 societies, 500+ corporates and\n100+ malls use various Obpark services.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 11,
                             color: Color(0xFF455A64),
                             height: 1.4,
@@ -280,7 +266,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                         const Text(
                           'Our Services',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
                             color: primaryDark,
@@ -403,7 +389,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5ECE9), width: 1.2),
+        border: Border.all(color: AppColors.border, width: 1.2),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -423,7 +409,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F7F0),
+                  color: AppColors.secondarySurface,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(icon, size: 24, color: primaryDark),
@@ -434,7 +420,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                   color: primaryDark,
@@ -447,9 +433,9 @@ class ObparkPremiumScreen extends ConsumerWidget {
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 9.5,
-                  color: Color(0xFF78909C),
+                  color: AppColors.textSecondary,
                   height: 1.3,
                 ),
               ),
@@ -479,7 +465,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
                 child: Text(
                   'know more',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: primaryDark,
@@ -509,7 +495,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
         child: const Text(
           'Request a Call Back',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 15,
             fontWeight: FontWeight.bold,
             color: Colors.white,

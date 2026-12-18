@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'InsuranceUploadDocumentsScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class InsuranceCustomerDetailsScreen extends StatefulWidget {
   const InsuranceCustomerDetailsScreen({super.key});
@@ -27,14 +28,14 @@ class _InsuranceCustomerDetailsScreenState extends State<InsuranceCustomerDetail
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark green curved background
           Container(
             height: 220,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -65,19 +66,19 @@ class _InsuranceCustomerDetailsScreenState extends State<InsuranceCustomerDetail
                           const Text(
                             'Enter your details',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF00392F),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 8),
                           const Text(
                             'Policy will be issued in this name',
                             style: TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 13,
-                              color: Color(0xFF777777),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 32),
@@ -113,10 +114,10 @@ class _InsuranceCustomerDetailsScreenState extends State<InsuranceCustomerDetail
           const Text(
             'Customer Details',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -125,7 +126,7 @@ class _InsuranceCustomerDetailsScreenState extends State<InsuranceCustomerDetail
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.headset_mic_outlined, size: 20, color: Color(0xFF00392F)),
+            child: const Icon(Icons.headset_mic_outlined, size: 20, color: AppColors.brandContrast),
           ),
         ],
       ),
@@ -152,7 +153,7 @@ class _InsuranceCustomerDetailsScreenState extends State<InsuranceCustomerDetail
                   child: Container(
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFCFFBF0),
+                      color: AppColors.secondarySurface,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -164,10 +165,10 @@ class _InsuranceCustomerDetailsScreenState extends State<InsuranceCustomerDetail
           Text(
             '$current/$total',
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
         ],
@@ -182,10 +183,10 @@ class _InsuranceCustomerDetailsScreenState extends State<InsuranceCustomerDetail
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'HelveticaNeue',
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF777777),
+            color: AppColors.textSecondary,
           ),
         ),
         const SizedBox(height: 8),
@@ -193,30 +194,30 @@ class _InsuranceCustomerDetailsScreenState extends State<InsuranceCustomerDetail
           controller: controller,
           keyboardType: isPhone ? TextInputType.phone : (isEmail ? TextInputType.emailAddress : TextInputType.name),
           style: const TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'HelveticaNeue',
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF333333),
+            color: AppColors.textPrimary,
           ),
           decoration: InputDecoration(
             hintText: hintText,
             hintStyle: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
-              color: Color(0xFFCCCCCC),
+              color: AppColors.border,
             ),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFEEEEEE)),
+              borderSide: const BorderSide(color: AppColors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFEEEEEE)),
+              borderSide: const BorderSide(color: AppColors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF00392F)),
+              borderSide: const BorderSide(color: AppColors.brandPrimary),
             ),
           ),
         ),
@@ -235,14 +236,14 @@ class _InsuranceCustomerDetailsScreenState extends State<InsuranceCustomerDetail
             width: 20,
             height: 20,
             decoration: BoxDecoration(
-              color: _agreed ? const Color(0xFF00392F) : Colors.white,
+              color: _agreed ? AppColors.brandPrimary : Colors.white,
               borderRadius: BorderRadius.circular(4),
               border: Border.all(
-                color: _agreed ? const Color(0xFF00392F) : const Color(0xFFCCCCCC),
+                color: _agreed ? AppColors.brandPrimary : AppColors.border,
               ),
             ),
             child: _agreed
-                ? const Icon(Icons.check, size: 14, color: Colors.white)
+                ? const Icon(Icons.check, size: 14, color: AppColors.brandContrast)
                 : null,
           ),
         ),
@@ -250,9 +251,9 @@ class _InsuranceCustomerDetailsScreenState extends State<InsuranceCustomerDetail
           child: Text(
             'I agree to receive calls, SMS and WhatsApp updates related to my policy.',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
-              color: Color(0xFF777777),
+              color: AppColors.textSecondary,
               height: 1.5,
             ),
           ),
@@ -269,12 +270,12 @@ class _InsuranceCustomerDetailsScreenState extends State<InsuranceCustomerDetail
         decoration: BoxDecoration(
           gradient: _agreed
               ? const LinearGradient(
-                  colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                  colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 )
               : null,
-          color: _agreed ? null : const Color(0xFFCCCCCC),
+          color: _agreed ? null : AppColors.border,
           borderRadius: BorderRadius.circular(12),
         ),
         child: ElevatedButton(
@@ -299,10 +300,10 @@ class _InsuranceCustomerDetailsScreenState extends State<InsuranceCustomerDetail
           child: const Text(
             'Continue',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
         ),

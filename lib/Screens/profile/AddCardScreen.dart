@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ob_park/data/services/customer_garage_service.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CardNumberInputFormatter extends TextInputFormatter {
   @override
@@ -146,16 +147,16 @@ class _AddCardScreenState extends State<AddCardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         leading: const CustomBackButton(),
         title: const Text(
           'Add Card',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: Color(0xFF000000),
@@ -174,10 +175,10 @@ class _AddCardScreenState extends State<AddCardScreen> {
                 children: [
                   Expanded(
                     child: RadioListTile<String>(
-                      title: const Text('Credit Card', style: TextStyle(fontFamily: 'Inter', fontSize: 14)),
+                      title: const Text('Credit Card', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14)),
                       value: 'CREDIT',
                       groupValue: _cardType,
-                      activeColor: const Color(0xFF00392F),
+                      activeColor: AppColors.brandPrimary,
                       contentPadding: EdgeInsets.zero,
                       onChanged: (value) {
                         setState(() => _cardType = value!);
@@ -186,10 +187,10 @@ class _AddCardScreenState extends State<AddCardScreen> {
                   ),
                   Expanded(
                     child: RadioListTile<String>(
-                      title: const Text('Debit Card', style: TextStyle(fontFamily: 'Inter', fontSize: 14)),
+                      title: const Text('Debit Card', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14)),
                       value: 'DEBIT',
                       groupValue: _cardType,
-                      activeColor: const Color(0xFF00392F),
+                      activeColor: AppColors.brandPrimary,
                       contentPadding: EdgeInsets.zero,
                       onChanged: (value) {
                         setState(() => _cardType = value!);
@@ -267,7 +268,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                         });
                       },
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                      activeColor: const Color(0xFF00392F),
+                      activeColor: AppColors.brandPrimary,
                       side: BorderSide(color: Colors.grey.shade400),
                     ),
                   ),
@@ -275,9 +276,9 @@ class _AddCardScreenState extends State<AddCardScreen> {
                   const Text(
                     'Save Card',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -343,7 +344,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00392F),
+                    backgroundColor: AppColors.darkBackground,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
@@ -352,7 +353,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                   child: const Text(
                     'Add Card',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -371,9 +372,9 @@ class _AddCardScreenState extends State<AddCardScreen> {
     return Text(
       text,
       style: const TextStyle(
-        fontFamily: 'Microgramma',
+        fontFamily: 'HelveticaNeue',
         fontSize: 14,
-        color: Color(0xFF757575),
+        color: AppColors.textSecondary,
       ),
     );
   }
@@ -393,12 +394,12 @@ class _AddCardScreenState extends State<AddCardScreen> {
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           color: Colors.grey.shade400,
           fontSize: 14,
         ),
         filled: true,
-        fillColor: const Color(0xFFF9FDFB),
+        fillColor: AppColors.background,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide.none,
@@ -406,9 +407,9 @@ class _AddCardScreenState extends State<AddCardScreen> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
       style: const TextStyle(
-        fontFamily: 'Microgramma',
+        fontFamily: 'HelveticaNeue',
         fontSize: 14,
-        color: Color(0xFF00392F),
+        color: AppColors.textPrimary,
       ),
     );
   }
@@ -440,7 +441,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                   Text(
                     'FYI BANK',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -451,7 +452,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
               Text(
                 _cardType,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -470,7 +471,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                   child: Text(
                     _cardNumber.isEmpty ? '0000 0000 0000' : _cardNumber,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -496,7 +497,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
               Text(
                 _expiryDate.isEmpty ? 'MM/YY' : _expiryDate,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -506,7 +507,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
               Text(
                 _cvv.isEmpty ? 'CVV' : _cvv,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -521,7 +522,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
               Text(
                 _cardHolderName.isEmpty ? 'Card Holder' : _cardHolderName.toUpperCase(),
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,

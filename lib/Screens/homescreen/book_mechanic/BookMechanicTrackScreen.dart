@@ -6,12 +6,15 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:ob_park/data/services/active_driver_trip_store.dart';
 import 'package:ob_park/data/services/api_client.dart';
 import 'package:ob_park/data/services/driver_booking_service.dart';
+import 'package:ob_park/data/services/mechanic_service.dart';
 import 'package:ob_park/services/driver_tracking_service.dart';
 import 'package:ob_park/services/google_maps_service.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../HomeScreen.dart';
 import 'BookMechanicCompletedScreen.dart';
 import 'BookMechanicServiceInProgressScreen.dart';
 import 'mechanic_cancelled_dialog.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookMechanicTrackScreen extends StatefulWidget {
   final String? bookingId;
@@ -47,7 +50,7 @@ class BookMechanicTrackScreen extends StatefulWidget {
 }
 
 class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
-  static const Color primaryDark = Color(0xFF074139);
+  static const Color primaryDark = AppColors.textPrimary;
   static const LatLng _defaultCenter = LatLng(20.5937, 78.9629);
 
   GoogleMapController? _mapController;
@@ -110,6 +113,8 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
 
     await _syncBookingDetails();
     if (!mounted) return;
+    await _fetchEmergencyContact(bookingId);
+    if (!mounted) return;
 
     final token = await _apiClient.getAccessToken();
     _trackingService.connectAndJoin(bookingId: bookingId, accessToken: token);
@@ -133,6 +138,25 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
     _pollTimer = Timer.periodic(const Duration(seconds: 4), (_) {
       _syncBookingDetails();
     });
+  }
+
+  Future<void> _fetchEmergencyContact(String bookingId) async {
+    if (_mechanicPhone != null && _mechanicPhone!.trim().isNotEmpty) return;
+    try {
+      final c = await MechanicService().getEmergencyContact(bookingId);
+      if (!mounted) return;
+      setState(() {
+        if ((_mechanicName == null || _mechanicName!.trim().isEmpty) &&
+            c.name.trim().isNotEmpty &&
+            c.name != 'Assigned Mechanic') {
+          _mechanicName = c.name;
+        }
+        if ((_mechanicPhone == null || _mechanicPhone!.trim().isEmpty) &&
+            c.phoneNumber.trim().isNotEmpty) {
+          _mechanicPhone = c.phoneNumber;
+        }
+      });
+    } catch (_) {}
   }
 
   Future<void> _syncBookingDetails() async {
@@ -355,7 +379,18 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
 
     final target = _repairLocation ?? _mechanicLocation ?? _defaultCenter;
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => const ObparkHomeScreen()),
+            (route) => false,
+          );
+        }
+      },
+      child: Scaffold(
       body: Stack(
         children: [
           GoogleMap(
@@ -381,7 +416,15 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
                     backgroundColor: Colors.white,
                     child: IconButton(
                       icon: const Icon(Icons.arrow_back, color: primaryDark),
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: () {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const ObparkHomeScreen(),
+                          ),
+                          (route) => false,
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -401,7 +444,7 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
                             : 'Mechanic on the way',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           color: Colors.white,
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -441,7 +484,7 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE8F7F0),
+                            color: AppColors.secondarySurface,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -458,7 +501,7 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
                               Text(
                                 _mechanicName ?? 'Assigned Mechanic',
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
                                   color: primaryDark,
@@ -482,13 +525,13 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE8F7F0),
+                              color: AppColors.secondarySurface,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
                               'OTP $_startOtp',
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                                 color: primaryDark,
@@ -521,8 +564,8 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
                             icon: const Icon(Icons.my_location, size: 18),
                             label: const Text('Recenter'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: primaryDark,
-                              foregroundColor: Colors.white,
+                              backgroundColor: AppColors.brandPrimary,
+                              foregroundColor: AppColors.brandContrast,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -537,6 +580,7 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

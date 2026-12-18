@@ -6,6 +6,7 @@ import '../challan/ChallanInfo.dart';
 import '../../../data/models/rc_details_dto.dart';
 import '../../../providers/vehicle_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PuccDetailScreen extends ConsumerStatefulWidget {
   final String vehicleNumber;
@@ -37,7 +38,7 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
     if (till == null) return ('Not Available', Colors.orange.shade800);
     return till.isBefore(DateTime.now())
         ? ('Expired', Colors.red.shade600)
-        : ('PASS', const Color(0xFF00A95D));
+        : ('PASS', AppColors.success);
   }
 
   @override
@@ -48,14 +49,14 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
     final (emission, emissionColor) = _emissionStatus(till);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark Green Header Background
           Container(
             height: 250,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -76,8 +77,8 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
                         const Text(
                           'PUC Certificate',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Colors.white,
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.brandContrast,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -95,19 +96,19 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                       const SizedBox(width: 8),
                       const Text(
                         'PUC MADE EASY  •  DONE RIGHT',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          color: Colors.white70,
+                          fontFamily: 'HelveticaNeue',
+                          color: AppColors.brandContrast,
                           fontSize: 10,
                           letterSpacing: 1.2,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                     ],
                   ),
                   const SizedBox(height: 30),
@@ -165,7 +166,7 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                               ),
@@ -191,8 +192,8 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
                               child: const Text(
                                 'Book PUC Test',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  color: Colors.white,
+                                  fontFamily: 'HelveticaNeue',
+                                  color: AppColors.brandContrast,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -222,7 +223,7 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
                             child: const Text(
                               'View PUC History',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 color: Colors.grey,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -252,10 +253,10 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
         const Text(
           'Vehicle Details',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 20),
@@ -264,8 +265,8 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
           children: [
             CircleAvatar(
               radius: 35,
-              backgroundColor: const Color(0xFFE0F4E8),
-              child: const Icon(Icons.directions_car, size: 40, color: Color(0xFF00392F)),
+              backgroundColor: AppColors.secondarySurface,
+              child: const Icon(Icons.directions_car, size: 40, color: AppColors.brandContrast),
             ),
             const SizedBox(width: 15),
             Expanded(
@@ -277,17 +278,17 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 5),
                   Text(
                     '${_or(dto.fuelType, '—')}  •  ${_or(dto.cubicCapacity, '—')} CC',
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
                       color: Colors.grey,
                     ),
@@ -307,7 +308,7 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE0F4E8),
+                            color: AppColors.secondarySurface,
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
@@ -315,7 +316,7 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF00392F),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -323,7 +324,7 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
                         Text(
                           _plate(),
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                             color: Colors.black87,
@@ -371,10 +372,10 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
                   tileWidth,
                   valueColor: emissionColor,
                   tileColor: emission == 'PASS'
-                      ? const Color(0xFFE4F8EE)
+                      ? AppColors.secondarySurface
                       : emission == 'Expired'
                           ? const Color(0xFFFFF3E0)
-                          : const Color(0xFFF5F8F7),
+                          : AppColors.background,
                 ),
               ],
             );
@@ -385,14 +386,14 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
         Container(
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
-            color: valid ? const Color(0xFFE4F8EE) : const Color(0xFFFFF3E0),
+            color: valid ? AppColors.secondarySurface : const Color(0xFFFFF3E0),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
               Icon(
                 valid ? Icons.verified_user : Icons.security,
-                color: valid ? const Color(0xFF00A95D) : const Color(0xFFE65100),
+                color: valid ? AppColors.success : AppColors.warning,
                 size: 30,
               ),
               const SizedBox(width: 15),
@@ -406,8 +407,8 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
                           : 'Your PUC certificate expired on ${formatDate(dto.puccValidTill)}. '
                               'Renew it now to stay emission-compliant.',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    color: Color(0xFF00392F),
+                    fontFamily: 'HelveticaNeue',
+                    color: AppColors.textPrimary,
                     fontSize: 12,
                   ),
                 ),
@@ -425,13 +426,13 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
       width: width,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: tileColor ?? const Color(0xFFF5F8F7),
+        color: tileColor ?? AppColors.background,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: const Color(0xFF00392F)),
+          Icon(icon, size: 16, color: AppColors.brandContrast),
           const SizedBox(height: 8),
           Text(
             label,

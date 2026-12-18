@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../models/EvStationModel.dart';
 import 'EvStartChargingScreen.dart';
 import 'EvQrScannerScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class EvPaymentSuccessScreen extends StatelessWidget {
   final double amount;
@@ -17,7 +18,7 @@ class EvPaymentSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -30,12 +31,12 @@ class EvPaymentSuccessScreen extends StatelessWidget {
                 width: 100,
                 height: 100,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFE4F8EE),
+                  color: AppColors.secondarySurface,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.check_circle,
-                  color: Color(0xFF00A95D),
+                  color: AppColors.success,
                   size: 60,
                 ),
               ),
@@ -43,10 +44,10 @@ class EvPaymentSuccessScreen extends StatelessWidget {
               const Text(
                 'Payment Successful!',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 16),
@@ -54,7 +55,7 @@ class EvPaymentSuccessScreen extends StatelessWidget {
                 'You have successfully paid ₹${amount.toStringAsFixed(2)}.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   color: Colors.grey,
                 ),
@@ -64,7 +65,7 @@ class EvPaymentSuccessScreen extends StatelessWidget {
                 'Your charging slot is now reserved.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
@@ -106,15 +107,15 @@ class EvPaymentSuccessScreen extends StatelessWidget {
                           'assets/images/qr.svg',
                           height: 120,
                           width: 120,
-                          colorFilter: const ColorFilter.mode(Color(0xFF00392F), BlendMode.srcIn),
+                          colorFilter: const ColorFilter.mode(AppColors.brandPrimary, BlendMode.srcIn),
                         ),
                         const Text(
                           'Tap',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ],
@@ -123,10 +124,10 @@ class EvPaymentSuccessScreen extends StatelessWidget {
                     const Text(
                       'Scan to Start Charging',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -151,7 +152,7 @@ class EvPaymentSuccessScreen extends StatelessWidget {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00392F),
+                    backgroundColor: AppColors.brandPrimary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -159,10 +160,10 @@ class EvPaymentSuccessScreen extends StatelessWidget {
                   child: const Text(
                     'Start Charging Now',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -177,7 +178,7 @@ class EvPaymentSuccessScreen extends StatelessWidget {
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   },
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF00392F), width: 1.5),
+                    side: const BorderSide(color: AppColors.brandPrimary, width: 1.5),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -185,10 +186,10 @@ class EvPaymentSuccessScreen extends StatelessWidget {
                   child: const Text(
                     'Later',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),

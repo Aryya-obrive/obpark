@@ -6,8 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/obpark_loader.dart';
 import 'CarServiceDetailScreen.dart';
 import 'CarServicesFilterScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CarServicesScreen extends StatefulWidget {
   const CarServicesScreen({super.key});
@@ -95,14 +97,14 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: AppColors.background,
         body: Stack(
           children: [
             // Background Header Card (Matches EvStationFinderScreen style)
             Container(
               height: 220,
               decoration: const BoxDecoration(
-                color: Color(0xFF00392F),
+                color: AppColors.brandPrimary,
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(30),
                   bottomRight: Radius.circular(30),
@@ -152,7 +154,7 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
           const Text(
             'Car Services Near You',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               color: Colors.white,
               fontWeight: FontWeight.bold,
@@ -181,18 +183,22 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.search, color: Color(0xFF9E9E9E), size: 20),
+          const Icon(Icons.search, color: AppColors.textSecondary, size: 20),
           const SizedBox(width: 8),
           const Expanded(
             child: TextField(
               decoration: InputDecoration(
                 hintText: 'Search service, brand, location...',
                 hintStyle: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
-                  color: Color(0xFF9E9E9E),
+                  color: AppColors.textSecondary,
                 ),
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                filled: false,
               ),
             ),
           ),
@@ -203,10 +209,10 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
             child: Container(
               padding: const EdgeInsets.all(6),
               decoration: const BoxDecoration(
-                color: Color(0xFFE8F5E9),
+                color: AppColors.secondarySurface,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.location_on_outlined, color: Color(0xFF00392F), size: 16),
+              child: const Icon(Icons.location_on_outlined, color: AppColors.brandContrast, size: 16),
             ),
           ),
         ],
@@ -233,7 +239,7 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Color(0xFF00392F)))
+              ? const ObparkLoader(message: 'Finding nearby garages...')
               : Stack(
                   children: [
                     Positioned.fill(
@@ -279,7 +285,7 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
                           ),
                           child: Icon(
                             _isMapExpanded ? Icons.fullscreen_exit : Icons.fullscreen,
-                            color: const Color(0xFF00392F),
+                            color: AppColors.brandPrimary,
                             size: 20,
                           ),
                         ),
@@ -301,19 +307,19 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
           const Text(
             'Find Best Car Services Near You',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
           const Text(
             'Fast • Reliable • Trusted',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
-              color: Color(0xFF757575),
+              color: AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 20),
@@ -373,7 +379,7 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
               ),
               child: Icon(
                 icon,
-                color: const Color(0xFF00392F),
+                color: AppColors.brandPrimary,
                 size: 22,
               ),
             ),
@@ -384,10 +390,10 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 9,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
           ],
@@ -408,19 +414,19 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
               Text(
                 'Top Pick Near You',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               Text(
                 'View All',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00A95D),
+                  color: AppColors.success,
                 ),
               ),
             ],
@@ -472,10 +478,10 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -487,7 +493,7 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
                         rating,
                         style: const TextStyle(
                           fontSize: 10,
-                          color: Color(0xFF757575),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -497,7 +503,7 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
                     detail,
                     style: const TextStyle(
                       fontSize: 10,
-                      color: Color(0xFF757575),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -506,21 +512,21 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                const Icon(Icons.bookmark_border, color: Color(0xFF00392F), size: 20),
+                const Icon(Icons.bookmark_border, color: AppColors.brandContrast, size: 20),
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F5E9),
+                    color: AppColors.secondarySurface,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     discount,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00A95D),
+                      color: AppColors.success,
                     ),
                   ),
                 ),
@@ -543,7 +549,7 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
           height: 50,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
@@ -552,15 +558,15 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.phone, color: Colors.white, size: 20),
+              Icon(Icons.phone, color: AppColors.brandContrast, size: 20),
               SizedBox(width: 8),
               Text(
                 'Need Help? Call Us',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.brandContrast,
                 ),
               ),
             ],

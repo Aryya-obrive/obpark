@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'PaymentSuccessScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PaymentMethodScreen extends StatefulWidget {
   final int totalAmount;
@@ -33,36 +34,23 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
     String formattedTotal = '₹${widget.totalAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}';
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         leading: Padding(
           padding: const EdgeInsets.only(left: 16.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withValues(alpha: 0.2),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 18),
+          child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
               onPressed: () => Navigator.pop(context),
             ),
-          ),
         ),
         title: const Text(
           'Payment Method',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -81,7 +69,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                   _buildPaymentOption(
                     title: 'Wallet',
                     icon: Icons.account_balance_wallet,
-                    iconColor: const Color(0xFF006B56),
+                    iconColor: AppColors.brandPrimary,
                     value: 'Wallet',
                   ),
                   const SizedBox(height: 24),
@@ -90,7 +78,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                   _buildPaymentOption(
                     title: 'Add Card',
                     icon: Icons.credit_card,
-                    iconColor: const Color(0xFF006B56),
+                    iconColor: AppColors.brandPrimary,
                     value: 'Add Card',
                   ),
                   const SizedBox(height: 24),
@@ -111,10 +99,10 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
     return Text(
       title,
       style: const TextStyle(
-        fontFamily: 'Microgramma',
+        fontFamily: 'HelveticaNeue',
         fontSize: 14,
         fontWeight: FontWeight.bold,
-        color: Color(0xFF00392F),
+        color: AppColors.textPrimary,
       ),
     );
   }
@@ -147,9 +135,9 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
-                  color: Color(0xFF424242),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -159,7 +147,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF00A95D) : Colors.grey.shade300,
+                  color: isSelected ? AppColors.success : Colors.grey.shade300,
                   width: isSelected ? 6 : 1,
                 ),
               ),
@@ -202,9 +190,9 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                         child: Text(
                           option['name'],
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
-                            color: Color(0xFF424242),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -214,7 +202,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF00A95D) : Colors.grey.shade300,
+                            color: isSelected ? AppColors.success : Colors.grey.shade300,
                             width: isSelected ? 6 : 1,
                           ),
                         ),
@@ -265,7 +253,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
             padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
@@ -275,10 +263,10 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
               child: Text(
                 'Pay - $formattedTotal',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.brandContrast,
                 ),
               ),
             ),

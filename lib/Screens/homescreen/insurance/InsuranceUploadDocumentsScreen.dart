@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'InsurancePaymentScreen.dart'; // Next step
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class InsuranceUploadDocumentsScreen extends StatefulWidget {
   const InsuranceUploadDocumentsScreen({super.key});
@@ -18,14 +19,14 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark green curved background
           Container(
             height: 220,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -56,19 +57,19 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
                           const Text(
                             'Upload required documents',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF00392F),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 8),
                           const Text(
                             'Keep documents handy for faster verification',
                             style: TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 13,
-                              color: Color(0xFF777777),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 32),
@@ -99,15 +100,15 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: const [
-                              Icon(Icons.lock, size: 14, color: Color(0xFF00392F)),
+                              Icon(Icons.lock, size: 14, color: AppColors.brandContrast),
                               SizedBox(width: 8),
                               Text(
                                 'Your documents are safe with us',
                                 style: TextStyle(
-                                  fontFamily: 'Inter',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF00392F),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ],
@@ -138,10 +139,10 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
           const Text(
             'Upload Documents',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -150,7 +151,7 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.headset_mic_outlined, size: 20, color: Color(0xFF00392F)),
+            child: const Icon(Icons.headset_mic_outlined, size: 20, color: AppColors.brandContrast),
           ),
         ],
       ),
@@ -177,7 +178,7 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
                   child: Container(
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFCFFBF0),
+                      color: AppColors.secondarySurface,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -189,10 +190,10 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
           Text(
             '$current/$total',
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
         ],
@@ -210,10 +211,10 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: isUploaded ? const Color(0xFFF0FDF4) : Colors.white,
+        color: isUploaded ? AppColors.background : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isUploaded ? const Color(0xFF00392F).withValues(alpha: 0.5) : const Color(0xFFEEEEEE),
+          color: isUploaded ? AppColors.brandPrimary.withValues(alpha: 0.5) : AppColors.border,
           width: isUploaded ? 1.5 : 1.0,
         ),
         boxShadow: [
@@ -229,10 +230,10 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isUploaded ? Colors.white : const Color(0xFFFAFAFA),
+              color: isUploaded ? Colors.white : AppColors.background,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: isUploaded ? const Color(0xFF00392F) : const Color(0xFF333333), size: 24),
+            child: Icon(icon, color: isUploaded ? AppColors.brandContrast : AppColors.textPrimary, size: 24),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -242,30 +243,30 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF333333),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
-                    color: Color(0xFF777777),
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
             ),
           ),
           isUploaded
-              ? const Icon(Icons.check_circle, color: Color(0xFF16A34A), size: 28)
+              ? const Icon(Icons.check_circle, color: AppColors.success, size: 28)
               : OutlinedButton(
                   onPressed: onUpload,
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF00392F)),
+                    side: const BorderSide(color: AppColors.brandPrimary),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -275,10 +276,10 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
                   child: const Text(
                     'Upload',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -296,12 +297,12 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
         decoration: BoxDecoration(
           gradient: canContinue
               ? const LinearGradient(
-                  colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                  colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 )
               : null,
-          color: canContinue ? null : const Color(0xFFCCCCCC),
+          color: canContinue ? null : AppColors.border,
           borderRadius: BorderRadius.circular(12),
         ),
         child: ElevatedButton(
@@ -330,10 +331,10 @@ class _InsuranceUploadDocumentsScreenState extends State<InsuranceUploadDocument
           child: const Text(
             'Continue',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
         ),

@@ -12,6 +12,7 @@ import '../../providers/user_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../homescreen/HomeScreen.dart';
 import '../../services/store_location_mismatch_service.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ObparkLoginScreen extends ConsumerStatefulWidget {
   const ObparkLoginScreen({super.key});
@@ -277,7 +278,7 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -289,8 +290,8 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
               // OBPARK Logo
               Center(
                 child: SvgPicture.asset(
-                  'assets/images/Obparklogo.svg',
-                  height: 24,
+                  'assets/images/app icon and logo/OBPARK FINAL LOGO (1).svg',
+                  height: 52,
                   fit: BoxFit.contain,
                 ),
               ),
@@ -301,10 +302,10 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
               const Text(
                 "Set up your Obpark account",
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -315,10 +316,10 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
               const Text(
                 "Login with Phone",
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -331,10 +332,10 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                 child: Text(
                   "Mobile Number",
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
-                    color: Color(0xFF36454F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -347,7 +348,7 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF818181), width: 0.5),
+                  border: Border.all(color: AppColors.textSecondary, width: 0.5),
                 ),
                 child: TextField(
                   autofocus: false,
@@ -355,22 +356,26 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.normal,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                     letterSpacing: 0.72,
                   ),
                   decoration: const InputDecoration(
                     hintText: '9523456978',
                     hintStyle: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.normal,
                       color: Color(0x8000392F), // Made it slightly transparent so it looks more like a standard placeholder
                       letterSpacing: 0.72,
                     ),
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    filled: false,
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 14,
@@ -386,7 +391,7 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                 width: double.infinity,
                 height: 49,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAF8F5),
+                  color: AppColors.secondarySurface,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Material(
@@ -398,10 +403,10 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                       child: Text(
                         'Get OTP',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF074139),
+                          color: AppColors.textPrimary,
                           letterSpacing: 0.25,
                         ),
                       ),
@@ -415,19 +420,19 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
               // Divider with OR
               const Row(
                 children: [
-                  Expanded(child: Divider(color: Color(0xFFE8E8E8))),
+                  Expanded(child: Divider(color: AppColors.border)),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
                       'or',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
                         color: Colors.black54,
                       ),
                     ),
                   ),
-                  Expanded(child: Divider(color: Color(0xFFE8E8E8))),
+                  Expanded(child: Divider(color: AppColors.border)),
                 ],
               ),
 
@@ -440,7 +445,7 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _isGoogleLoading ? null : _signInWithGoogle,
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF818181), width: 0.5),
+                    side: const BorderSide(color: AppColors.textSecondary, width: 0.5),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     backgroundColor: Colors.white,
                   ),
@@ -453,7 +458,7 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                       : const Text(
                           'G',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
                             color: Color(0xFF4285F4),
@@ -462,7 +467,7 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                   label: const Text(
                     'Continue with Google',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: Colors.black87,
@@ -480,7 +485,7 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _isAppleLoading ? null : _signInWithApple,
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF818181), width: 0.5),
+                      side: const BorderSide(color: AppColors.textSecondary, width: 0.5),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -499,7 +504,7 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                     label: const Text(
                       'Sign in with Apple',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                         color: Colors.white,

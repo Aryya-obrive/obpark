@@ -5,6 +5,7 @@ import 'FastagPaymentGatewayScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import '../../../providers/vehicle_provider.dart';
 import '../../../data/models/fastag_dto.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class FastagScreen extends ConsumerStatefulWidget {
   const FastagScreen({super.key});
@@ -85,7 +86,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
     final balance = state.fastagBalance;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -99,7 +100,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                 if (state.isLoading) ...[
                   const SizedBox(height: 16),
                   const LinearProgressIndicator(
-                    color: Color(0xFF00392F),
+                    color: AppColors.brandPrimary,
                     backgroundColor: Color(0xFFE0E7E4),
                     minHeight: 3,
                   ),
@@ -145,10 +146,10 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
             child: Text(
               'FASTag',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -178,10 +179,10 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
           const Text(
             'Vehicle No.',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -190,9 +191,9 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9F9F9),
+                    color: AppColors.background,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFEEEEEE)),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: TextField(
                     controller: _vehicleController,
@@ -202,19 +203,23 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                       UpperCaseTextFormatter(),
                     ],
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF333333),
+                      color: AppColors.textPrimary,
                     ),
                     decoration: const InputDecoration(
                       hintText: 'e.g. DL3CC10XX',
                       hintStyle: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
-                        color: Color(0xFFAAAAAA),
+                        color: AppColors.textSecondary,
                       ),
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      filled: false,
                       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                     ),
                   ),
@@ -224,7 +229,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
               Container(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -235,7 +240,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shadowColor: Colors.transparent,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.brandContrast,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -245,7 +250,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                   child: const Text(
                     'Check FASTag',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
@@ -273,16 +278,16 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
           Text(
             error,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 13,
-              color: Color(0xFFB3261E),
+              color: AppColors.error,
             ),
           ),
           const SizedBox(height: 12),
           OutlinedButton(
             onPressed: _onCheckFastag,
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0xFFB3261E)),
+              side: const BorderSide(color: AppColors.error),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -292,9 +297,9 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
             child: const Text(
               'Retry',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 13,
-                color: Color(0xFFB3261E),
+                color: AppColors.error,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -310,7 +315,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -321,10 +326,10 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
               const Text(
                 'FASTag Details',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               _buildStatusPill(fastag.status),
@@ -350,9 +355,9 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
             child: Text(
               label,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 13,
-                color: Color(0xFF888888),
+                color: AppColors.textSecondary,
               ),
             ),
           ),
@@ -361,10 +366,10 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
             child: Text(
               value.isEmpty ? 'N/A' : value,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF333333),
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -378,11 +383,11 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
     final s = label.toLowerCase();
     Color bg, fg;
     if (s.contains('active')) {
-      bg = const Color(0xFFE8FCEB);
-      fg = const Color(0xFF2E6554);
+      bg = AppColors.secondarySurface;
+      fg = AppColors.brandPrimary;
     } else if (s.contains('inactive') || s.contains('block') || s.contains('closed') || s.contains('suspend')) {
       bg = const Color(0xFFFDECEC);
-      fg = const Color(0xFFB3261E);
+      fg = AppColors.error;
     } else {
       bg = const Color(0xFFFFF4E5);
       fg = const Color(0xFFB76E00);
@@ -396,7 +401,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontSize: 11,
           fontWeight: FontWeight.w700,
           color: fg,
@@ -410,7 +415,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -421,12 +426,12 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: const BoxDecoration(
-                    color: Color(0xFFF5F5F5),
+                    color: AppColors.background,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.account_balance_wallet_outlined,
-                    color: Color(0xFF00392F),
+                    color: AppColors.brandPrimary,
                     size: 24,
                   ),
                 ),
@@ -438,9 +443,9 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                       const Text(
                         'Wallet Balance',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 12,
-                          color: Color(0xFF333333),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -448,19 +453,19 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                         Text(
                           '₹ ${balance.balance.toStringAsFixed(2)}',
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         )
                       else
                         const Text(
                           'Balance unavailable for this provider',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 12,
-                            color: Color(0xFF999999),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                     ],
@@ -469,7 +474,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                 Container(
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                      colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     ),
@@ -484,7 +489,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.transparent,
                       shadowColor: Colors.transparent,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.brandContrast,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -494,7 +499,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                     child: const Text(
                       'Recharge',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
@@ -520,7 +525,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                       width: dashWidth,
                       height: dashHeight,
                       child: DecoratedBox(
-                        decoration: BoxDecoration(color: Color(0xFFDDDDDD)),
+                        decoration: BoxDecoration(color: AppColors.border),
                       ),
                     );
                   }),
@@ -537,13 +542,13 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                   Text(
                     'Wallet Transactions',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
-                      color: Color(0xFF555555),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   SizedBox(width: 8),
-                  Icon(Icons.info_outline, size: 16, color: Color(0xFF555555)),
+                  Icon(Icons.info_outline, size: 16, color: AppColors.textSecondary),
                   Spacer(),
                   Icon(Icons.chevron_right, size: 20, color: Colors.black87),
                 ],
@@ -562,7 +567,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -570,10 +575,10 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
           const Text(
             'Transactions',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -583,9 +588,9 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
               child: Text(
                 'No transactions found',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
-                  color: Color(0xFF999999),
+                  color: AppColors.textSecondary,
                 ),
               ),
             )
@@ -602,7 +607,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF9F9F9),
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
@@ -611,19 +616,19 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
             Text(
               txn.tollPlazaName.isEmpty ? 'Toll Plaza' : txn.tollPlazaName,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF333333),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               _formatDateTime(txn.transactionDateTime),
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 12,
-                color: Color(0xFF888888),
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 10),
@@ -650,10 +655,10 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
       child: Text(
         label,
         style: const TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontSize: 11,
           fontWeight: FontWeight.w500,
-          color: Color(0xFF2E6554),
+          color: AppColors.textPrimary,
         ),
       ),
     );
@@ -675,7 +680,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: const Color(0xFFE8FCEB),
+        color: AppColors.secondarySurface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFD0F0D5)),
       ),
@@ -688,19 +693,19 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
               const Text(
                 'Add Money to Fastag',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF2E6554),
+                  color: AppColors.textPrimary,
                 ),
               ),
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF00392F),
+                  color: AppColors.brandPrimary,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Icon(Icons.account_balance_wallet, color: Colors.white, size: 16),
+                child: const Icon(Icons.account_balance_wallet, color: AppColors.brandContrast, size: 16),
               ),
             ],
           ),
@@ -708,10 +713,10 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
           Text(
             '₹${currentInput > 0 ? currentInput.toStringAsFixed(2) : "0.00"}',
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 24,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 16),
@@ -728,7 +733,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                       });
                     },
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF00392F)),
+                      side: const BorderSide(color: AppColors.brandPrimary),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       minimumSize: Size.zero,
                       shape: RoundedRectangleBorder(
@@ -739,9 +744,9 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                     child: Text(
                       '₹$amt',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -755,7 +760,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFCCCCCC)),
+              border: Border.all(color: AppColors.border),
             ),
             child: TextField(
               controller: _amountController,
@@ -764,18 +769,22 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                 setState(() {}); // Trigger rebuild to update the big amount text
               },
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
-                color: Color(0xFF333333),
+                color: AppColors.textPrimary,
               ),
               decoration: const InputDecoration(
                 hintText: 'Enter amount',
                 hintStyle: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
-                  color: Color(0xFFAAAAAA),
+                  color: AppColors.textSecondary,
                 ),
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                filled: false,
                 contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               ),
             ),
@@ -786,12 +795,12 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
             decoration: BoxDecoration(
               gradient: currentInput > 0
                   ? const LinearGradient(
-                      colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                      colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     )
                   : null,
-              color: currentInput > 0 ? null : const Color(0xFFCCCCCC),
+              color: currentInput > 0 ? null : AppColors.border,
               borderRadius: BorderRadius.circular(24),
             ),
             child: ElevatedButton(
@@ -809,10 +818,10 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
               child: const Text(
                 'Add Money',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: Colors.white,
+                  color: AppColors.brandContrast,
                 ),
               ),
             ),
@@ -828,7 +837,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -836,10 +845,10 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
           const Text(
             'Toll Fare Calculator',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 24),
@@ -860,10 +869,10 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: const BoxDecoration(
-                    color: Color(0xFF00392F),
+                    color: AppColors.brandPrimary,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.swap_horiz, color: Colors.white, size: 18),
+                  child: const Icon(Icons.swap_horiz, color: AppColors.brandContrast, size: 18),
                 ),
               ),
               const SizedBox(width: 16),
@@ -876,9 +885,9 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9F9F9),
+              color: AppColors.background,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFEEEEEE)),
+              border: Border.all(color: AppColors.border),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
@@ -886,17 +895,17 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
                 hint: const Text(
                   'Select Vehicle Type',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
-                    color: Color(0xFF999999),
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 isExpanded: true,
-                icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF999999)),
+                icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.textSecondary),
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
-                  color: Color(0xFF333333),
+                  color: AppColors.textPrimary,
                 ),
                 onChanged: (String? newValue) {
                   setState(() {
@@ -918,7 +927,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
             child: OutlinedButton(
               onPressed: () {},
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFFAAAAAA)),
+                side: const BorderSide(color: AppColors.textSecondary),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -927,10 +936,10 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
               child: const Text(
                 'Calculate',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF555555),
+                  color: AppColors.textSecondary,
                 ),
               ),
             ),
@@ -939,24 +948,24 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
           const Text(
             'Disclaimer',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
           const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('• ', style: TextStyle(color: Color(0xFFAAAAAA), fontSize: 12)),
+              Text('• ', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               Expanded(
                 child: Text(
                   'Toll Fare is subject to route choosen.',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
-                    color: Color(0xFFAAAAAA),
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -966,14 +975,14 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
           const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('• ', style: TextStyle(color: Color(0xFFAAAAAA), fontSize: 12)),
+              Text('• ', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               Expanded(
                 child: Text(
                   'Toll Fare is for National Highways only.',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
-                    color: Color(0xFFAAAAAA),
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -995,16 +1004,16 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
             hint: Text(
               hint,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
-                color: Color(0xFF999999),
+                color: AppColors.textSecondary,
               ),
             ),
             icon: const Icon(Icons.keyboard_arrow_down, size: 18, color: Colors.black87),
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
-              color: Color(0xFF333333),
+              color: AppColors.textPrimary,
             ),
             onChanged: onChanged,
             items: items.map<DropdownMenuItem<String>>((String val) {
@@ -1017,7 +1026,7 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
         ),
         Container(
           height: 1,
-          color: const Color(0xFFEEEEEE),
+          color: AppColors.border,
         ),
       ],
     );
@@ -1029,14 +1038,14 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: const BoxDecoration(
-              color: Color(0xFFF5F5F5),
+              color: AppColors.background,
               shape: BoxShape.circle,
             ),
             child: Image.asset(
@@ -1051,10 +1060,10 @@ class _FastagScreenState extends ConsumerState<FastagScreen> {
             child: Text(
               'Issue New FASTAG',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
           ),

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/data/services/driver_booking_service.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/obpark_loader.dart';
 import '../homescreen/book_driver/BookDriverFindingScreen.dart';
 import '../homescreen/book_driver/BookDriverPreferenceScreen.dart';
 import '../homescreen/book_mechanic/BookMechanicFindingScreen.dart';
 import 'widgets/BookingCard.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class MyBookingsScreen extends StatefulWidget {
   final VoidCallback? onBackPressed;
@@ -16,7 +18,7 @@ class MyBookingsScreen extends StatefulWidget {
 }
 
 class _MyBookingsScreenState extends State<MyBookingsScreen> {
-  static const Color primaryDark = Color(0xFF00392F);
+  static const Color primaryDark = AppColors.textPrimary;
   final DriverBookingService _bookingService = DriverBookingService();
 
   int _selectedTabIndex = 0; // 0: Current, 1: Upcoming, 2: Previous
@@ -94,7 +96,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
         title: const Text(
           'Cancel Booking?',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: primaryDark,
@@ -128,7 +130,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Booking cancelled successfully.'),
-          backgroundColor: primaryDark,
+          backgroundColor: AppColors.darkBackground,
         ),
       );
       await _loadBookings();
@@ -201,9 +203,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     final bookings = _filteredBookings;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
@@ -217,7 +219,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
         title: const Text(
           'My Booking',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 20,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
@@ -256,7 +258,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
             padding: const EdgeInsets.fromLTRB(20.0, 4.0, 20.0, 8.0),
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFF9FDFB),
+                color: AppColors.background,
                 borderRadius: BorderRadius.circular(24),
               ),
               padding: const EdgeInsets.all(4),
@@ -279,17 +281,17 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                         curve: Curves.easeOut,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(
-                          color: isSelected ? primaryDark : Colors.transparent,
+                          color: isSelected ? AppColors.brandPrimary : Colors.transparent,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           _tabs[index],
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            color: isSelected ? Colors.white : Colors.grey,
+                            color: isSelected ? AppColors.brandContrast : Colors.grey,
                           ),
                         ),
                       ),
@@ -320,8 +322,11 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 color: primaryDark,
                 onRefresh: _loadBookings,
                 child: _isLoading
-                    ? const Center(
-                        child: CircularProgressIndicator(color: primaryDark),
+                    ? ListView.separated(
+                        padding: const EdgeInsets.all(20),
+                        itemCount: 3,
+                        separatorBuilder: (_, __) => const SizedBox(height: 14),
+                        itemBuilder: (_, __) => const ObparkShimmerCard(),
                       )
                     : _errorMessage != null
                         ? ListView(
@@ -340,8 +345,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                                 child: ElevatedButton(
                                   onPressed: _loadBookings,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: primaryDark,
-                                    foregroundColor: Colors.white,
+                                    backgroundColor: AppColors.brandPrimary,
+                                    foregroundColor: AppColors.brandContrast,
                                   ),
                                   child: const Text('Retry'),
                                 ),
@@ -365,7 +370,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                                     'No ${_tabs[_selectedTabIndex].toLowerCase()} bookings',
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
                                       color: primaryDark,
@@ -383,7 +388,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                                 ],
                               )
                             : ListView.builder(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                padding: EdgeInsets.fromLTRB(
+                                  20,
+                                  12,
+                                  20,
+                                  MediaQuery.of(context).padding.bottom + 96,
+                                ),
                                 itemCount: bookings.length,
                                 itemBuilder: (context, index) {
                                   final booking = bookings[index];

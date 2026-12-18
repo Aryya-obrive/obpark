@@ -7,6 +7,7 @@ import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../HomeScreen.dart';
 import 'BookMechanicCompletedScreen.dart';
 import 'mechanic_cancelled_dialog.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookMechanicServiceInProgressScreen extends StatefulWidget {
   final String mechanicName;
@@ -29,7 +30,7 @@ class BookMechanicServiceInProgressScreen extends StatefulWidget {
 
 class _BookMechanicServiceInProgressScreenState
     extends State<BookMechanicServiceInProgressScreen> {
-  static const Color primaryDark = Color(0xFF074139);
+  static const Color primaryDark = AppColors.textPrimary;
 
   int _currentStepIndex = 1; // 0: Inspection, 1: Progress, 2: Quality Check, 3: Completed
   Timer? _stepTimer;
@@ -199,7 +200,7 @@ class _BookMechanicServiceInProgressScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Quotation approved successfully.'),
-          backgroundColor: primaryDark,
+          backgroundColor: AppColors.darkBackground,
         ),
       );
     } catch (e) {
@@ -240,7 +241,7 @@ class _BookMechanicServiceInProgressScreenState
                 text.isEmpty ? 'Customer rejected quotation' : text,
               );
             },
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: const Text('Reject Quote'),
           ),
         ],
@@ -363,7 +364,7 @@ class _BookMechanicServiceInProgressScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Payment verified! Booking marked as PAID.'),
-          backgroundColor: primaryDark,
+          backgroundColor: AppColors.darkBackground,
         ),
       );
     } catch (e) {
@@ -387,9 +388,21 @@ class _BookMechanicServiceInProgressScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: primaryDark,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => const ObparkHomeScreen()),
+            (route) => false,
+          );
+        }
+      },
+      child: Scaffold(
+      backgroundColor: AppColors.darkBackground,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Top Header Section
@@ -420,7 +433,7 @@ class _BookMechanicServiceInProgressScreenState
                           child: Text(
                             'Service in Progress',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               color: Colors.white,
                               fontSize: 19,
                               fontWeight: FontWeight.bold,
@@ -435,7 +448,7 @@ class _BookMechanicServiceInProgressScreenState
                   Text(
                     'We\'ll notify you once it\'s done',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       color: Colors.white.withOpacity(0.85),
                       fontSize: 13,
                     ),
@@ -496,7 +509,7 @@ class _BookMechanicServiceInProgressScreenState
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
-                                          fontFamily: 'Microgramma',
+                                          fontFamily: 'HelveticaNeue',
                                           fontSize: 18,
                                           fontWeight: FontWeight.bold,
                                           color: primaryDark,
@@ -583,7 +596,7 @@ class _BookMechanicServiceInProgressScreenState
                                 child: Text(
                                   widget.serviceTitle,
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     color: Colors.white,
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -598,7 +611,7 @@ class _BookMechanicServiceInProgressScreenState
                             const Text(
                               'Service Progress',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 color: primaryDark,
@@ -663,7 +676,7 @@ class _BookMechanicServiceInProgressScreenState
                                                 : _showRejectQuoteDialog,
                                             style: OutlinedButton.styleFrom(
                                               side: const BorderSide(
-                                                color: Colors.redAccent,
+                                                color: AppColors.error,
                                               ),
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
@@ -676,10 +689,10 @@ class _BookMechanicServiceInProgressScreenState
                                                 'Reject Quote',
                                                 maxLines: 1,
                                                 style: TextStyle(
-                                                  fontFamily: 'Microgramma',
+                                                  fontFamily: 'HelveticaNeue',
                                                   fontSize: 12.5,
                                                   fontWeight: FontWeight.bold,
-                                                  color: Colors.redAccent,
+                                                  color: AppColors.error,
                                                 ),
                                               ),
                                             ),
@@ -695,8 +708,8 @@ class _BookMechanicServiceInProgressScreenState
                                                 ? null
                                                 : _approveQuote,
                                             style: ElevatedButton.styleFrom(
-                                              backgroundColor: primaryDark,
-                                              foregroundColor: Colors.white,
+                                              backgroundColor: AppColors.brandPrimary,
+                                              foregroundColor: AppColors.brandContrast,
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
                                                     BorderRadius.circular(12),
@@ -710,7 +723,7 @@ class _BookMechanicServiceInProgressScreenState
                                                     : 'Approve Quote',
                                                 maxLines: 1,
                                                 style: const TextStyle(
-                                                  fontFamily: 'Microgramma',
+                                                  fontFamily: 'HelveticaNeue',
                                                   fontSize: 12.5,
                                                   fontWeight: FontWeight.bold,
                                                 ),
@@ -741,7 +754,7 @@ class _BookMechanicServiceInProgressScreenState
                                           ? Icons.verified
                                           : Icons.payment_rounded,
                                       color: _isPaid
-                                          ? const Color(0xFF00C853)
+                                          ? AppColors.success
                                           : primaryDark,
                                       size: 18,
                                     ),
@@ -757,11 +770,11 @@ class _BookMechanicServiceInProgressScreenState
                                                     : 'Pay Now (₹${_resolvedTotalAmount.toStringAsFixed(0)})')),
                                         maxLines: 1,
                                         style: TextStyle(
-                                          fontFamily: 'Microgramma',
+                                          fontFamily: 'HelveticaNeue',
                                           fontSize: 13,
                                           fontWeight: FontWeight.bold,
                                           color: _isPaid
-                                              ? const Color(0xFF00C853)
+                                              ? AppColors.success
                                               : primaryDark,
                                         ),
                                       ),
@@ -769,7 +782,7 @@ class _BookMechanicServiceInProgressScreenState
                                     style: OutlinedButton.styleFrom(
                                       side: BorderSide(
                                         color: _isPaid
-                                            ? const Color(0xFF00C853)
+                                            ? AppColors.success
                                             : primaryDark,
                                         width: 1.4,
                                       ),
@@ -803,14 +816,14 @@ class _BookMechanicServiceInProgressScreenState
                           height: 52,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             ),
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF1A817F).withOpacity(0.3),
+                                color: AppColors.brandPrimary.withOpacity(0.3),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -821,17 +834,17 @@ class _BookMechanicServiceInProgressScreenState
                             children: const [
                               Icon(
                                 Icons.chat_bubble_outline_rounded,
-                                color: Colors.white,
+                                color: AppColors.brandContrast,
                                 size: 20,
                               ),
                               SizedBox(width: 8),
                               Text(
                                 'Chat with Mechanic',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: AppColors.brandContrast,
                                 ),
                               ),
                             ],
@@ -845,6 +858,7 @@ class _BookMechanicServiceInProgressScreenState
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -862,7 +876,7 @@ class _BookMechanicServiceInProgressScreenState
 
     if (isCompleted) {
       indicatorColor = primaryDark;
-      statusTextColor = const Color(0xFF00C853);
+      statusTextColor = AppColors.success;
     } else if (isInProgress) {
       indicatorColor = primaryDark;
       statusTextColor = primaryDark;
@@ -926,7 +940,7 @@ class _BookMechanicServiceInProgressScreenState
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14.5,
                         fontWeight: isInProgress || isCompleted
                             ? FontWeight.bold
@@ -941,7 +955,7 @@ class _BookMechanicServiceInProgressScreenState
                   Text(
                     status,
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: statusTextColor,
@@ -963,7 +977,7 @@ class _BookMechanicServiceInProgressScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7FBF9),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFD5E9E2)),
       ),
@@ -979,7 +993,7 @@ class _BookMechanicServiceInProgressScreenState
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 13.5,
                     fontWeight: FontWeight.bold,
                     color: primaryDark,
@@ -991,7 +1005,7 @@ class _BookMechanicServiceInProgressScreenState
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: status == 'APPROVED'
-                      ? const Color(0xFFE8F7F0)
+                      ? AppColors.secondarySurface
                       : (status == 'REJECTED'
                           ? const Color(0xFFFFEBEE)
                           : const Color(0xFFFFF8E1)),
@@ -1005,7 +1019,7 @@ class _BookMechanicServiceInProgressScreenState
                     color: status == 'APPROVED'
                         ? primaryDark
                         : (status == 'REJECTED'
-                            ? Colors.redAccent
+                            ? AppColors.error
                             : Colors.orange.shade800),
                   ),
                 ),
@@ -1052,7 +1066,7 @@ class _BookMechanicServiceInProgressScreenState
                 const Text(
                   'Total Quotation',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
                     color: primaryDark,
@@ -1061,7 +1075,7 @@ class _BookMechanicServiceInProgressScreenState
                 Text(
                   '₹${_resolvedQuoteAmount.toStringAsFixed(0)}',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: primaryDark,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 /// Circular driver avatar that renders [photoUrl] when available and falls back
 /// to driver initials or a person icon if missing or if image loading fails.
@@ -16,9 +17,9 @@ class DriverAvatar extends StatelessWidget {
     this.photoUrl,
     this.driverName,
     this.size = 54,
-    this.backgroundColor = const Color(0xFFE8F7F0),
-    this.borderColor = const Color(0xFFE5ECE9),
-    this.iconColor = const Color(0xFF00392F),
+    this.backgroundColor = AppColors.secondarySurface,
+    this.borderColor = AppColors.border,
+    this.iconColor = AppColors.brandPrimary,
     this.borderWidth = 1.5,
   });
 
@@ -39,7 +40,7 @@ class DriverAvatar extends StatelessWidget {
         child: Text(
           initials,
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: size * 0.34,
             fontWeight: FontWeight.bold,
             color: iconColor,

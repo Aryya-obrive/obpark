@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'PaymentProcessingScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PaymentSelectionScreen extends StatefulWidget {
   final double amount;
@@ -37,19 +38,19 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         leading: const CustomBackButton(),
         title: const Text(
           'Select Payment Method',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -61,7 +62,7 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
             const Text(
               'Amount to Add',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
                 color: Colors.grey,
               ),
@@ -70,20 +71,20 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
             Text(
               '₹${widget.amount.toStringAsFixed(2)}',
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 32),
             const Text(
               'Saved Methods',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 16),
@@ -107,7 +108,7 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00392F),
+                backgroundColor: AppColors.brandPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -116,10 +117,10 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
               child: Text(
                 'Pay ₹${widget.amount.toStringAsFixed(2)}',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.brandContrast,
                 ),
               ),
             ),
@@ -142,10 +143,10 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE8F5E9) : const Color(0xFFF9FDFB),
+          color: isSelected ? AppColors.secondarySurface : AppColors.background,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade200,
+            color: isSelected ? AppColors.brandPrimary : Colors.grey.shade200,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -157,7 +158,7 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(method['icon'], color: const Color(0xFF00392F)),
+              child: Icon(method['icon'], color: AppColors.brandContrast),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -167,17 +168,17 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
                   Text(
                     method['title'],
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     method['subtitle'],
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
                       color: Colors.grey,
                     ),
@@ -187,7 +188,7 @@ class _PaymentSelectionScreenState extends State<PaymentSelectionScreen> {
             ),
             Icon(
               isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-              color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade400,
+              color: isSelected ? AppColors.brandPrimary : Colors.grey.shade400,
             ),
           ],
         ),

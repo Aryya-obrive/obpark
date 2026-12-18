@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/services/customer_garage_service.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../services/store_location_mismatch_service.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class SavedAddressScreen extends ConsumerStatefulWidget {
   const SavedAddressScreen({super.key});
@@ -62,7 +64,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
       text: existingAddress?['contact'] ?? userState.phoneNumber,
     );
 
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
@@ -73,36 +75,20 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
         return StatefulBuilder(
           builder: (context, setSheetState) {
             return Padding(
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 20,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-              ),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[300],
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
                           isEditing ? 'Edit Address' : 'Add New Address',
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Color(0xFF074139),
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.textPrimary,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -117,9 +103,9 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                     const Text(
                       'Save As',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
-                        color: Color(0xFF555555),
+                        color: AppColors.textSecondary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -132,16 +118,16 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                           child: ChoiceChip(
                             label: Text(type),
                             selected: isSelected,
-                            selectedColor: const Color(0xFF00392F),
+                            selectedColor: AppColors.brandPrimary,
                             labelStyle: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 12,
-                              color: isSelected ? Colors.white : const Color(0xFF00392F),
+                              color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
                               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                             ),
                             backgroundColor: Colors.white,
                             side: BorderSide(
-                              color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade300,
+                              color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
                             ),
                             onSelected: (val) {
                               if (val) {
@@ -157,34 +143,34 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                       controller: houseNoController,
                       decoration: InputDecoration(
                         labelText: 'House no. / Building / Floor',
-                        labelStyle: const TextStyle(fontFamily: 'Inter', fontSize: 13),
+                        labelStyle: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       ),
-                      style: const TextStyle(fontFamily: 'Inter', fontSize: 14),
+                      style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: landmarkController,
                       decoration: InputDecoration(
                         labelText: 'Landmark (Optional)',
-                        labelStyle: const TextStyle(fontFamily: 'Inter', fontSize: 13),
+                        labelStyle: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       ),
-                      style: const TextStyle(fontFamily: 'Inter', fontSize: 14),
+                      style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: fullAddressController,
                       decoration: InputDecoration(
                         labelText: 'Complete Address (Road, Area, City, Pin)',
-                        labelStyle: const TextStyle(fontFamily: 'Inter', fontSize: 13),
+                        labelStyle: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       ),
                       maxLines: 2,
-                      style: const TextStyle(fontFamily: 'Inter', fontSize: 14),
+                      style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14),
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -194,11 +180,11 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                       decoration: InputDecoration(
                         counterText: '',
                         labelText: 'PIN Code (6 digits)',
-                        labelStyle: const TextStyle(fontFamily: 'Inter', fontSize: 13),
+                        labelStyle: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       ),
-                      style: const TextStyle(fontFamily: 'Inter', fontSize: 14),
+                      style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -208,11 +194,11 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                             controller: nameController,
                             decoration: InputDecoration(
                               labelText: 'Receiver Name',
-                              labelStyle: const TextStyle(fontFamily: 'Inter', fontSize: 13),
+                              labelStyle: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             ),
-                            style: const TextStyle(fontFamily: 'Inter', fontSize: 14),
+                            style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -222,11 +208,11 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                             keyboardType: TextInputType.phone,
                             decoration: InputDecoration(
                               labelText: 'Contact Number',
-                              labelStyle: const TextStyle(fontFamily: 'Inter', fontSize: 13),
+                              labelStyle: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             ),
-                            style: const TextStyle(fontFamily: 'Inter', fontSize: 14),
+                            style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14),
                           ),
                         ),
                       ],
@@ -237,7 +223,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                       height: 50,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF074139),
+                          backgroundColor: AppColors.brandPrimary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
                         ),
                         onPressed: () async {
@@ -361,8 +347,8 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                         child: Text(
                           isEditing ? 'Save Changes' : 'Save Address',
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Colors.white,
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.brandContrast,
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                           ),
@@ -388,15 +374,15 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
           title: const Text(
             'Delete Address',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
             ),
           ),
           content: const Text(
             'Are you sure you want to remove this address?',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: Color(0xFF555555)),
+            style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13, color: AppColors.textSecondary),
           ),
           actions: [
             TextButton(
@@ -442,32 +428,25 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
     final selectedAddress = cartState.selectedAddress;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: Colors.black),
+          child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
               onPressed: () => Navigator.pop(context),
             ),
-          ),
         ),
         title: const Text(
           'Saved Addresses',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF074139),
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -480,22 +459,22 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                   const SizedBox(height: 16),
                   const Text(
                     'No saved addresses yet.',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 14, color: Colors.grey),
+                    style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14, color: Colors.grey),
                   ),
                   const SizedBox(height: 16),
                   OutlinedButton.icon(
                     onPressed: () => _showAddressDialog(),
-                    icon: const Icon(Icons.add, color: Color(0xFF074139), size: 18),
+                    icon: const Icon(Icons.add, color: AppColors.brandContrast, size: 18),
                     label: const Text(
                       'Add an Address',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        color: Color(0xFF074139),
+                        fontFamily: 'HelveticaNeue',
+                        color: AppColors.textPrimary,
                         fontSize: 12,
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF074139)),
+                      side: const BorderSide(color: AppColors.brandPrimary),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                     ),
                   ),
@@ -541,7 +520,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
-                      color: isDefault ? const Color(0xFF00392F) : Colors.grey.shade200,
+                      color: isDefault ? AppColors.brandPrimary : Colors.grey.shade200,
                       width: isDefault ? 1.5 : 1,
                     ),
                   ),
@@ -556,13 +535,13 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: isDefault ? const Color(0xFF00392F) : const Color(0xFFF0F4F3),
+                                color: isDefault ? AppColors.brandPrimary : AppColors.border,
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
                                 icon,
                                 size: 18,
-                                color: isDefault ? Colors.white : const Color(0xFF00392F),
+                                color: isDefault ? AppColors.brandContrast : AppColors.brandPrimary,
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -575,10 +554,10 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                                       Text(
                                         item['label'] ?? item['type'] ?? item['title'] ?? 'Address',
                                         style: const TextStyle(
-                                          fontFamily: 'Microgramma',
+                                          fontFamily: 'HelveticaNeue',
                                           fontSize: 14,
                                           fontWeight: FontWeight.bold,
-                                          color: Color(0xFF00392F),
+                                          color: AppColors.textPrimary,
                                         ),
                                       ),
                                       if (isDefault) ...[
@@ -589,16 +568,16 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                                             vertical: 2,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFF00392F),
+                                            color: AppColors.brandPrimary,
                                             borderRadius: BorderRadius.circular(8),
                                           ),
                                           child: const Text(
                                             'DEFAULT',
                                             style: TextStyle(
-                                              fontFamily: 'Microgramma',
+                                              fontFamily: 'HelveticaNeue',
                                               fontSize: 8,
                                               fontWeight: FontWeight.w700,
-                                              color: Colors.white,
+                                              color: AppColors.brandContrast,
                                             ),
                                           ),
                                         ),
@@ -611,7 +590,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                                         ? fullDetails
                                         : (item['city'] ?? 'Saved Address'),
                                     style: TextStyle(
-                                      fontFamily: 'Inter',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 13,
                                       color: Colors.grey.shade700,
                                       height: 1.35,
@@ -623,7 +602,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                                     Text(
                                       '${item['name'] ?? ''} • ${item['contact']}',
                                       style: TextStyle(
-                                        fontFamily: 'Inter',
+                                        fontFamily: 'HelveticaNeue',
                                         fontSize: 12,
                                         color: Colors.grey.shade500,
                                       ),
@@ -634,7 +613,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                             ),
                           ],
                         ),
-                        const Divider(height: 20, color: Color(0xFFEEEEEE)),
+                        const Divider(height: 20, color: AppColors.border),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -665,14 +644,14 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                                 icon: const Icon(
                                   Icons.check_circle_outline,
                                   size: 16,
-                                  color: Color(0xFF00392F),
+                                  color: AppColors.brandPrimary,
                                 ),
                                 label: const Text(
                                   'Set as Default',
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 11,
-                                    color: Color(0xFF00392F),
+                                    color: AppColors.textPrimary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -681,9 +660,9 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                               const Text(
                                 'Active Delivery Address',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 11,
-                                  color: Color(0xFF00392F),
+                                  color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -692,7 +671,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                                 IconButton(
                                   icon: const Icon(
                                     Icons.edit_outlined,
-                                    color: Color(0xFF074139),
+                                    color: AppColors.brandPrimary,
                                     size: 20,
                                   ),
                                   onPressed: () => _showAddressDialog(existingAddress: item),
@@ -703,7 +682,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                                 IconButton(
                                   icon: const Icon(
                                     Icons.delete_outline,
-                                    color: Colors.redAccent,
+                                    color: AppColors.error,
                                     size: 20,
                                   ),
                                   onPressed: () => _confirmDelete(item),
@@ -722,12 +701,12 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
               },
             ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF074139),
+        backgroundColor: AppColors.brandPrimary,
         onPressed: () => _showAddressDialog(),
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text(
           'Add Address',
-          style: TextStyle(fontFamily: 'Microgramma', color: Colors.white, fontSize: 12),
+          style: TextStyle(fontFamily: 'HelveticaNeue', color: Colors.white, fontSize: 12),
         ),
       ),
     );

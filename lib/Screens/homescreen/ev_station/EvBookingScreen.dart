@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../../models/EvStationModel.dart';
 import 'EvPaymentScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class EvBookingScreen extends StatefulWidget {
   final EvStationModel station;
@@ -25,7 +26,7 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFF00392F),
+        backgroundColor: AppColors.brandPrimary,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -37,7 +38,7 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
                   decoration: const BoxDecoration(
-                    color: Color(0xFFFAFAFA),
+                    color: AppColors.background,
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(30),
                       topRight: Radius.circular(30),
@@ -59,10 +60,10 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
                         const Text(
                           'Time Slot',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -74,7 +75,7 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
                           child: Text(
                             'More Slots',
                             style: TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: Colors.teal.shade800,
@@ -94,10 +95,10 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
                         const Text(
                           'Vehicle',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -127,10 +128,10 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
           const Text(
             'Book Your Slot',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           const SizedBox(width: 36), // To balance the back button
@@ -167,10 +168,10 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -179,7 +180,7 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
                     color: Colors.grey,
                   ),
@@ -188,7 +189,7 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
                 Text(
                   '${widget.station.distance} km',
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
@@ -201,15 +202,15 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFFE4F8EE),
+              color: AppColors.secondarySurface,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: const [
-                Icon(Icons.directions_car, size: 14, color: Color(0xFF00392F)),
+                Icon(Icons.directions_car, size: 14, color: AppColors.brandContrast),
                 SizedBox(width: 4),
-                Icon(Icons.two_wheeler, size: 14, color: Color(0xFF00392F)),
+                Icon(Icons.two_wheeler, size: 14, color: AppColors.brandContrast),
               ],
             ),
           ),
@@ -226,10 +227,10 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
         Text(
           title,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(width: 12),
@@ -238,7 +239,7 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
             value,
             textAlign: TextAlign.end,
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 13,
               fontWeight: FontWeight.w500,
               color: Colors.black87,
@@ -267,9 +268,9 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFFE4F8EE) : Colors.white,
+                  color: isSelected ? AppColors.secondarySurface : Colors.white,
                   border: Border.all(
-                    color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade300,
+                    color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
                     width: isSelected ? 1.5 : 1,
                   ),
                   borderRadius: BorderRadius.circular(10),
@@ -277,10 +278,10 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
                 child: Text(
                   slot,
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: isSelected ? const Color(0xFF00392F) : Colors.black87,
+                    color: isSelected ? AppColors.brandPrimary : Colors.black87,
                   ),
                 ),
               ),
@@ -302,10 +303,10 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
         const Text(
           'Estimated Cost',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(width: 12),
@@ -315,17 +316,17 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
             Text(
               '₹${cost.toStringAsFixed(2)}',
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               '(₹${widget.station.pricePerKwh.toInt()}/kWh)',
               style: const TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 11,
                 color: Colors.grey,
               ),
@@ -349,7 +350,7 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
@@ -359,7 +360,7 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
               Text(
                 'MH01AB1234',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
                   color: Colors.grey,
                 ),
@@ -371,16 +372,16 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8F3EF),
+            color: AppColors.secondarySurface,
             borderRadius: BorderRadius.circular(8),
           ),
           child: const Text(
             'Change',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
         ),
@@ -395,7 +396,7 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
       child: Container(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -426,10 +427,10 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
           child: const Text(
             'Proceed to Payment',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
         ),

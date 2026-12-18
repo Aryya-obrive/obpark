@@ -7,6 +7,7 @@ import '../../providers/auth_provider.dart';
 import '../homescreen/HomeScreen.dart';
 import '../../services/store_location_mismatch_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
   final String phoneNumber;
@@ -166,7 +167,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -178,8 +179,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               // OBPARK Logo
               Center(
                 child: SvgPicture.asset(
-                  'assets/images/Obparklogo.svg',
-                  height: 24,
+                  'assets/images/app icon and logo/OBPARK FINAL LOGO (1).svg',
+                  height: 52,
                   fit: BoxFit.contain,
                 ),
               ),
@@ -190,10 +191,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               const Text(
                 "Set up your Obpark account",
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -204,10 +205,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               const Text(
                 "Enter OTP",
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 20,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF36454F),
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -223,7 +224,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                     width: 42,
                     height: 50,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFD9D9D9),
+                      color: AppColors.border,
                       shape: BoxShape.circle,
                     ),
                     child: Center(
@@ -235,14 +236,18 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                         textAlign: TextAlign.center,
                         maxLength: 1,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF2E3231),
+                          color: AppColors.textPrimary,
                         ),
                         decoration: const InputDecoration(
                           counterText: '',
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          filled: false,
                           contentPadding: EdgeInsets.zero,
                         ),
                         inputFormatters: [
@@ -280,10 +285,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   TextSpan(
                     text: "Don't get OTP? ",
                     style: const TextStyle(
-                      fontFamily: 'MicrogrammaRegular',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
                       fontWeight: FontWeight.w400,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                     children: [
                       TextSpan(
@@ -310,7 +315,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 width: double.infinity,
                 height: 49,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAF8F5),
+                  color: AppColors.secondarySurface,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Material(
@@ -326,10 +331,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       child: Text(
                         _isVerifying ? 'Verifying...' : 'Verify',
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                           letterSpacing: 0.25,
                         ),
                       ),

@@ -13,6 +13,7 @@ import '../providers/notification_provider.dart';
 import '../Screens/homescreen/notifications/NotificationScreen.dart';
 import '../Screens/profile/MyOrdersScreen.dart';
 import 'notification_socket_service.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 const String _kOrdersChannelId = 'obpark_orders_channel';
 const String _kOrdersChannelName = 'Orders & Bookings';
@@ -427,7 +428,7 @@ class NotificationService {
         priority: Priority.high,
         icon: '@drawable/ic_notification',
         largeIcon: DrawableResourceAndroidBitmap('@drawable/ic_notification_large'),
-        color: Color(0xFF00392F),
+        color: AppColors.brandContrast,
         playSound: true,
         enableVibration: true,
       );
@@ -462,7 +463,7 @@ class NotificationService {
           importance: Importance.max,
           priority: Priority.high,
           icon: '@drawable/ic_notification',
-          color: Color(0xFF00392F),
+          color: AppColors.brandContrast,
           playSound: true,
           enableVibration: true,
         );

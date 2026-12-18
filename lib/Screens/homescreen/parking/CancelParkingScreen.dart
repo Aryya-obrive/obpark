@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CancelParkingScreen extends StatefulWidget {
   const CancelParkingScreen({super.key});
@@ -29,32 +30,25 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9), // Light background based on screenshot
+      backgroundColor: AppColors.background, // Light background based on screenshot
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: Colors.black),
+          child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
               onPressed: () => Navigator.pop(context),
             ),
-          ),
         ),
         title: const Text(
           'Cancel Parking Slot',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF074139),
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
@@ -84,7 +78,7 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
               const Text(
                 'Please Select the reason for Cancellations:',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.grey,
@@ -104,7 +98,7 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
                       const Text(
                         'Other',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 14,
                           color: Colors.grey,
                         ),
@@ -122,15 +116,19 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
                           decoration: InputDecoration(
                             hintText: 'Enter Your Reason',
                             hintStyle: TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: 'HelveticaNeue',
                               color: Colors.grey.shade400,
                               fontSize: 14,
                             ),
                             border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            filled: false,
                             contentPadding: const EdgeInsets.all(16),
                           ),
                           style: const TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             color: Colors.black87,
                           ),
@@ -150,7 +148,7 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
                     Navigator.popUntil(context, (route) => route.isFirst);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF074139),
+                    backgroundColor: AppColors.brandPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
@@ -159,10 +157,10 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
                   child: const Text(
                     'Cancel Booking',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -193,7 +191,7 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF074139) : Colors.grey.shade400,
+                  color: isSelected ? AppColors.brandPrimary : Colors.grey.shade400,
                   width: 1.5,
                 ),
               ),
@@ -203,7 +201,7 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
                         width: 12,
                         height: 12,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF074139),
+                          color: AppColors.brandPrimary,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -214,9 +212,9 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
             Text(
               reason,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
-                color: isSelected ? const Color(0xFF074139) : Colors.grey.shade600,
+                color: isSelected ? AppColors.brandPrimary : Colors.grey.shade600,
                 fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
               ),
             ),

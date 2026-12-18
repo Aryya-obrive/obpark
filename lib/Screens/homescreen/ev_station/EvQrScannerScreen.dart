@@ -3,6 +3,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../models/EvStationModel.dart';
 import 'EvStartChargingScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class EvQrScannerScreen extends StatefulWidget {
   final EvStationModel station;
@@ -68,7 +69,7 @@ class _EvQrScannerScreenState extends State<EvQrScannerScreen> {
                       child: Text(
                         'Scan QR to Charge',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -141,7 +142,7 @@ class _EvQrScannerScreenState extends State<EvQrScannerScreen> {
                 height: scanAreaSize,
                 width: scanAreaSize,
                 decoration: BoxDecoration(
-                  border: Border.all(color: const Color(0xFF00A95D), width: 3),
+                  border: Border.all(color: AppColors.success, width: 3),
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),

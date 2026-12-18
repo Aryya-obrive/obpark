@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'ChallanDetailScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ChallanScreen extends StatefulWidget {
   const ChallanScreen({super.key});
@@ -22,14 +23,14 @@ class _ChallanScreenState extends State<ChallanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark Green Header Background
           Container(
             height: 250,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -50,8 +51,8 @@ class _ChallanScreenState extends State<ChallanScreen> {
                         const Text(
                           'E-challan',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Colors.white,
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.brandContrast,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -69,19 +70,19 @@ class _ChallanScreenState extends State<ChallanScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                       const SizedBox(width: 8),
                       const Text(
                         'CAR INSURANCE  •  DONE RIGHT',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          color: Colors.white70,
+                          fontFamily: 'HelveticaNeue',
+                          color: AppColors.brandContrast,
                           fontSize: 10,
                           letterSpacing: 1.2,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                     ],
                   ),
                   const SizedBox(height: 30),
@@ -106,7 +107,7 @@ class _ChallanScreenState extends State<ChallanScreen> {
                         const Text(
                           'Pay your e-challan with',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             color: Colors.grey,
                             fontSize: 14,
                           ),
@@ -115,8 +116,8 @@ class _ChallanScreenState extends State<ChallanScreen> {
                         const Text(
                           'OBPARK',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Color(0xFF00392F),
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.textPrimary,
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1.5,
@@ -136,7 +137,7 @@ class _ChallanScreenState extends State<ChallanScreen> {
                               Container(
                                 width: 70,
                                 decoration: const BoxDecoration(
-                                  color: Color(0xFF00392F),
+                                  color: AppColors.brandPrimary,
                                   borderRadius: BorderRadius.only(
                                     topLeft: Radius.circular(10),
                                     bottomLeft: Radius.circular(10),
@@ -146,8 +147,8 @@ class _ChallanScreenState extends State<ChallanScreen> {
                                   child: Text(
                                     'IND',
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
-                                      color: Colors.white,
+                                      fontFamily: 'HelveticaNeue',
+                                      color: AppColors.brandContrast,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
                                     ),
@@ -164,7 +165,7 @@ class _ChallanScreenState extends State<ChallanScreen> {
                                     }),
                                   ],
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 2,
@@ -173,6 +174,10 @@ class _ChallanScreenState extends State<ChallanScreen> {
                                     hintText: 'HP21011234',
                                     hintStyle: TextStyle(color: Colors.grey),
                                     border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    disabledBorder: InputBorder.none,
+                                    filled: false,
                                     contentPadding: EdgeInsets.symmetric(horizontal: 16),
                                   ),
                                 ),
@@ -188,7 +193,7 @@ class _ChallanScreenState extends State<ChallanScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                               ),
@@ -222,8 +227,8 @@ class _ChallanScreenState extends State<ChallanScreen> {
                               child: const Text(
                                 'Check Challan',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  color: Colors.white,
+                                  fontFamily: 'HelveticaNeue',
+                                  color: AppColors.brandContrast,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -248,7 +253,7 @@ class _ChallanScreenState extends State<ChallanScreen> {
                               child: Text(
                                 'Instant status and payment',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   color: Colors.teal,
                                   fontSize: 10,
                                 ),
@@ -325,8 +330,8 @@ class _ChallanScreenState extends State<ChallanScreen> {
           child: Text(
             text,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              color: Color(0xFF00392F),
+              fontFamily: 'HelveticaNeue',
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
               fontSize: 12,
             ),
@@ -351,17 +356,17 @@ class _ChallanScreenState extends State<ChallanScreen> {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: const Color(0xFFE8F6F3),
+              color: AppColors.secondarySurface,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.percent, color: Color(0xFF00392F), size: 18),
+            child: const Icon(Icons.percent, color: AppColors.brandContrast, size: 18),
           ),
           const SizedBox(height: 10),
           const Text(
             '12000+',
             style: TextStyle(
-              fontFamily: 'Microgramma',
-              color: Color(0xFF00392F),
+              fontFamily: 'HelveticaNeue',
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
               fontSize: 12,
             ),
@@ -370,7 +375,7 @@ class _ChallanScreenState extends State<ChallanScreen> {
             'challans paid',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               color: Colors.grey,
               fontSize: 10,
               height: 1.2,
@@ -388,12 +393,12 @@ class _ChallanScreenState extends State<ChallanScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: isActive ? const Color(0xFFE8F6F3) : Colors.transparent,
+              color: isActive ? AppColors.secondarySurface : Colors.transparent,
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
-              color: isGreen ? Colors.green : (isActive ? const Color(0xFF00392F) : Colors.grey),
+              color: isGreen ? Colors.green : (isActive ? AppColors.brandPrimary : Colors.grey),
               size: 24,
             ),
           ),
@@ -402,7 +407,7 @@ class _ChallanScreenState extends State<ChallanScreen> {
             label,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               color: Colors.black87,
               fontSize: 9,
               height: 1.2,

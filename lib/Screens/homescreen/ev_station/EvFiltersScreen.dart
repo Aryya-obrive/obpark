@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'FilteredEvStationsScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class EvFiltersScreen extends StatefulWidget {
   const EvFiltersScreen({super.key});
@@ -36,13 +37,13 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         body: Column(
         children: [
           // Header section
           Container(
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -71,10 +72,10 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
                   const Text(
                     'Quick Places',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -84,10 +85,10 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
                   const Text(
                     'Filters',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -119,10 +120,10 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
                   const Text(
                     'Price Range (per kWh)',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -152,13 +153,13 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
           const Text(
             'Search & Filters',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
-          const Icon(Icons.notifications_none, color: Colors.white, size: 28),
+          const Icon(Icons.notifications_none, color: AppColors.brandContrast, size: 28),
         ],
       ),
     );
@@ -191,6 +192,10 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
               child: Icon(Icons.search, color: Colors.grey, size: 20),
             ),
             border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            disabledBorder: InputBorder.none,
+            filled: false,
             contentPadding: EdgeInsets.symmetric(horizontal: 16),
           ),
         ),
@@ -223,17 +228,17 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
             width: (MediaQuery.of(context).size.width - 64) / 3, // 3 columns
             padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
-              color: isSelected ? const Color(0xFFE4F8EE) : Colors.white,
+              color: isSelected ? AppColors.secondarySurface : Colors.white,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade200,
+                color: isSelected ? AppColors.brandPrimary : Colors.grey.shade200,
               ),
             ),
             child: Column(
               children: [
                 Icon(
                   place['icon'] as IconData,
-                  color: const Color(0xFF00392F),
+                  color: AppColors.brandPrimary,
                   size: 24,
                 ),
                 const SizedBox(height: 8),
@@ -243,7 +248,7 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
-                    color: isSelected ? const Color(0xFF00392F) : Colors.black87,
+                    color: isSelected ? AppColors.brandPrimary : Colors.black87,
                   ),
                 ),
               ],
@@ -266,10 +271,10 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
         Text(
           title,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -283,10 +288,10 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFFE4F8EE) : Colors.white,
+                  color: isSelected ? AppColors.secondarySurface : Colors.white,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade300,
+                    color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
                   ),
                 ),
                 child: Text(
@@ -294,7 +299,7 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: isSelected ? const Color(0xFF00392F) : Colors.black87,
+                    color: isSelected ? AppColors.brandPrimary : Colors.black87,
                   ),
                 ),
               ),
@@ -311,11 +316,11 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
         SliderTheme(
           data: SliderThemeData(
             trackHeight: 4,
-            activeTrackColor: const Color(0xFF00392F),
-            inactiveTrackColor: const Color(0xFFE4F8EE),
+            activeTrackColor: AppColors.brandPrimary,
+            inactiveTrackColor: AppColors.secondarySurface,
             thumbColor: Colors.white,
-            overlayColor: const Color(0xFF00392F).withValues(alpha: 0.2),
-            valueIndicatorColor: const Color(0xFF00392F),
+            overlayColor: AppColors.brandPrimary.withValues(alpha: 0.2),
+            valueIndicatorColor: AppColors.brandPrimary,
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10, elevation: 4),
           ),
           child: Slider(
@@ -338,15 +343,15 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
             children: [
               const Text(
                 '₹10',
-                style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF00392F)),
+                style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
               ),
               Text(
                 'Current: ₹${priceRangeValue.toInt()}',
-                style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF00392F)),
+                style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
               ),
               const Text(
                 '₹50+',
-                style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF00392F)),
+                style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
               ),
             ],
           ),
@@ -383,7 +388,7 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -396,7 +401,7 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -431,7 +436,7 @@ class _EvFiltersScreenState extends State<EvFiltersScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 // for navigation reference
 import 'InsurancePolicyTypeScreen.dart'; // added import
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class InsuranceVehicleDetailsScreen extends StatelessWidget {
   final String carNumber;
@@ -26,14 +27,14 @@ class InsuranceVehicleDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final details = _fetchDetails();
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Green curved background
           Container(
             height: 320,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -58,7 +59,7 @@ class InsuranceVehicleDetailsScreen extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                          colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                         ),
@@ -83,10 +84,10 @@ class InsuranceVehicleDetailsScreen extends StatelessWidget {
                         child: const Text(
                           'Continue',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -112,13 +113,13 @@ class InsuranceVehicleDetailsScreen extends StatelessWidget {
           const Text(
             'Vehicle Details',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
-          const Icon(Icons.headset_mic_outlined, size: 20, color: Color(0xFFFAFAFA)),
+          const Icon(Icons.headset_mic_outlined, size: 20, color: AppColors.background),
         ],
       ),
     );
@@ -144,7 +145,7 @@ class InsuranceVehicleDetailsScreen extends StatelessWidget {
                   child: Container(
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFCFFBF0),
+                      color: AppColors.secondarySurface,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -156,7 +157,7 @@ class InsuranceVehicleDetailsScreen extends StatelessWidget {
           Text(
             '$current/$total',
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -186,10 +187,10 @@ class InsuranceVehicleDetailsScreen extends StatelessWidget {
         children: [
           const Text('Vehicle Information',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 20, // Matched with Policy Type screen
               fontWeight: FontWeight.w900, // Matched with Policy Type screen
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -201,10 +202,10 @@ class InsuranceVehicleDetailsScreen extends StatelessWidget {
           const Divider(height: 32),
           const Text('Current Policy',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16, // Bumped up from 14
               fontWeight: FontWeight.w900,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -213,14 +214,14 @@ class InsuranceVehicleDetailsScreen extends StatelessWidget {
             children: [
               const Text('Status: ',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14, // Bumped up from 12
-                  color: Color(0xFF555555),
+                  color: AppColors.textSecondary,
                 ),
               ),
               Text(details['status']!,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14, // Bumped up from 12
                   fontWeight: FontWeight.bold,
                   color: details['status'] == 'Expired' ? Colors.red : Colors.green,
@@ -242,9 +243,9 @@ class InsuranceVehicleDetailsScreen extends StatelessWidget {
             flex: 3,
             child: Text(label,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14, // Bumped up from 12
-                color: Color(0xFF555555),
+                color: AppColors.textSecondary,
               ),
             ),
           ),
@@ -252,10 +253,10 @@ class InsuranceVehicleDetailsScreen extends StatelessWidget {
             flex: 5,
             child: Text(value,
               style: const TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14, // Bumped up from 12
                 fontWeight: FontWeight.w700, // Make it bold like Policy Type option
-                color: Color(0xFF333333),
+                color: AppColors.textPrimary,
               ),
             ),
           ),

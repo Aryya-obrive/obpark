@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/user_provider.dart';
 import '../../widgets/custom_text_field.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PersonalDetailScreen extends ConsumerStatefulWidget {
   const PersonalDetailScreen({super.key});
@@ -312,9 +313,9 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
       uiSettings: [
         AndroidUiSettings(
           toolbarTitle: 'Crop Profile Photo',
-          toolbarColor: const Color(0xFF00392F),
+          toolbarColor: AppColors.brandPrimary,
           toolbarWidgetColor: Colors.white,
-          activeControlsWidgetColor: const Color(0xFF00392F),
+          activeControlsWidgetColor: AppColors.brandPrimary,
           cropStyle: CropStyle.circle,
           lockAspectRatio: true,
           hideBottomControls: false,
@@ -344,7 +345,7 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Profile photo updated successfully!'),
-            backgroundColor: Color(0xFF00392F),
+            backgroundColor: AppColors.darkBackground,
           ),
         );
       }
@@ -363,11 +364,11 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
               const SizedBox(height: 8),
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 0),
-                leading: const Icon(Icons.photo_camera, color: Color(0xFF00392F)),
+                leading: const Icon(Icons.photo_camera, color: AppColors.brandContrast),
                 title: const Text(
                   "Change photo",
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontWeight: FontWeight.w500,
                     fontSize: 16,
                   ),
@@ -384,7 +385,7 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
                 title: const Text(
                   "Remove photo",
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontWeight: FontWeight.w500,
                     fontSize: 16,
                     color: Colors.red,
@@ -413,13 +414,13 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF00392F),
-              onPrimary: Colors.white,
-              onSurface: Colors.black,
+              primary: AppColors.brandPrimary,
+              onPrimary: AppColors.brandContrast,
+              onSurface: AppColors.textPrimary,
             ),
             textButtonTheme: TextButtonThemeData(
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF00392F),
+                foregroundColor: AppColors.brandContrast,
               ),
             ),
           ),
@@ -443,18 +444,18 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         leading: const CustomBackButton(),
         title: const Text(
           "Profile",
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         centerTitle: true,
@@ -485,7 +486,7 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
                               height: 100,
                               decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Color(0xFFEAF8F5),
+                                color: AppColors.secondarySurface,
                               ),
                               child: Stack(
                                 fit: StackFit.expand,
@@ -494,10 +495,10 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
                                     child: Text(
                                       userState.name.isNotEmpty ? userState.name[0].toUpperCase() : "?",
                                       style: const TextStyle(
-                                        fontFamily: 'Microgramma',
+                                        fontFamily: 'HelveticaNeue',
                                         fontSize: 40,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF00392F),
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
                                   ),
@@ -538,10 +539,10 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: const BoxDecoration(
-                        color: Color(0xFF00392F),
+                        color: AppColors.brandPrimary,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.edit, size: 18, color: Colors.white),
+                      child: const Icon(Icons.edit, size: 18, color: AppColors.brandContrast),
                     ),
                   ],
                 ),
@@ -625,9 +626,9 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
               onTap: () => _selectDate(context),
               child: Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF9F9F9),
+                  color: AppColors.background,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFF0F0F0)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: Row(
@@ -636,7 +637,7 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
                       child: Text(
                         dobText,
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           color: _selectedDob == null ? Colors.black38 : Colors.black87,
                           fontSize: 14,
                         ),
@@ -662,7 +663,7 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
                 gradient: _isSaving
                     ? null
                     : const LinearGradient(
-                        colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                        colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
@@ -736,10 +737,10 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
                 child: Text(
                   _isSaving ? "Updating..." : "Update Profile",
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
-                    color: Colors.white,
+                    color: AppColors.brandContrast,
                   ),
                 ),
               ),
@@ -757,7 +758,7 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
       child: Text(
         text,
         style: const TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontWeight: FontWeight.w500,
           fontSize: 14,
           color: Colors.black54,
@@ -770,9 +771,9 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9F9F9),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF0F0F0)),
+        border: Border.all(color: AppColors.border),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
@@ -781,7 +782,7 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
           hint: const Text(
             "Select",
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               color: Colors.black38,
               fontSize: 14,
             ),
@@ -793,7 +794,7 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
               child: Text(
                 value,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   color: Colors.black87,
                   fontSize: 14,
                 ),
@@ -835,8 +836,8 @@ class _HoverTextButtonState extends State<HoverTextButton> {
         child: Text(
           widget.text,
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            color: _isHovering ? const Color(0xFF00392F) : Colors.black54,
+            fontFamily: 'HelveticaNeue',
+            color: _isHovering ? AppColors.brandPrimary : Colors.black54,
             fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
@@ -872,10 +873,10 @@ class _ChangePhoneDialogState extends State<_ChangePhoneDialog> {
       title: const Text(
         'Change Phone Number',
         style: TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF00392F),
+          color: AppColors.textPrimary,
         ),
       ),
       content: Column(
@@ -921,8 +922,8 @@ class _ChangePhoneDialogState extends State<_ChangePhoneDialog> {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF00392F),
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.brandPrimary,
+            foregroundColor: AppColors.brandContrast,
           ),
           onPressed: () {
             final normalized = widget.normalizePhone(_phoneCtrl.text);
@@ -970,10 +971,10 @@ class _ChangeEmailDialogState extends State<_ChangeEmailDialog> {
       title: const Text(
         'Update Account Email',
         style: TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF00392F),
+          color: AppColors.textPrimary,
         ),
       ),
       content: Column(
@@ -1007,8 +1008,8 @@ class _ChangeEmailDialogState extends State<_ChangeEmailDialog> {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF00392F),
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.brandPrimary,
+            foregroundColor: AppColors.brandContrast,
           ),
           onPressed: () {
             final newEmail = _emailCtrl.text.trim();
@@ -1107,10 +1108,10 @@ class _SixDigitOtpDialogState extends State<_SixDigitOtpDialog> {
       title: Text(
         widget.title,
         style: const TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF00392F),
+          color: AppColors.textPrimary,
         ),
       ),
       content: Column(
@@ -1132,7 +1133,7 @@ class _SixDigitOtpDialogState extends State<_SixDigitOtpDialog> {
               letterSpacing: 12,
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
             decoration: InputDecoration(
               counterText: "",
@@ -1178,8 +1179,8 @@ class _SixDigitOtpDialogState extends State<_SixDigitOtpDialog> {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF00392F),
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.brandPrimary,
+            foregroundColor: AppColors.brandContrast,
           ),
           onPressed: _isSubmitting ? null : _submit,
           child: Text(_isSubmitting ? 'Verifying...' : 'Verify & Save'),

@@ -4,6 +4,7 @@ import 'package:ob_park/widgets/CustomBackButton.dart';
 // To go back to compare
 import 'InsurancePlanDetailsScreen.dart';
 import 'InsuranceCompareSelectedScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PlanModel {
   final String providerName;
@@ -50,7 +51,7 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
       reviews: '533',
       price: '6,782',
       priceValue: 6782,
-      logoColor: const Color(0xFF00392F),
+      logoColor: AppColors.brandPrimary,
       isPopular: true,
       isHighCoverage: true,
     ),
@@ -108,14 +109,14 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark green curved background
           Container(
             height: 220,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -154,10 +155,10 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
           const Text(
             'All Plans',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -166,7 +167,7 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.headset_mic_outlined, size: 20, color: Color(0xFF00392F)),
+            child: const Icon(Icons.headset_mic_outlined, size: 20, color: AppColors.brandContrast),
           ),
         ],
       ),
@@ -193,19 +194,19 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF00392F) : Colors.white,
+          color: isSelected ? AppColors.brandPrimary : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? const Color(0xFF00392F) : const Color(0xFFEEEEEE),
+            color: isSelected ? AppColors.brandPrimary : AppColors.border,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'HelveticaNeue',
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-            color: isSelected ? Colors.white : const Color(0xFF555555),
+            color: isSelected ? AppColors.brandContrast : AppColors.textSecondary,
           ),
         ),
       ),
@@ -217,7 +218,7 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: Color(0xFFFAFAFA),
+        color: AppColors.background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: ListView.builder(
@@ -238,7 +239,7 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -256,7 +257,7 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
                 alignment: Alignment.center,
                 child: Text(
                   plan.providerName.substring(0, 1),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20),
+                  style: const TextStyle(color: AppColors.brandContrast, fontWeight: FontWeight.bold, fontSize: 20),
                 ),
               ),
               const SizedBox(width: 12),
@@ -268,19 +269,19 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
                     Text(
                       plan.providerName,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF333333),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       plan.planName,
                       style: const TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
-                        color: Color(0xFF777777),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -297,9 +298,9 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
                       Text(
                         '${plan.rating} (${plan.reviews})',
                         style: const TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 10,
-                          color: Color(0xFF999999),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -308,10 +309,10 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
                   Text(
                     '₹ ${plan.price}',
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -319,7 +320,7 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          const Divider(color: Color(0xFFEEEEEE), height: 1),
+          const Divider(color: AppColors.border, height: 1),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -337,23 +338,23 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
                       width: 20,
                       height: 20,
                       decoration: BoxDecoration(
-                        color: plan.isSelected ? const Color(0xFF00392F) : Colors.white,
+                        color: plan.isSelected ? AppColors.brandPrimary : Colors.white,
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(
-                          color: plan.isSelected ? const Color(0xFF00392F) : const Color(0xFFCCCCCC),
+                          color: plan.isSelected ? AppColors.brandPrimary : AppColors.border,
                         ),
                       ),
                       child: plan.isSelected
-                          ? const Icon(Icons.check, size: 14, color: Colors.white)
+                          ? const Icon(Icons.check, size: 14, color: AppColors.brandContrast)
                           : null,
                     ),
                     const SizedBox(width: 8),
                     const Text(
                       'Add to Compare',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
-                        color: Color(0xFF555555),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -369,16 +370,16 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    border: Border.all(color: const Color(0xFF00392F)),
+                    border: Border.all(color: AppColors.brandPrimary),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Text(
                     'View Details',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -403,7 +404,7 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
           ));
         } : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: isEnabled ? const Color(0xFF00392F) : const Color(0xFFCCCCCC),
+          backgroundColor: isEnabled ? AppColors.brandPrimary : AppColors.border,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -414,10 +415,10 @@ class _InsuranceAllPlansScreenState extends State<InsuranceAllPlansScreen> {
         child: Text(
           'Compare ($_selectedCount)',
           style: const TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppColors.brandContrast,
           ),
         ),
       ),

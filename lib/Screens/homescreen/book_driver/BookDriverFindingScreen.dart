@@ -6,6 +6,8 @@ import 'package:ob_park/data/services/driver_booking_service.dart';
 import '../HomeScreen.dart';
 import 'BookDriverFoundScreen.dart';
 import 'BookDriverPreferenceScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/searching_crew_view.dart';
 
 class BookDriverFindingScreen extends StatefulWidget {
   final DriverPreferenceOption driverPreference;
@@ -48,14 +50,7 @@ class BookDriverFindingScreen extends StatefulWidget {
       _BookDriverFindingScreenState();
 }
 
-class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
-    with SingleTickerProviderStateMixin {
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color accentGreen = Color(0xFF00E676);
-  static const Color ringColor = Color(0xFF26A69A);
-
-  late AnimationController _pulseController;
-  late Animation<double> _pulseAnimation;
+class _BookDriverFindingScreenState extends State<BookDriverFindingScreen> {
 
   int _currentStep = 1;
   Timer? _stepTimer;
@@ -79,16 +74,6 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
   @override
   void initState() {
     super.initState();
-
-    // Pulse animation for radar rings
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1800),
-    )..repeat(reverse: true);
-
-    _pulseAnimation = Tween<double>(begin: 0.92, end: 1.08).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
 
     if (widget.existingBookingId != null &&
         widget.existingBookingId!.trim().isNotEmpty) {
@@ -141,7 +126,6 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
       );
       if (!mounted) return;
       if (created.status == 'SCHEDULED') {
-        _pulseController.stop();
         setState(() {
           _bookingId = created.id;
           _bookingCode = created.bookingCode;
@@ -202,7 +186,7 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
             latest.status == 'IN_PROGRESS') {
           _pollTimer?.cancel();
           setState(() => _currentStep = 4);
-          Navigator.pushReplacement(
+          Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(
               builder: (context) => BookDriverFoundScreen(
@@ -227,6 +211,7 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
                 dropoffLng: latest.dropoffLng ?? widget.dropoffLng,
               ),
             ),
+            (route) => false,
           );
         } else if (latest.status == 'CANCELLED') {
           _pollTimer?.cancel();
@@ -263,7 +248,6 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
 
   @override
   void dispose() {
-    _pulseController.dispose();
     _stepTimer?.cancel();
     _navigationTimer?.cancel();
     _pollTimer?.cancel();
@@ -274,9 +258,10 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
   Widget build(BuildContext context) {
     if (_isScheduledConfirmed) {
       return Scaffold(
-        backgroundColor: primaryDark,
+        backgroundColor: AppColors.brandPrimary,
         body: SafeArea(
-          child: Padding(
+        bottom: false,
+        child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
             child: Column(
               children: [
@@ -286,18 +271,18 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
                   height: 88,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Color(0xFF00C853),
+                    color: AppColors.success,
                   ),
-                  child: const Icon(Icons.event_available, color: Colors.white, size: 46),
+                  child: const Icon(Icons.event_available, color: AppColors.brandContrast, size: 46),
                 ),
                 const SizedBox(height: 22),
                 const Text(
                   'Booking Scheduled!',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppColors.brandContrast,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -305,9 +290,9 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
                   'Your ride is confirmed${widget.scheduledDateTime != null ? ' for ${widget.scheduledDateTime!.day}/${widget.scheduledDateTime!.month} at ${widget.scheduledDateTime!.hour}:${widget.scheduledDateTime!.minute.toString().padLeft(2, '0')}' : ''}.\nA nearby driver will be matched ~25 minutes before pickup.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
-                    color: Colors.white70,
+                    color: AppColors.brandContrast,
                     height: 1.5,
                   ),
                 ),
@@ -316,7 +301,7 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
+                      color: AppColors.brandContrast.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: Colors.white24),
                     ),
@@ -324,10 +309,10 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
                       'Booking $_bookingCode${_startOtp != null ? ' • Start OTP: $_startOtp' : ''}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00E676),
+                        color: AppColors.success,
                       ),
                     ),
                   ),
@@ -345,7 +330,7 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: primaryDark,
+                      foregroundColor: AppColors.brandContrast,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -353,7 +338,7 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
                     child: const Text(
                       'Back to Home',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                       ),
@@ -366,9 +351,9 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
                   child: const Text(
                     'Cancel Scheduled Booking',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
-                      color: Colors.white70,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -379,240 +364,21 @@ class _BookDriverFindingScreenState extends State<BookDriverFindingScreen>
       );
     }
 
-    return Scaffold(
-      backgroundColor: primaryDark,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
-          child: Column(
-            children: [
-              const SizedBox(height: 20),
+    final activeStepIndex = (_currentStep - 1).clamp(0, _steps.length - 1);
 
-              // Title & Subtitle
-              const Text(
-                'Finding your driver...',
-                style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Please wait while we find the best match for you',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 12,
-                  color: Colors.white70,
-                ),
-              ),
-
-              const Spacer(),
-
-              // Center Animated Radar & Avatar
-              AnimatedBuilder(
-                animation: _pulseAnimation,
-                builder: (context, child) {
-                  return Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Outer Radar Ring 3
-                      Container(
-                        width: 220 * _pulseAnimation.value,
-                        height: 220 * _pulseAnimation.value,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: ringColor.withValues(alpha: 0.2),
-                            width: 1.5,
-                          ),
-                        ),
-                      ),
-                      // Middle Radar Ring 2
-                      Container(
-                        width: 175 * _pulseAnimation.value,
-                        height: 175 * _pulseAnimation.value,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: ringColor.withValues(alpha: 0.4),
-                            width: 2.0,
-                          ),
-                        ),
-                      ),
-                      // Inner Radar Ring 1
-                      Container(
-                        width: 135 * _pulseAnimation.value,
-                        height: 135 * _pulseAnimation.value,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: accentGreen.withValues(alpha: 0.6),
-                            width: 2.5,
-                          ),
-                        ),
-                      ),
-                      // Driver Center Avatar
-                      Container(
-                        width: 96,
-                        height: 96,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFFE8F7F0),
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.25),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: Container(
-                            color: const Color(0xFFE0ECEB),
-                            child: const Icon(
-                              Icons.person,
-                              size: 60,
-                              color: primaryDark,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-
-              const Spacer(),
-
-              // Checklist Section
-              Column(
-                children: List.generate(_steps.length, (index) {
-                  final isCompleted = _currentStep > index + 1;
-                  final isCurrent = _currentStep == index + 1;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    child: Row(
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isCompleted || isCurrent
-                                  ? const Color(0xFF00E676)
-                                  : Colors.white38,
-                              width: 2,
-                            ),
-                            color: isCompleted
-                                ? const Color(0xFF00E676).withValues(alpha: 0.2)
-                                : Colors.transparent,
-                          ),
-                          child: isCompleted
-                              ? const Icon(
-                                  Icons.check,
-                                  size: 14,
-                                  color: Color(0xFF00E676),
-                                )
-                              : (isCurrent
-                                  ? const Center(
-                                      child: SizedBox(
-                                        width: 10,
-                                        height: 10,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Color(0xFF00E676),
-                                        ),
-                                      ),
-                                    )
-                                  : null),
-                        ),
-                        const SizedBox(width: 14),
-                        Text(
-                          _steps[index],
-                          style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 13,
-                            fontWeight: isCurrent || isCompleted
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            color: isCurrent || isCompleted
-                                ? Colors.white
-                                : Colors.white60,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-              ),
-
-              const SizedBox(height: 24),
-
-              if (_errorMessage != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.red.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.redAccent),
-                  ),
-                  child: Text(
-                    _errorMessage!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 11,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ] else if (_bookingCode != null) ...[
-                Text(
-                  'Booking $_bookingCode • Share OTP $_startOtp on arrival',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11,
-                    color: Color(0xFF00E676),
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ] else
-                const Text(
-                  'This may take up to 30 seconds',
-                  style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11,
-                    color: Colors.white54,
-                  ),
-                ),
-
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: _isCancelling ? null : _handleCancelSearch,
-                child: Text(
-                  _errorMessage != null ? 'Go Back' : 'Cancel Request',
-                  style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white70,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-            ],
-          ),
-        ),
-      ),
+    return SearchingCrewView(
+      title: 'Finding your driver',
+      statusText: _steps[activeStepIndex],
+      subtitle: 'This may take up to 30 seconds',
+      icon: Icons.directions_car_filled_rounded,
+      locationLabel: widget.pickupLocation,
+      dropoffLabel: widget.dropoffLocation,
+      bookingCode: _bookingCode,
+      startOtp: _startOtp,
+      errorMessage: _errorMessage,
+      isCancelling: _isCancelling,
+      onBack: _isCancelling ? null : _handleCancelSearch,
+      onCancel: _handleCancelSearch,
     );
   }
 }

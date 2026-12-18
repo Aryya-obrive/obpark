@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'SelectServiceScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CarServiceDetailScreen extends StatelessWidget {
   final String title;
@@ -10,7 +11,7 @@ class CarServiceDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           Expanded(
@@ -56,7 +57,7 @@ class CarServiceDetailScreen extends StatelessWidget {
                       color: Colors.white,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.map_outlined, color: Color(0xFF00392F), size: 20),
+                    child: const Icon(Icons.map_outlined, color: AppColors.brandContrast, size: 20),
                   ),
                 ],
               ),
@@ -74,9 +75,9 @@ class CarServiceDetailScreen extends StatelessWidget {
               child: const Text(
                 '1/12',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
-                  color: Colors.white,
+                  color: AppColors.brandContrast,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -130,10 +131,10 @@ class CarServiceDetailScreen extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -142,23 +143,23 @@ class CarServiceDetailScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.star, color: Color(0xFF00A95D), size: 16),
+                const Icon(Icons.star, color: AppColors.success, size: 16),
                 const SizedBox(width: 4),
                 RichText(
                   text: const TextSpan(
                     text: '4.6 ',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                     children: [
                       TextSpan(
                         text: '(245 Reviews)',
                         style: TextStyle(
                           fontWeight: FontWeight.normal,
-                          color: Color(0xFF757575),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -169,16 +170,16 @@ class CarServiceDetailScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8F5E9),
+                color: AppColors.secondarySurface,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: const Text(
                 '20% OFF',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00A95D),
+                  color: AppColors.success,
                 ),
               ),
             ),
@@ -188,10 +189,10 @@ class CarServiceDetailScreen extends StatelessWidget {
         const Text(
           'Open 24/7',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00A95D),
+            color: AppColors.success,
           ),
         ),
       ],
@@ -221,16 +222,16 @@ class CarServiceDetailScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: Colors.grey.shade200),
           ),
-          child: Icon(icon, color: const Color(0xFF00392F), size: 24),
+          child: Icon(icon, color: AppColors.brandContrast, size: 24),
         ),
         const SizedBox(height: 8),
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
       ],
@@ -241,7 +242,7 @@ class CarServiceDetailScreen extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.location_on_outlined, color: Color(0xFF757575), size: 20),
+        const Icon(Icons.location_on_outlined, color: AppColors.textSecondary, size: 20),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -250,10 +251,10 @@ class CarServiceDetailScreen extends StatelessWidget {
               Text(
                 'Shop No. 5, Marol Naka,\nAndheri East, Mumbai - 400059',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF424242),
+                  color: AppColors.textPrimary,
                   height: 1.4,
                 ),
               ),
@@ -261,9 +262,9 @@ class CarServiceDetailScreen extends StatelessWidget {
               Text(
                 '0.8 km away',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
-                  color: Color(0xFF757575),
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
@@ -291,19 +292,19 @@ class CarServiceDetailScreen extends StatelessWidget {
             Text(
               'Services Offered',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             Text(
               'View All',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00A95D),
+                color: AppColors.success,
               ),
             ),
           ],
@@ -326,16 +327,16 @@ class CarServiceDetailScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: Colors.grey.shade100),
                       ),
-                      child: Icon(service['icon'] as IconData, color: const Color(0xFF00392F), size: 28),
+                      child: Icon(service['icon'] as IconData, color: AppColors.brandContrast, size: 28),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       service['name'] as String,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -355,35 +356,35 @@ class CarServiceDetailScreen extends StatelessWidget {
         const Text(
           'About',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
         const Text(
           'We provide multi-brand car services with\nexpert technicians and genuine parts.',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF424242),
+            color: AppColors.textPrimary,
             height: 1.4,
           ),
         ),
         const SizedBox(height: 16),
         Row(
           children: const [
-            Icon(Icons.verified, color: Color(0xFF00A95D), size: 16),
+            Icon(Icons.verified, color: AppColors.success, size: 16),
             SizedBox(width: 6),
             Text(
               'Verified',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00A95D),
+                color: AppColors.success,
               ),
             ),
           ],
@@ -427,7 +428,7 @@ class CarServiceDetailScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
@@ -437,10 +438,10 @@ class CarServiceDetailScreen extends StatelessWidget {
               child: Text(
                 'Book Now',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.brandContrast,
                 ),
               ),
             ),

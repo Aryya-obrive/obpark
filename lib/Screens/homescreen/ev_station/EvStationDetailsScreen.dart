@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../../models/EvStationModel.dart';
 import 'EvBookingScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class EvStationDetailsScreen extends StatelessWidget {
   final EvStationModel station;
@@ -17,7 +18,7 @@ class EvStationDetailsScreen extends StatelessWidget {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // 1. Top Image Banner
@@ -91,7 +92,7 @@ class EvStationDetailsScreen extends StatelessWidget {
     return Container(
       height: MediaQuery.of(context).size.height * 0.35,
       width: double.infinity,
-      color: const Color(0xFFE8F3EF),
+      color: AppColors.secondarySurface,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -101,10 +102,10 @@ class EvStationDetailsScreen extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF00392F), Color(0xFF00A95D)],
+                colors: [AppColors.brandPrimary, AppColors.success],
               ),
             ),
-            child: Icon(Icons.local_gas_station, size: 100, color: Colors.white.withValues(alpha: 0.2)),
+            child: Icon(Icons.local_gas_station, size: 100, color: AppColors.brandContrast.withValues(alpha: 0.2)),
           ),
           // Gradient overlay for better icon visibility
           Container(
@@ -150,10 +151,10 @@ class EvStationDetailsScreen extends StatelessWidget {
         Text(
           station.name,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -168,14 +169,14 @@ class EvStationDetailsScreen extends StatelessWidget {
         const SizedBox(height: 16),
         Row(
           children: [
-            const Icon(Icons.star, color: Color(0xFF00392F), size: 16),
+            const Icon(Icons.star, color: AppColors.brandContrast, size: 16),
             const SizedBox(width: 4),
             Text(
               '${station.rating}',
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(width: 4),
@@ -187,14 +188,14 @@ class EvStationDetailsScreen extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            const Icon(Icons.access_time, color: Color(0xFF00392F), size: 14),
+            const Icon(Icons.access_time, color: AppColors.brandContrast, size: 14),
             const SizedBox(width: 4),
             const Text(
               'Open 24/7',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
           ],
@@ -210,10 +211,10 @@ class EvStationDetailsScreen extends StatelessWidget {
         const Text(
           'Available Connectors',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
@@ -252,10 +253,10 @@ class EvStationDetailsScreen extends StatelessWidget {
               Text(
                 type,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -274,10 +275,10 @@ class EvStationDetailsScreen extends StatelessWidget {
               Text(
                 slots,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -302,10 +303,10 @@ class EvStationDetailsScreen extends StatelessWidget {
         const Text(
           'Amenities',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
@@ -328,10 +329,10 @@ class EvStationDetailsScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8F3EF),
+            color: AppColors.secondarySurface,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Icon(icon, color: const Color(0xFF00392F), size: 24),
+          child: Icon(icon, color: AppColors.brandContrast, size: 24),
         ),
         const SizedBox(height: 8),
         Text(
@@ -339,7 +340,7 @@ class EvStationDetailsScreen extends StatelessWidget {
           style: const TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
       ],
@@ -353,10 +354,10 @@ class EvStationDetailsScreen extends StatelessWidget {
         const Text(
           'Location',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
@@ -377,10 +378,10 @@ class EvStationDetailsScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8F3EF),
+                color: AppColors.secondarySurface,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.location_on, color: Color(0xFF00392F), size: 24),
+              child: const Icon(Icons.location_on, color: AppColors.brandContrast, size: 24),
             ),
           ],
         ),
@@ -392,7 +393,7 @@ class EvStationDetailsScreen extends StatelessWidget {
     return Container(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -419,7 +420,7 @@ class EvStationDetailsScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
         ),

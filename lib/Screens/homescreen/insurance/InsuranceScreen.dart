@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';import 'InsuranceVehicleDetailsScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class InsuranceScreen extends StatefulWidget {
   const InsuranceScreen({super.key});
@@ -21,14 +22,14 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark Green Curved Background
           Container(
             height: 320,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -78,10 +79,10 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
           const Text(
             'Insurance',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -90,7 +91,7 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.headset_mic_outlined, size: 20, color: Color(0xFF00392F)),
+            child: const Icon(Icons.headset_mic_outlined, size: 20, color: AppColors.brandContrast),
           ),
         ],
       ),
@@ -101,19 +102,19 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
     return const Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
         SizedBox(width: 8),
         Text(
           'CAR INSURANCE • DONE RIGHT',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 12,
-            color: Colors.white,
+            color: AppColors.brandContrast,
             letterSpacing: 1.2,
           ),
         ),
         SizedBox(width: 8),
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
       ],
     );
   }
@@ -137,19 +138,19 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
           const Text(
             'Insure your car with',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
-              color: Color(0xFFAAAAAA),
+              color: AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 8),
           const Text(
             'OBPARK',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 32,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 24),
@@ -160,24 +161,24 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFEEEEEE)),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
                 Container(
                   width: 80,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF00392F),
+                    color: AppColors.brandPrimary,
                     borderRadius: BorderRadius.horizontal(left: Radius.circular(7)),
                   ),
                   alignment: Alignment.center,
                   child: const Text(
                     'IND',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -189,22 +190,26 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
                       UpperCaseTextFormatter(),
                     ],
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF555555),
+                      color: AppColors.textSecondary,
                       letterSpacing: 2.0,
                     ),
                     decoration: const InputDecoration(
                       hintText: 'HP210I1234',
                       hintStyle: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFFDDDDDD),
+                        color: AppColors.border,
                         letterSpacing: 2.0,
                       ),
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      filled: false,
                       contentPadding: EdgeInsets.symmetric(horizontal: 16),
                     ),
                   ),
@@ -217,7 +222,7 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
           Container(
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
@@ -249,10 +254,10 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
               child: const Text(
                 'Check Quotes',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: Colors.white,
+                  color: AppColors.brandContrast,
                 ),
               ),
             ),
@@ -264,16 +269,16 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFFCFFBF0),
+                color: AppColors.secondarySurface,
                 borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
               ),
               child: const Text(
                 'Price starting from ₹100/-',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF555555),
+                  color: AppColors.textSecondary,
                 ),
               ),
             ),
@@ -288,20 +293,20 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Row(
         children: [
-          Expanded(child: Container(height: 1, color: const Color(0xFFCCCCCC))),
+          Expanded(child: Container(height: 1, color: AppColors.border)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: Text(
               title,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
           ),
-          Expanded(child: Container(height: 1, color: const Color(0xFFCCCCCC))),
+          Expanded(child: Container(height: 1, color: AppColors.border)),
         ],
       ),
     );
@@ -330,26 +335,26 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: const BoxDecoration(
-              color: Color(0xFFE8FCEB),
+              color: AppColors.secondarySurface,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.percent, color: Color(0xFF00392F), size: 20),
+            child: const Icon(Icons.percent, color: AppColors.brandContrast, size: 20),
           ),
           const SizedBox(height: 16),
           const Text(
             '12000+\npolicies issued',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 10,
-              color: Color(0xFF555555),
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -363,17 +368,17 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _buildStepItem(Icons.article_outlined, 'Select\nPlan'),
-          const Icon(Icons.chevron_right, color: Color(0xFFCCCCCC)),
+          const Icon(Icons.chevron_right, color: AppColors.border),
           _buildStepItem(Icons.contactless_outlined, 'Complete\nPayment'),
-          const Icon(Icons.chevron_right, color: Color(0xFFCCCCCC)),
+          const Icon(Icons.chevron_right, color: AppColors.border),
           _buildStepItem(Icons.upload_file, 'Upload\nDocuments'),
-          const Icon(Icons.chevron_right, color: Color(0xFFCCCCCC)),
+          const Icon(Icons.chevron_right, color: AppColors.border),
           _buildStepItem(Icons.verified_user, 'Policy\nGenerated', isGreen: true),
         ],
       ),
@@ -386,12 +391,12 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: isGreen ? const Color(0xFFD1F3E9) : const Color(0xFFF5F5F5),
+            color: isGreen ? AppColors.secondarySurface : AppColors.background,
             shape: BoxShape.circle,
           ),
           child: Icon(
             iconData,
-            color: isGreen ? const Color(0xFF00392F) : const Color(0xFF00392F),
+            color: isGreen ? AppColors.brandPrimary : AppColors.brandPrimary,
             size: 20,
           ),
         ),
@@ -400,9 +405,9 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
           title,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 9,
-            color: Color(0xFF555555),
+            color: AppColors.textSecondary,
           ),
         ),
       ],

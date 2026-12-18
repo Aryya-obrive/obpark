@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'ETicketScreen.dart';
 import 'TrackTimeScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ParkingPaymentSuccessScreen extends StatelessWidget {
   final int totalAmount;
@@ -23,25 +24,18 @@ class ParkingPaymentSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: Colors.black),
+          child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
               onPressed: () {
                 Navigator.popUntil(context, (route) => route.isFirst);
               },
             ),
-          ),
         ),
       ),
       body: Stack(
@@ -57,13 +51,13 @@ class ParkingPaymentSuccessScreen extends StatelessWidget {
                     width: 100,
                     height: 100,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF074139),
+                      color: AppColors.brandPrimary,
                       shape: BoxShape.circle,
                     ),
                     child: const Center(
                       child: Icon(
                         Icons.check,
-                        color: Colors.white,
+                        color: AppColors.brandContrast,
                         size: 60,
                       ),
                     ),
@@ -72,10 +66,10 @@ class ParkingPaymentSuccessScreen extends StatelessWidget {
                   const Text(
                     'Payment Successful!',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF074139),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -83,7 +77,7 @@ class ParkingPaymentSuccessScreen extends StatelessWidget {
                     'Your Parking Slot Successfully Booked.\nYou can can check your booking on Home Menu',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 13,
                       height: 1.5,
                       color: Colors.grey,
@@ -125,7 +119,7 @@ class ParkingPaymentSuccessScreen extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                          colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                         ),
@@ -158,10 +152,10 @@ class ParkingPaymentSuccessScreen extends StatelessWidget {
                         child: const Text(
                           'Track Time',
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -195,10 +189,10 @@ class ParkingPaymentSuccessScreen extends StatelessWidget {
                       child: const Text(
                         'View E-Ticket',
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF074139),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),

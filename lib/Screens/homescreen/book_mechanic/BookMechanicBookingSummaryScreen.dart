@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/data/services/mechanic_service.dart';
 import 'BookMechanicFindingScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookMechanicBookingSummaryScreen extends StatelessWidget {
   final String serviceTitle;
@@ -42,15 +43,16 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
     this.problemMediaUrls,
   });
 
-  static const Color primaryDark = Color(0xFF074139);
+  static const Color primaryDark = AppColors.textPrimary;
 
   @override
   Widget build(BuildContext context) {
     final int cleanPrice = int.tryParse(servicePrice.replaceAll(RegExp(r'[^0-9]'), '')) ?? 1999;
 
     return Scaffold(
-      backgroundColor: primaryDark,
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Top Header Section
@@ -64,7 +66,7 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                         onPressed: () => Navigator.pop(context),
                         icon: const Icon(
                           Icons.arrow_back,
-                          color: Colors.white,
+                          color: AppColors.brandContrast,
                           size: 24,
                         ),
                       ),
@@ -73,8 +75,8 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                           child: Text(
                             'Booking Summary',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              color: Colors.white,
+                              fontFamily: 'HelveticaNeue',
+                              color: AppColors.brandContrast,
                               fontSize: 19,
                               fontWeight: FontWeight.bold,
                             ),
@@ -88,8 +90,8 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                   Text(
                     'Please review your booking',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white.withOpacity(0.85),
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast.withOpacity(0.85),
                       fontSize: 13,
                     ),
                   ),
@@ -168,7 +170,7 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF9F9F9),
+                                color: AppColors.background,
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(color: Colors.grey.shade200),
                               ),
@@ -214,7 +216,7 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                                           vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFE8F7F0),
+                                          color: AppColors.secondarySurface,
                                           borderRadius: BorderRadius.circular(8),
                                         ),
                                         child: const Text(
@@ -291,14 +293,14 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                           height: 52,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             ),
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF1A817F).withOpacity(0.3),
+                                color: AppColors.brandPrimary.withOpacity(0.3),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -308,10 +310,10 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                             child: Text(
                               isImmediate ? 'Confirm & Find Mechanic' : 'Schedule Mechanic',
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppColors.brandContrast,
                               ),
                             ),
                           ),
@@ -358,7 +360,7 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14.5,
                   fontWeight: FontWeight.bold,
                   color: primaryDark,
@@ -391,7 +393,7 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
           Text(
             priceText,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: primaryDark,

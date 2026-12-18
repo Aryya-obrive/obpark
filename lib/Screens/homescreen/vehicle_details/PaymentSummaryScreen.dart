@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'PaymentSuccessScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PaymentSummaryScreen extends StatefulWidget {
   final String carNumber;
@@ -35,13 +36,13 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
     final double totalAmount = widget.planPrice + gstAmount;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           Container(
             height: 320,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -81,10 +82,10 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
           const Text(
             'Vehicle owner details',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -104,19 +105,19 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
     return const Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
         SizedBox(width: 8),
         Text(
           'CAR INSURANCE  •  DONE RIGHT',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 10,
-            color: Colors.white,
+            color: AppColors.brandContrast,
             letterSpacing: 1.5,
           ),
         ),
         SizedBox(width: 8),
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
       ],
     );
   }
@@ -142,10 +143,10 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
             child: Text(
               'Payment Summary',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -168,19 +169,19 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
                     const Text(
                       'Total Amount',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     Text(
                       '₹${totalAmount.toStringAsFixed(2)}',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -194,10 +195,10 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
             child: const Text(
               'Select Payment Method',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -219,7 +220,7 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -248,10 +249,10 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
                   child: Text(
                     'Pay ₹${totalAmount.toStringAsFixed(2)} Securely',
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -262,12 +263,12 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
           const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.lock, size: 14, color: Color(0xFF00392F)),
+              Icon(Icons.lock, size: 14, color: AppColors.brandContrast),
               SizedBox(width: 8),
               Text(
                 '100% Secure Payment',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: Colors.black54,
@@ -288,7 +289,7 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'HelveticaNeue',
             fontSize: 13,
             color: Colors.black87,
           ),
@@ -296,7 +297,7 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
         Text(
           value,
           style: const TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'HelveticaNeue',
             fontSize: 13,
             fontWeight: FontWeight.w500,
             color: Colors.black87,
@@ -323,7 +324,7 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFF00A95D) : Colors.grey.shade200,
+            color: isSelected ? AppColors.success : Colors.grey.shade200,
             width: 1,
           ),
         ),
@@ -335,7 +336,7 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade300,
+                  color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
                   width: 1.5,
                 ),
               ),
@@ -345,7 +346,7 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
                         width: 10,
                         height: 10,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF00392F),
+                          color: AppColors.brandPrimary,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -357,14 +358,14 @@ class _PaymentSummaryScreenState extends State<PaymentSummaryScreen> {
               child: Text(
                 method['title'],
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                   color: Colors.black87,
                 ),
               ),
             ),
-            Icon(method['icon'], size: 24, color: const Color(0xFF00392F)),
+            Icon(method['icon'], size: 24, color: AppColors.brandContrast),
           ],
         ),
       ),

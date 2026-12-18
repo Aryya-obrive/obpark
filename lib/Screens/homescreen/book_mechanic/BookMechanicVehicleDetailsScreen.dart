@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:ob_park/data/services/customer_garage_service.dart';
 import 'BookMechanicChooseLocationScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookMechanicVehicleDetailsScreen extends StatefulWidget {
   final String serviceTitle;
@@ -17,7 +19,7 @@ class BookMechanicVehicleDetailsScreen extends StatefulWidget {
 
 class _BookMechanicVehicleDetailsScreenState
     extends State<BookMechanicVehicleDetailsScreen> {
-  static const Color primaryDark = Color(0xFF074139);
+  static const Color primaryDark = AppColors.textPrimary;
 
   final CustomerGarageService _garageService = CustomerGarageService();
   List<CustomerVehicleDto> _garageVehicles = [];
@@ -96,7 +98,7 @@ class _BookMechanicVehicleDetailsScreenState
             title: const Text(
               'Add New Vehicle',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 color: primaryDark,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -144,7 +146,7 @@ class _BookMechanicVehicleDetailsScreenState
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryDark,
+                  backgroundColor: AppColors.brandPrimary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
                 onPressed: isSaving
@@ -183,7 +185,7 @@ class _BookMechanicVehicleDetailsScreenState
                       },
                 child: Text(
                   isSaving ? 'Saving...' : 'Save Vehicle',
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(color: AppColors.brandContrast),
                 ),
               ),
             ],
@@ -198,7 +200,7 @@ class _BookMechanicVehicleDetailsScreenState
       _showAddVehicleDialog();
       return;
     }
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -216,7 +218,7 @@ class _BookMechanicVehicleDetailsScreenState
                   const Text(
                     'Select Vehicle',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: primaryDark,
@@ -269,8 +271,9 @@ class _BookMechanicVehicleDetailsScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: primaryDark,
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Top Header Section
@@ -284,7 +287,7 @@ class _BookMechanicVehicleDetailsScreenState
                         onPressed: () => Navigator.pop(context),
                         icon: const Icon(
                           Icons.arrow_back,
-                          color: Colors.white,
+                          color: AppColors.brandContrast,
                           size: 24,
                         ),
                       ),
@@ -293,8 +296,8 @@ class _BookMechanicVehicleDetailsScreenState
                           child: Text(
                             'Enter Vehicle Details',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              color: Colors.white,
+                              fontFamily: 'HelveticaNeue',
+                              color: AppColors.brandContrast,
                               fontSize: 19,
                               fontWeight: FontWeight.bold,
                             ),
@@ -308,8 +311,8 @@ class _BookMechanicVehicleDetailsScreenState
                   Text(
                     'Tell us about your car',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white.withValues(alpha: 0.85),
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast.withValues(alpha: 0.85),
                       fontSize: 13,
                     ),
                   ),
@@ -341,7 +344,7 @@ class _BookMechanicVehicleDetailsScreenState
                             const Text(
                               'Registration Number',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.bold,
                                 color: primaryDark,
@@ -368,6 +371,10 @@ class _BookMechanicVehicleDetailsScreenState
                                 decoration: const InputDecoration(
                                   hintText: 'e.g. KA 05 AB 1234',
                                   border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  disabledBorder: InputBorder.none,
+                                  filled: false,
                                   contentPadding: EdgeInsets.symmetric(
                                     horizontal: 16,
                                     vertical: 16,
@@ -418,7 +425,7 @@ class _BookMechanicVehicleDetailsScreenState
                             const Text(
                               'Select Vehicle From Garage',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.bold,
                                 color: primaryDark,
@@ -531,7 +538,7 @@ class _BookMechanicVehicleDetailsScreenState
                                 Text(
                                   'KM Driven ',
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.bold,
                                     color: primaryDark,
@@ -566,6 +573,10 @@ class _BookMechanicVehicleDetailsScreenState
                                 decoration: const InputDecoration(
                                   hintText: 'e.g. 45,000',
                                   border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  disabledBorder: InputBorder.none,
+                                  filled: false,
                                   contentPadding: EdgeInsets.symmetric(
                                     horizontal: 16,
                                     vertical: 16,
@@ -625,14 +636,14 @@ class _BookMechanicVehicleDetailsScreenState
                           height: 52,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             ),
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF1A817F).withValues(alpha: 0.3),
+                                color: AppColors.brandPrimary.withValues(alpha: 0.3),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -642,10 +653,10 @@ class _BookMechanicVehicleDetailsScreenState
                             child: Text(
                               'Continue',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppColors.brandContrast,
                               ),
                             ),
                           ),

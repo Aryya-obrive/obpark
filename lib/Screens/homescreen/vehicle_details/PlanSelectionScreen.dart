@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'UploadDocumentsScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PlanSelectionScreen extends StatefulWidget {
   final String carNumber;
@@ -41,13 +42,13 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           Container(
             height: 320,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -87,10 +88,10 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
           const Text(
             'Vehicle owner details',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -110,19 +111,19 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
     return const Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
         SizedBox(width: 8),
         Text(
           'CAR INSURANCE  •  DONE RIGHT',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 10,
-            color: Colors.white,
+            color: AppColors.brandContrast,
             letterSpacing: 1.5,
           ),
         ),
         SizedBox(width: 8),
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
       ],
     );
   }
@@ -146,10 +147,10 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
           const Text(
             'Choose Your Plan',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
@@ -180,7 +181,7 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -212,7 +213,7 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -242,13 +243,13 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFF00A95D) : Colors.grey.shade200,
+            color: isSelected ? AppColors.success : Colors.grey.shade200,
             width: 1,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: const Color(0xFF00A95D).withValues(alpha: 0.1),
+                    color: AppColors.success.withValues(alpha: 0.1),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   )
@@ -265,7 +266,7 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade300,
+                  color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
                   width: 1.5,
                 ),
               ),
@@ -275,7 +276,7 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
                         width: 10,
                         height: 10,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF00392F),
+                          color: AppColors.brandPrimary,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -293,7 +294,7 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
                         child: Text(
                           plan['title'],
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                             color: Colors.black87,
@@ -304,7 +305,7 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE4F8EE),
+                            color: AppColors.secondarySurface,
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
@@ -312,7 +313,7 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF00A95D),
+                              color: AppColors.success,
                             ),
                           ),
                         ),
@@ -352,10 +353,10 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
                 Text(
                   '₹${plan['price'].toInt()}',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 if (plan['priceSuffix'].isNotEmpty)
@@ -379,13 +380,13 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFE4F8EE),
+        color: AppColors.secondarySurface,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.security, color: Color(0xFF00A95D), size: 24),
+          const Icon(Icons.security, color: AppColors.success, size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -393,7 +394,7 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF00392F),
+                color: AppColors.textPrimary,
                 height: 1.4,
               ),
             ),

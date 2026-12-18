@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/data/services/driver_booking_service.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/services/receipt_service.dart';
 
 class BookingCard extends StatelessWidget {
   final CustomerBookingResult booking;
@@ -15,7 +17,7 @@ class BookingCard extends StatelessWidget {
     this.isCancelling = false,
   });
 
-  static const Color primaryDark = Color(0xFF00392F);
+  static const Color primaryDark = AppColors.textPrimary;
 
   bool get _isMechanic => booking.serviceType == 'MECHANIC';
   bool get _isScheduled => booking.status == 'SCHEDULED';
@@ -37,7 +39,7 @@ class BookingCard extends StatelessWidget {
       case 'ARRIVED':
       case 'IN_PROGRESS':
       case 'COMPLETED':
-        return const Color(0xFFE4F8EE);
+        return AppColors.secondarySurface;
       case 'CANCELLED':
         return const Color(0xFFFFEBEE);
       default:
@@ -55,7 +57,7 @@ class BookingCard extends StatelessWidget {
       case 'ARRIVED':
       case 'IN_PROGRESS':
       case 'COMPLETED':
-        return const Color(0xFF00A95D);
+        return AppColors.success;
       case 'CANCELLED':
         return Colors.red.shade700;
       default:
@@ -126,7 +128,7 @@ class BookingCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F7F0),
+                  color: AppColors.secondarySurface,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
@@ -143,7 +145,7 @@ class BookingCard extends StatelessWidget {
                     Text(
                       _isMechanic ? 'Mechanic Service' : 'Driver Booking',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: primaryDark,
@@ -257,7 +259,7 @@ class BookingCard extends StatelessWidget {
                 Text(
                   '₹${displayFare.toStringAsFixed(0)}',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: primaryDark,
@@ -305,7 +307,7 @@ class BookingCard extends StatelessWidget {
                           : const Text(
                               'Cancel Booking',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -319,8 +321,8 @@ class BookingCard extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: onOpenLive,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryDark,
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColors.brandPrimary,
+                        foregroundColor: AppColors.brandContrast,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -329,7 +331,7 @@ class BookingCard extends StatelessWidget {
                       child: Text(
                         _isPending ? 'View Search' : 'Track Live',
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -337,6 +339,72 @@ class BookingCard extends StatelessWidget {
                     ),
                   ),
               ],
+            ),
+          ],
+          if (booking.status.toUpperCase() == 'COMPLETED') ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  final code = booking.bookingCode.trim().isNotEmpty
+                      ? booking.bookingCode.trim()
+                      : booking.id;
+                  final dropoff = (booking.dropoffAddress ?? '').trim();
+                  final location = _isMechanic || dropoff.isEmpty
+                      ? booking.pickupAddress
+                      : '${booking.pickupAddress} -> $dropoff';
+                  ReceiptService.downloadAndPreviewReceipt(
+                    context,
+                    ReceiptData(
+                      title: _isMechanic
+                          ? 'Service Receipt & Invoice'
+                          : 'Trip Receipt & Invoice',
+                      serviceType: _isMechanic ? 'Book Mechanic' : 'Book Driver',
+                      bookingCode: code,
+                      bookingId: booking.id,
+                      dateTime: booking.createdAt ?? DateTime.now(),
+                      crewName: (booking.crewName != null &&
+                              booking.crewName!.trim().isNotEmpty)
+                          ? booking.crewName!.trim()
+                          : (_isMechanic ? 'OBCREW Mechanic' : 'OBCREW Driver'),
+                      locationSummary: location.trim().isNotEmpty
+                          ? location
+                          : 'OBPARK Service',
+                      serviceDetail: _isMechanic
+                          ? (booking.issueSymptom ?? 'Mechanic Service')
+                          : 'Driver Trip',
+                      totalAmount: displayFare,
+                      paymentStatus: 'Completed',
+                    ),
+                  );
+                },
+                icon: const Icon(
+                  Icons.receipt_long_rounded,
+                  size: 16,
+                  color: AppColors.brandContrast,
+                ),
+                label: const Text(
+                  'View, Share & Download Receipt',
+                  style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.brandContrast,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.secondarySurface.withValues(alpha: 0.45),
+                  side: const BorderSide(
+                    color: AppColors.brandContrast,
+                    width: 1.1,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                ),
+              ),
             ),
           ],
         ],

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/services/customer_garage_service.dart';
 import '../../providers/vehicle_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class AddVehicleScreen extends ConsumerStatefulWidget {
   const AddVehicleScreen({super.key});
@@ -69,10 +71,10 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
           title: const Text(
             'Edit Vehicle',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           content: Column(
@@ -102,8 +104,8 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00392F),
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.brandPrimary,
+                foregroundColor: AppColors.brandContrast,
               ),
               onPressed: savingEdit
                   ? null
@@ -148,8 +150,9 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // App Bar
@@ -162,10 +165,10 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                   const Text(
                     'Add Vehicle',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   Container(
@@ -174,7 +177,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.grey.shade200),
                     ),
-                    child: const Icon(Icons.search, size: 18, color: Color(0xFF00392F)),
+                    child: const Icon(Icons.search, size: 18, color: AppColors.brandContrast),
                   ),
                 ],
               ),
@@ -195,10 +198,10 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                     const Text(
                       'Saved Garage Vehicles',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -207,22 +210,22 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                     else if (_savedVehicles.isEmpty)
                       const Text(
                         'No vehicles saved in your garage yet.',
-                        style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: Colors.grey),
+                        style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13, color: Colors.grey),
                       )
                     else
                       ..._savedVehicles.map((v) => Container(
                             margin: const EdgeInsets.only(bottom: 10),
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                             decoration: BoxDecoration(
-                              color: v.isDefault ? const Color(0xFFE8F7F0) : const Color(0xFFF9FDFB),
+                              color: v.isDefault ? AppColors.secondarySurface : AppColors.background,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: v.isDefault ? const Color(0xFF00392F) : Colors.grey.shade200,
+                                color: v.isDefault ? AppColors.brandPrimary : Colors.grey.shade200,
                               ),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.directions_car, color: Color(0xFF00392F)),
+                                const Icon(Icons.directions_car, color: AppColors.brandContrast),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
@@ -231,16 +234,16 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                                       Text(
                                         v.displayName,
                                         style: const TextStyle(
-                                          fontFamily: 'Microgramma',
+                                          fontFamily: 'HelveticaNeue',
                                           fontSize: 13,
                                           fontWeight: FontWeight.bold,
-                                          color: Color(0xFF00392F),
+                                          color: AppColors.textPrimary,
                                         ),
                                       ),
                                       Text(
                                         v.registrationNumber + (v.isDefault ? ' • DEFAULT' : ''),
                                         style: TextStyle(
-                                          fontFamily: 'Inter',
+                                          fontFamily: 'HelveticaNeue',
                                           fontSize: 12,
                                           color: Colors.grey.shade700,
                                         ),
@@ -261,14 +264,14 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                                         );
                                       }
                                     },
-                                    child: const Text('Default', style: TextStyle(fontSize: 11, color: Color(0xFF00392F))),
+                                    child: const Text('Default', style: TextStyle(fontSize: 11, color: AppColors.textPrimary)),
                                   ),
                                 IconButton(
-                                  icon: const Icon(Icons.edit_outlined, color: Color(0xFF00392F), size: 20),
+                                  icon: const Icon(Icons.edit_outlined, color: AppColors.brandContrast, size: 20),
                                   onPressed: () => _showEditVehicleDialog(v),
                                 ),
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                                  icon: const Icon(Icons.delete_outline, color: AppColors.error, size: 20),
                                   onPressed: () async {
                                     try {
                                       await _garageService.deleteVehicle(v.id);
@@ -300,7 +303,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                     gradient: _saving
                         ? null
                         : const LinearGradient(
-                            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                           ),
@@ -321,14 +324,14 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                         ? const SizedBox(
                             height: 22,
                             width: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.brandContrast),
                           )
                         : const Text(
                             'Add Vehicle',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 16,
-                              color: Colors.white,
+                              color: AppColors.brandContrast,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -350,9 +353,9 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
         SnackBar(
           content: const Text(
             'Please enter a car number plate',
-            style: TextStyle(fontFamily: 'Microgramma', fontSize: 13),
+            style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13),
           ),
-          backgroundColor: const Color(0xFF00392F),
+          backgroundColor: AppColors.darkBackground,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -385,7 +388,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
               Text(
                 'Vehicle saved to garage!',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -393,7 +396,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF00392F),
+          backgroundColor: AppColors.brandPrimary,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           duration: const Duration(seconds: 2),
@@ -413,7 +416,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
   }
 
   void _showSelectionBottomSheet(String title, List<String> items, TextEditingController controller, {bool isBrand = false}) {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
@@ -428,16 +431,6 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 12),
-              // Grab handle
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
                 child: Row(
@@ -446,10 +439,10 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     GestureDetector(
@@ -474,14 +467,14 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                       title: Text(
                         item,
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 14,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                          color: isSelected ? const Color(0xFF00A95D) : const Color(0xFF333333),
+                          color: isSelected ? AppColors.success : AppColors.textPrimary,
                         ),
                       ),
                       trailing: isSelected
-                          ? const Icon(Icons.check_circle, color: Color(0xFF00A95D), size: 20)
+                          ? const Icon(Icons.check_circle, color: AppColors.success, size: 20)
                           : null,
                       onTap: () {
                         setState(() {
@@ -512,7 +505,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 14,
             color: Colors.grey,
             fontWeight: FontWeight.w500,
@@ -541,7 +534,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
               }),
             ] : null,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               color: Colors.black87,
             ),
@@ -549,11 +542,15 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
               hintText: hint,
               hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
               border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              filled: false,
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               suffixIcon: label != 'Car Number Plate' ? const Icon(
                 Icons.keyboard_arrow_down,
                 size: 20,
-                color: Color(0xFF00392F),
+                color: AppColors.brandPrimary,
               ) : null,
             ),
             readOnly: label != 'Car Number Plate', // Make brand/car dropdown-like behavior
@@ -578,14 +575,14 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                           Text(
                             'Please select a brand first',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 13,
                               color: Colors.white,
                             ),
                           ),
                         ],
                       ),
-                      backgroundColor: const Color(0xFF00392F),
+                      backgroundColor: AppColors.brandPrimary,
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       duration: const Duration(seconds: 2),

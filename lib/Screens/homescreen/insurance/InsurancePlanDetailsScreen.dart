@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'InsuranceAllPlansScreen.dart'; // To access PlanModel
 import 'InsuranceCustomerDetailsScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class InsurancePlanDetailsScreen extends StatelessWidget {
   final PlanModel plan;
@@ -12,14 +13,14 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark green curved background
           Container(
             height: 220,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -27,7 +28,8 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
             ),
           ),
           SafeArea(
-            child: Column(
+        bottom: false,
+        child: Column(
               children: [
                 _buildAppBar(context),
                 const SizedBox(height: 16),
@@ -72,10 +74,10 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
           const Text(
             'Plan Details',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -84,7 +86,7 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.headset_mic_outlined, size: 20, color: Color(0xFF00392F)),
+            child: const Icon(Icons.headset_mic_outlined, size: 20, color: AppColors.brandContrast),
           ),
         ],
       ),
@@ -125,19 +127,19 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
                 Text(
                   plan.providerName,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF333333),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   plan.planName,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 13,
-                    color: Color(0xFF777777),
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -150,19 +152,19 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
               Text(
                 '₹ ${plan.price}',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 20,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
               const Text(
                 'Price for 1 Year',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 11,
-                  color: Color(0xFF999999),
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
@@ -180,10 +182,10 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
           const Text(
             'Policy Benefits',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 20),
@@ -197,7 +199,7 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
           _buildBenefitRow('Consumables Cover', 'Yes', isLast: true),
           
           const SizedBox(height: 16),
-          const Divider(color: Color(0xFFEEEEEE)),
+          const Divider(color: AppColors.border),
           const SizedBox(height: 16),
           
           Center(
@@ -206,10 +208,10 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
               child: const Text(
                 'View Full Policy Document',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                   decoration: TextDecoration.underline,
                 ),
               ),
@@ -226,7 +228,7 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
         children: [
           const Icon(
             Icons.check_circle,
-            color: Color(0xFF16A34A),
+            color: AppColors.success,
             size: 18,
           ),
           const SizedBox(width: 12),
@@ -234,19 +236,19 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
             child: Text(
               title,
               style: const TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 13,
-                color: Color(0xFF555555),
+                color: AppColors.textSecondary,
               ),
             ),
           ),
           Text(
             value,
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF333333),
+              color: AppColors.textPrimary,
             ),
           ),
         ],
@@ -267,7 +269,7 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
                 Navigator.of(context).pop();
               },
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFF00392F)),
+                side: const BorderSide(color: AppColors.brandPrimary),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -276,10 +278,10 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
               child: const Text(
                 'Add to Compare',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -293,7 +295,7 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
                 ));
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00392F),
+                backgroundColor: AppColors.brandPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -303,10 +305,10 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
               child: const Text(
                 'Select Plan',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.brandContrast,
                 ),
               ),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'PuccDetailScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PuccScreen extends StatefulWidget {
   const PuccScreen({super.key});
@@ -22,14 +23,14 @@ class _PuccScreenState extends State<PuccScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark Green Header Background
           Container(
             height: 250,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -50,8 +51,8 @@ class _PuccScreenState extends State<PuccScreen> {
                         const Text(
                           'PUC Certificate',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Colors.white,
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.brandContrast,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -69,19 +70,19 @@ class _PuccScreenState extends State<PuccScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                       const SizedBox(width: 8),
                       const Text(
                         'PUC MADE EASY  •  DONE RIGHT',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          color: Colors.white70,
+                          fontFamily: 'HelveticaNeue',
+                          color: AppColors.brandContrast,
                           fontSize: 10,
                           letterSpacing: 1.2,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.star, color: Colors.white, size: 12),
+                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                     ],
                   ),
                   const SizedBox(height: 30),
@@ -106,7 +107,7 @@ class _PuccScreenState extends State<PuccScreen> {
                         const Text(
                           'Get your PUC with',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             color: Colors.grey,
                             fontSize: 14,
                           ),
@@ -115,8 +116,8 @@ class _PuccScreenState extends State<PuccScreen> {
                         const Text(
                           'OBPARK',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Color(0xFF00392F),
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.textPrimary,
                             fontSize: 28,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.5,
@@ -135,7 +136,7 @@ class _PuccScreenState extends State<PuccScreen> {
                               Container(
                                 width: 70,
                                 decoration: const BoxDecoration(
-                                  color: Color(0xFF00392F),
+                                  color: AppColors.brandPrimary,
                                   borderRadius: BorderRadius.only(
                                     topLeft: Radius.circular(11),
                                     bottomLeft: Radius.circular(11),
@@ -145,8 +146,8 @@ class _PuccScreenState extends State<PuccScreen> {
                                   child: Text(
                                     'IND',
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
-                                      color: Colors.white,
+                                      fontFamily: 'HelveticaNeue',
+                                      color: AppColors.brandContrast,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
                                     ),
@@ -166,15 +167,19 @@ class _PuccScreenState extends State<PuccScreen> {
                                     ],
                                     decoration: const InputDecoration(
                                       border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      disabledBorder: InputBorder.none,
+                                      filled: false,
                                       hintText: 'HP2101234',
                                       hintStyle: TextStyle(
-                                        fontFamily: 'Microgramma',
+                                        fontFamily: 'HelveticaNeue',
                                         color: Colors.grey,
                                         fontSize: 16,
                                       ),
                                     ),
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -191,7 +196,7 @@ class _PuccScreenState extends State<PuccScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                               ),
@@ -219,8 +224,8 @@ class _PuccScreenState extends State<PuccScreen> {
                               child: const Text(
                                 'Check PUC Status',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  color: Colors.white,
+                                  fontFamily: 'HelveticaNeue',
+                                  color: AppColors.brandContrast,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -232,14 +237,14 @@ class _PuccScreenState extends State<PuccScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE0F4E8),
+                            color: AppColors.secondarySurface,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: const Text(
                             'Price starting from \$60/-',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              color: Color(0xFF00392F),
+                              fontFamily: 'HelveticaNeue',
+                              color: AppColors.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -262,8 +267,8 @@ class _PuccScreenState extends State<PuccScreen> {
                           child: Text(
                             'Exclusive OBPARK Benefits',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              color: Color(0xFF00392F),
+                              fontFamily: 'HelveticaNeue',
+                              color: AppColors.textPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
                             ),
@@ -302,7 +307,7 @@ class _PuccScreenState extends State<PuccScreen> {
                           child: RichText(
                             text: const TextSpan(
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 color: Colors.grey,
                                 fontSize: 12,
                               ),
@@ -311,7 +316,7 @@ class _PuccScreenState extends State<PuccScreen> {
                                 TextSpan(
                                   text: '90 second',
                                   style: TextStyle(
-                                    color: Color(0xFF00392F),
+                                    color: AppColors.textPrimary,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -386,16 +391,16 @@ class _PuccScreenState extends State<PuccScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFE0F4E8),
+              color: AppColors.secondarySurface,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.local_offer, color: Color(0xFF00392F), size: 20),
+            child: const Icon(Icons.local_offer, color: AppColors.brandContrast, size: 20),
           ),
           const SizedBox(height: 10),
           const Text(
             '12000+',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               color: Colors.black87,
               fontWeight: FontWeight.bold,
               fontSize: 12,
@@ -406,7 +411,7 @@ class _PuccScreenState extends State<PuccScreen> {
             'PUC completed',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               color: Colors.grey,
               fontSize: 9,
             ),
@@ -422,17 +427,17 @@ class _PuccScreenState extends State<PuccScreen> {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: const Color(0xFFE0F4E8),
+            color: AppColors.secondarySurface,
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, color: const Color(0xFF00392F), size: 20),
+          child: Icon(icon, color: AppColors.brandContrast, size: 20),
         ),
         const SizedBox(height: 8),
         Text(
           text,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             color: Colors.black87,
             fontSize: 9,
           ),

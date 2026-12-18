@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'InsuranceQuotesScreen.dart'; // Next step
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class AddOnItem {
   final String title;
@@ -57,14 +58,14 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark green curved background
           Container(
             height: 320,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -103,10 +104,10 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
           const Text(
             'Add-Ons',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -115,7 +116,7 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.headset_mic_outlined, size: 20, color: Color(0xFF00392F)),
+            child: const Icon(Icons.headset_mic_outlined, size: 20, color: AppColors.brandContrast),
           ),
         ],
       ),
@@ -143,7 +144,7 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
                   child: Container(
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFCFFBF0),
+                      color: AppColors.secondarySurface,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -155,10 +156,10 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
           Text(
             '$current/$total',
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
         ],
@@ -181,19 +182,19 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
             const Text(
               'Enhance your policy',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
             const Text(
               'Select additional add-ons',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
-                color: Color(0xFF555555),
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 24),
@@ -229,7 +230,7 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: const Color(0xFFEEEEEE),
+            color: AppColors.border,
             width: 1.0,
           ),
         ),
@@ -242,15 +243,15 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
               height: 24,
               margin: const EdgeInsets.only(top: 2, right: 12),
               decoration: BoxDecoration(
-                color: item.isSelected ? const Color(0xFF00392F) : Colors.white,
+                color: item.isSelected ? AppColors.brandPrimary : Colors.white,
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: item.isSelected ? const Color(0xFF00392F) : const Color(0xFF00392F),
+                  color: item.isSelected ? AppColors.brandPrimary : AppColors.brandPrimary,
                   width: 1.5,
                 ),
               ),
               child: item.isSelected
-                  ? const Icon(Icons.check, size: 16, color: Colors.white)
+                  ? const Icon(Icons.check, size: 16, color: AppColors.brandContrast)
                   : null,
             ),
             // Texts
@@ -265,20 +266,20 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
                         child: Text(
                           item.title,
                           style: const TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
                       Text(
                         '₹ ${item.price}',
                         style: const TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -287,9 +288,9 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
                   Text(
                     item.description,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 11,
-                      color: Color(0xFF777777),
+                      color: AppColors.textSecondary,
                       height: 1.4,
                     ),
                   ),
@@ -306,10 +307,10 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAFAFA),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: const Color(0xFFEEEEEE),
+          color: AppColors.border,
           width: 1.0,
         ),
       ),
@@ -319,19 +320,19 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
           const Text(
             'Total Add-ons Price',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF555555),
+              color: AppColors.textSecondary,
             ),
           ),
           Text(
             '₹ ${_totalPrice.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
         ],
@@ -346,7 +347,7 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
       child: Container(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -371,10 +372,10 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
           child: const Text(
             'Continue',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
         ),

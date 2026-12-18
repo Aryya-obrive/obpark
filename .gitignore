@@ -19,3 +19,12 @@ linux/flutter/ephemeral/
 macos/Flutter/ephemeral/
 windows/flutter/ephemeral/
 android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+
+# Local binaries, guides, and engineering reports (never push to GitHub)
+*.apk
+*.aab
+*.pdf
+*.docx
+report.md
+.idea/
+*.iml

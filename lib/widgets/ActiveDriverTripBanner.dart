@@ -11,6 +11,7 @@ import 'package:ob_park/Screens/homescreen/book_mechanic/BookMechanicServiceInPr
 import 'package:ob_park/data/services/active_driver_trip_store.dart';
 import 'package:ob_park/data/services/driver_booking_service.dart';
 import 'package:ob_park/widgets/DriverAvatar.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ActiveDriverTripBanner extends StatefulWidget {
   const ActiveDriverTripBanner({super.key});
@@ -20,9 +21,6 @@ class ActiveDriverTripBanner extends StatefulWidget {
 }
 
 class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color accentGreen = Color(0xFF00C853);
-
   final DriverBookingService _bookingService = DriverBookingService();
   Timer? _pollTimer;
 
@@ -254,17 +252,18 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
           color: Colors.transparent,
           child: InkWell(
             onTap: () => _openTrip(trip),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: primaryDark,
-                borderRadius: BorderRadius.circular(18),
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border, width: 1.0),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.22),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
+                    color: Colors.black.withValues(alpha: 0.10),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
                   ),
                 ],
               ),
@@ -275,43 +274,58 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
                       ? DriverAvatar(
                           photoUrl: trip.driverPhotoUrl,
                           driverName: trip.driverName,
-                          size: 40,
-                          backgroundColor: accentGreen.withValues(alpha: 0.18),
-                          borderColor: accentGreen,
-                          iconColor: accentGreen,
+                          size: 38,
+                          backgroundColor: AppColors.secondarySurface,
+                          borderColor: AppColors.brandContrast,
+                          iconColor: AppColors.brandContrast,
                           borderWidth: 1.2,
                         )
                       : Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: accentGreen.withValues(alpha: 0.18),
+                          width: 38,
+                          height: 38,
+                          decoration: const BoxDecoration(
+                            color: AppColors.secondarySurface,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             isMechanic
                                 ? Icons.engineering_rounded
-                                : Icons.directions_car,
-                            color: accentGreen,
+                                : Icons.directions_car_rounded,
+                            color: AppColors.brandContrast,
                             size: 20,
                           ),
                         ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 11),
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          _statusHeadline(trip),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
+                        Row(
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                color: AppColors.success,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                _statusHeadline(trip),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -319,9 +333,10 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 10,
-                            color: Colors.white70,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -330,23 +345,34 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+                      horizontal: 11,
+                      vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: accentGreen,
+                      color: AppColors.brandPrimary,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(
-                      trip.status.toUpperCase() == 'COMPLETED'
-                          ? 'Rate'
-                          : 'Track',
-                      style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: primaryDark,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          trip.status.toUpperCase() == 'COMPLETED'
+                              ? 'Rate'
+                              : 'Track',
+                          style: const TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.brandContrast,
+                          ),
+                        ),
+                        const SizedBox(width: 3),
+                        const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 10,
+                          color: AppColors.brandContrast,
+                        ),
+                      ],
                     ),
                   ),
                   if (trip.status.toUpperCase() == 'PENDING') ...[
@@ -363,14 +389,14 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
                       },
                       child: Container(
                         padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.14),
+                        decoration: const BoxDecoration(
+                          color: AppColors.secondarySurface,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
-                          Icons.close,
-                          color: Colors.white,
-                          size: 16,
+                          Icons.close_rounded,
+                          color: AppColors.textSecondary,
+                          size: 15,
                         ),
                       ),
                     ),

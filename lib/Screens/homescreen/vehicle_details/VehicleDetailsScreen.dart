@@ -7,6 +7,7 @@ import '../challan/ChallanInfo.dart';
 import '../../../data/models/rc_details_dto.dart';
 import '../../../providers/vehicle_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class VehicleDetailsScreen extends ConsumerStatefulWidget {
   final String carNumber;
@@ -57,14 +58,14 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark Green Curved Background
           Container(
             height: 320,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -72,7 +73,8 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
             ),
           ),
           SafeArea(
-            child: SingleChildScrollView(
+        bottom: false,
+        child: SingleChildScrollView(
               child: Column(
                 children: [
                   _buildAppBar(context),
@@ -97,7 +99,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                       child: Container(
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                           ),
@@ -126,7 +128,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              color: AppColors.brandContrast,
                             ),
                           ),
                         ),
@@ -149,7 +151,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                           );
                         },
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFF00392F), width: 1),
+                          side: const BorderSide(color: AppColors.brandPrimary, width: 1),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -159,7 +161,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -185,10 +187,10 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
           const Text(
             'Vehicle details',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -208,19 +210,19 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
     return const Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
         SizedBox(width: 8),
         Text(
           'CAR INSURANCE  •  DONE RIGHT',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 10,
-            color: Colors.white,
+            color: AppColors.brandContrast,
             letterSpacing: 1.5,
           ),
         ),
         SizedBox(width: 8),
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
       ],
     );
   }
@@ -282,10 +284,10 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                 const Text(
                   'Vehicle Details',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -297,11 +299,11 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                         width: 60,
                         height: 60,
                         decoration: const BoxDecoration(
-                          color: Color(0xFFE4F8EE),
+                          color: AppColors.secondarySurface,
                           shape: BoxShape.circle,
                         ),
                         child: const Center(
-                          child: Icon(Icons.directions_car, color: Color(0xFF00392F), size: 30),
+                          child: Icon(Icons.directions_car, color: AppColors.brandContrast, size: 30),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -314,7 +316,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.black87,
@@ -342,10 +344,10 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                                   const Text(
                                     'IND',
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF00392F),
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                   const SizedBox(width: 8),
@@ -354,7 +356,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                                   Text(
                                     widget.carNumber.isEmpty ? '—' : widget.carNumber,
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                       color: Colors.black87,
@@ -370,7 +372,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Divider(color: Color(0xFFF0F0F0), height: 1),
+                const Divider(color: AppColors.border, height: 1),
                 const SizedBox(height: 20),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -380,10 +382,10 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                       const Text(
                         'Registration',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -410,10 +412,10 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                       const Text(
                         'Vehicle Specs',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -442,10 +444,10 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                       const Text(
                         'Insurance',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -461,8 +463,8 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                                 'Status',
                                 _or(dto.insuranceStatus, '—'),
                                 tileWidth,
-                                valueColor: insured ? const Color(0xFF00A95D) : Colors.red.shade400,
-                                tileColor: insured ? const Color(0xFFE4F8EE) : const Color(0xFFFFF3E0),
+                                valueColor: insured ? AppColors.success : Colors.red.shade400,
+                                tileColor: insured ? AppColors.secondarySurface : const Color(0xFFFFF3E0),
                               ),
                               if (dto.insuranceValidTill.isNotEmpty)
                                 _buildInfoTile(Icons.event_outlined, 'Valid Till',
@@ -508,10 +510,10 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
           const Text(
             'Pending Challans',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 16),
@@ -523,7 +525,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
           else if (state.error != null) ...[
             Text(
               state.error!,
-              style: const TextStyle(fontSize: 13, color: Colors.redAccent),
+              style: const TextStyle(fontSize: 13, color: AppColors.error),
             ),
             const SizedBox(height: 8),
             TextButton(onPressed: _fetchChallans, child: const Text('Retry')),
@@ -531,10 +533,10 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
             Text(
               '₹$pendingAmount',
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 4),
@@ -560,7 +562,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00392F),
+                  backgroundColor: AppColors.brandPrimary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -570,7 +572,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.brandContrast,
                   ),
                 ),
               ),
@@ -581,7 +583,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF00A95D),
+                color: AppColors.success,
               ),
             ),
         ],
@@ -595,13 +597,13 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
       width: width,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: tileColor ?? const Color(0xFFF5F8F7),
+        color: tileColor ?? AppColors.background,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: const Color(0xFF00392F)),
+          Icon(icon, size: 16, color: AppColors.brandContrast),
           const SizedBox(height: 8),
           Text(
             label,
@@ -628,7 +630,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: insured ? const Color(0xFFE4F8EE) : const Color(0xFFFFF3E0),
+        color: insured ? AppColors.secondarySurface : const Color(0xFFFFF3E0),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -636,7 +638,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
         children: [
           Icon(
             insured ? Icons.verified_user : Icons.security,
-            color: insured ? const Color(0xFF00A95D) : const Color(0xFFE65100),
+            color: insured ? AppColors.success : AppColors.warning,
             size: 24,
           ),
           const SizedBox(width: 12),
@@ -649,7 +651,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),

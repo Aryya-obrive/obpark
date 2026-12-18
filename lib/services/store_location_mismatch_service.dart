@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
@@ -7,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../providers/cart_provider.dart';
 import '../providers/user_provider.dart';
 import '../Screens/stores/CartLocationMapScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 /// Service that monitors whether the user is in a different physical location
 /// from their saved/selected store delivery address when they access the Store or Cart.
@@ -171,7 +173,7 @@ class StoreLocationMismatchService {
 
       _lastPromptTime = DateTime.now();
 
-      await showModalBottomSheet<void>(
+      await showLiquidGlassBottomSheet<void>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
@@ -207,7 +209,7 @@ class StoreLocationMismatchService {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    backgroundColor: const Color(0xFF074139),
+                    backgroundColor: AppColors.darkBackground,
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     content: Row(
@@ -218,7 +220,7 @@ class StoreLocationMismatchService {
                           child: Text(
                             'Store location updated to $currentCity',
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 12,
                               color: Colors.white,
                             ),
@@ -508,42 +510,12 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 20,
-            spreadRadius: 2,
-            offset: Offset(0, -4),
-          ),
-        ],
-      ),
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 12,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 44,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-
           // Header icon + title + dismiss cross
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -554,11 +526,11 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: const Color(0xFFE8F5F1),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFBFE3D7), width: 1.5),
+                  border: Border.all(color: AppColors.secondarySurface, width: 1.5),
                 ),
                 child: const Icon(
                   Icons.wrong_location_rounded,
-                  color: Color(0xFF074139),
+                  color: AppColors.brandPrimary,
                   size: 26,
                 ),
               ),
@@ -570,10 +542,10 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                     const Text(
                       'Different Location Detected',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF074139),
+                        color: AppColors.textPrimary,
                         letterSpacing: -0.2,
                       ),
                     ),
@@ -620,7 +592,7 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                         color: Colors.grey.shade200,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.home_outlined, size: 16, color: Color(0xFF555555)),
+                      child: const Icon(Icons.home_outlined, size: 16, color: AppColors.textSecondary),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -638,7 +610,7 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.5,
-                                    color: Color(0xFF777777),
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                               ),
@@ -682,7 +654,7 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Row(
                     children: [
-                      const Expanded(child: Divider(color: Color(0xFFD6E3DE), thickness: 1)),
+                      const Expanded(child: Divider(color: AppColors.border, thickness: 1)),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Container(
@@ -690,12 +662,12 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: const Color(0xFFE8F5F1),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFBFE3D7)),
+                            border: Border.all(color: AppColors.secondarySurface),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.near_me_rounded, size: 12, color: Color(0xFF074139)),
+                              const Icon(Icons.near_me_rounded, size: 12, color: AppColors.brandContrast),
                               const SizedBox(width: 4),
                               Text(
                                 distanceKm != null
@@ -704,14 +676,14 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF074139),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
-                      const Expanded(child: Divider(color: Color(0xFFD6E3DE), thickness: 1)),
+                      const Expanded(child: Divider(color: AppColors.border, thickness: 1)),
                     ],
                   ),
                 ),
@@ -723,10 +695,10 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: const BoxDecoration(
-                        color: Color(0xFFD8F3E5),
+                        color: AppColors.secondarySurface,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.my_location_rounded, size: 16, color: Color(0xFF008955)),
+                      child: const Icon(Icons.my_location_rounded, size: 16, color: AppColors.success),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -744,7 +716,7 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.5,
-                                    color: Color(0xFF008955),
+                                    color: AppColors.success,
                                   ),
                                 ),
                               ),
@@ -752,7 +724,7 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFD8F3E5),
+                                  color: AppColors.secondarySurface,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: const Text(
@@ -774,7 +746,7 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF074139),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ],
@@ -797,7 +769,7 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline_rounded, size: 15, color: Color(0xFF074139)),
+                const Icon(Icons.info_outline_rounded, size: 15, color: AppColors.brandContrast),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -826,7 +798,7 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                 child: Text(
                   'Update to $currentCity',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -835,7 +807,7 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                 ),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF074139),
+                backgroundColor: AppColors.brandPrimary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -854,21 +826,21 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                   height: 44,
                   child: OutlinedButton.icon(
                     onPressed: onChooseOnMap,
-                    icon: const Icon(Icons.map_outlined, size: 16, color: Color(0xFF074139)),
+                    icon: const Icon(Icons.map_outlined, size: 16, color: AppColors.brandContrast),
                     label: const FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
                         'Choose on Map',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF074139),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF074139), width: 1.2),
+                      side: const BorderSide(color: AppColors.brandPrimary, width: 1.2),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(22),
                       ),
@@ -892,7 +864,7 @@ class _LocationMismatchBottomSheet extends StatelessWidget {
                       child: Text(
                         'Keep $savedLabel',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
                           color: Colors.grey.shade700,

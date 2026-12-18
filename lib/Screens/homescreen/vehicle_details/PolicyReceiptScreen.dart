@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PolicyReceiptScreen extends StatelessWidget {
   final String carNumber;
@@ -16,13 +17,13 @@ class PolicyReceiptScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           Container(
             height: 320,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -30,7 +31,8 @@ class PolicyReceiptScreen extends StatelessWidget {
             ),
           ),
           SafeArea(
-            child: Column(
+        bottom: false,
+        child: Column(
               children: [
                 _buildAppBar(context),
                 const SizedBox(height: 16),
@@ -62,10 +64,10 @@ class PolicyReceiptScreen extends StatelessWidget {
           const Text(
             'Vehicle owner details',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -85,19 +87,19 @@ class PolicyReceiptScreen extends StatelessWidget {
     return const Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
         SizedBox(width: 8),
         Text(
           'DONE RIGHT',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 10,
-            color: Colors.white,
+            color: AppColors.brandContrast,
             letterSpacing: 1.5,
           ),
         ),
         SizedBox(width: 8),
-        Icon(Icons.star, color: Colors.white, size: 12),
+        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
       ],
     );
   }
@@ -187,10 +189,10 @@ class PolicyReceiptScreen extends StatelessWidget {
                 const Text(
                   'Policy Benefits',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -222,7 +224,7 @@ class PolicyReceiptScreen extends StatelessWidget {
                       // Handle download
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00392F),
+                      backgroundColor: AppColors.brandPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -232,7 +234,7 @@ class PolicyReceiptScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.brandContrast,
                       ),
                     ),
                   ),
@@ -256,7 +258,7 @@ class PolicyReceiptScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -280,7 +282,7 @@ class PolicyReceiptScreen extends StatelessWidget {
           child: Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 11,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
@@ -313,7 +315,7 @@ class PolicyReceiptScreen extends StatelessWidget {
               color: const Color(0xFFF0F2F5),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: const Color(0xFF00392F), size: 24),
+            child: Icon(icon, color: AppColors.brandContrast, size: 24),
           ),
           const SizedBox(height: 8),
           Text(

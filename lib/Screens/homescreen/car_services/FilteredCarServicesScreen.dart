@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'CarServiceDetailScreen.dart';
 import 'CarServicesFilterScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class FilteredCarServicesScreen extends StatefulWidget {
   const FilteredCarServicesScreen({super.key});
@@ -96,18 +97,18 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF00392F),
+        backgroundColor: AppColors.brandPrimary,
         elevation: 0,
         leading: const CustomBackButton(),
         systemOverlayStyle: SystemUiOverlayStyle.light,
         title: const Text(
           'Services Near You',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
-            color: Colors.white,
+            color: AppColors.brandContrast,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -119,7 +120,7 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
           Container(
             height: 140,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -139,9 +140,9 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
                         child: Text(
                           'No services found.',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
-                            color: Color(0xFF9E9E9E),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       )
@@ -165,15 +166,15 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: Row(
         children: [
-          const Icon(Icons.location_on_outlined, color: Colors.white, size: 18),
+          const Icon(Icons.location_on_outlined, color: AppColors.brandContrast, size: 18),
           const SizedBox(width: 8),
           const Expanded(
             child: Text(
               'Marol, Andheri East, Mumbai',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 12,
-                color: Colors.white,
+                color: AppColors.brandContrast,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -186,10 +187,10 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
             child: Text(
               'Change',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: Colors.white.withValues(alpha: 0.9),
+                color: AppColors.brandContrast.withValues(alpha: 0.9),
               ),
             ),
           ),
@@ -238,28 +239,28 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border.all(color: isSelected ? const Color(0xFF00A95D) : Colors.grey.shade300),
+          border: Border.all(color: isSelected ? AppColors.success : Colors.grey.shade300),
           borderRadius: BorderRadius.circular(20),
         ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 16, color: isSelected ? const Color(0xFF00A95D) : const Color(0xFF424242)),
+            Icon(icon, size: 16, color: isSelected ? AppColors.success : AppColors.textPrimary),
             const SizedBox(width: 6),
           ],
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              color: isSelected ? const Color(0xFF00A95D) : const Color(0xFF424242),
+              color: isSelected ? AppColors.success : AppColors.textPrimary,
             ),
           ),
           if (hasDropdown) ...[
             const SizedBox(width: 6),
-            Icon(Icons.keyboard_arrow_down, size: 16, color: isSelected ? const Color(0xFF00A95D) : const Color(0xFF424242)),
+            Icon(Icons.keyboard_arrow_down, size: 16, color: isSelected ? AppColors.success : AppColors.textPrimary),
           ],
         ],
       ),
@@ -282,13 +283,13 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
           isDense: true,
           icon: const Padding(
             padding: EdgeInsets.only(left: 6.0),
-            child: Icon(Icons.keyboard_arrow_down, size: 16, color: Color(0xFF424242)),
+            child: Icon(Icons.keyboard_arrow_down, size: 16, color: AppColors.textPrimary),
           ),
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF424242),
+            color: AppColors.textPrimary,
           ),
           onChanged: (String? newValue) {
             if (newValue != null) {
@@ -361,10 +362,10 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
                         child: Text(
                           data['title'],
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -375,16 +376,16 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE8F5E9),
+                            color: AppColors.secondarySurface,
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             data['discount'],
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF00A95D),
+                              color: AppColors.success,
                             ),
                           ),
                         ),
@@ -400,10 +401,10 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
                         child: Text(
                           '${data['rating']} (${data['reviews']}) • ${data['openStatus']}',
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF757575),
+                            color: AppColors.textSecondary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -415,10 +416,10 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
                   Text(
                     '${data['distance']} • ${data['location']}',
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF9E9E9E),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -436,10 +437,10 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
                         child: Text(
                           tag,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 9,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF757575),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       );
@@ -453,17 +454,17 @@ class _FilteredCarServicesScreenState extends State<FilteredCarServicesScreen> {
                         text: TextSpan(
                           text: 'Starting ',
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF757575),
+                            color: AppColors.textSecondary,
                           ),
                           children: [
                             TextSpan(
                               text: '₹${data['price']}',
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF00A95D),
+                                color: AppColors.success,
                               ),
                             ),
                           ],

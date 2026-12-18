@@ -1,6 +1,8 @@
 // lib/Screens/homescreen/insurance/InsuranceSuccessScreen.dart
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 // To route home if needed
 
 class InsuranceSuccessScreen extends StatelessWidget {
@@ -20,7 +22,7 @@ class InsuranceSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -31,12 +33,12 @@ class InsuranceSuccessScreen extends StatelessWidget {
               width: 100,
               height: 100,
               decoration: const BoxDecoration(
-                color: Color(0xFF00392F),
+                color: AppColors.brandPrimary,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.check,
-                color: Colors.white,
+                color: AppColors.brandContrast,
                 size: 60,
               ),
             ),
@@ -45,10 +47,10 @@ class InsuranceSuccessScreen extends StatelessWidget {
             const Text(
               'Payment Successful!',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 16),
@@ -58,9 +60,9 @@ class InsuranceSuccessScreen extends StatelessWidget {
                 'Your Insurance Policy Successfully Booked.\nYou can check your policy on Home Menu.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
-                  color: Color(0xFF777777),
+                  color: AppColors.textSecondary,
                   height: 1.5,
                 ),
               ),
@@ -86,7 +88,7 @@ class InsuranceSuccessScreen extends StatelessWidget {
                   Container(
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                        colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
@@ -109,10 +111,10 @@ class InsuranceSuccessScreen extends StatelessWidget {
                       child: const Text(
                         'Download E-Receipt',
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppColors.brandContrast,
                         ),
                       ),
                     ),
@@ -129,10 +131,10 @@ class InsuranceSuccessScreen extends StatelessWidget {
                     child: const Text(
                       'View Receipt',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -146,7 +148,7 @@ class InsuranceSuccessScreen extends StatelessWidget {
   }
 
   void _showReceipt(BuildContext context) {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -168,32 +170,32 @@ class InsuranceSuccessScreen extends StatelessWidget {
                   const Text(
                     'OBPARK',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8FCEB),
+                      color: AppColors.secondarySurface,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       providerName,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF16A34A),
+                        color: AppColors.success,
                       ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
-              const Divider(color: Color(0xFFEEEEEE)),
+              const Divider(color: AppColors.border),
               const SizedBox(height: 24),
               // QR Code
               Center(
@@ -202,7 +204,7 @@ class InsuranceSuccessScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFEEEEEE)),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: QrImageView(
                     data: policyNumber,
@@ -210,11 +212,11 @@ class InsuranceSuccessScreen extends StatelessWidget {
                     size: 160.0,
                     eyeStyle: const QrEyeStyle(
                       eyeShape: QrEyeShape.square,
-                      color: Color(0xFF00392F),
+                      color: AppColors.brandPrimary,
                     ),
                     dataModuleStyle: const QrDataModuleStyle(
                       dataModuleShape: QrDataModuleShape.square,
-                      color: Color(0xFF00392F),
+                      color: AppColors.brandPrimary,
                     ),
                   ),
                 ),
@@ -223,13 +225,13 @@ class InsuranceSuccessScreen extends StatelessWidget {
               const Text(
                 'Scan QR to verify policy',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
-                  color: Color(0xFF777777),
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 24),
-              const Divider(color: Color(0xFFEEEEEE)),
+              const Divider(color: AppColors.border),
               const SizedBox(height: 24),
               // Details
               _buildReceiptDetail('Policy Number', policyNumber),
@@ -242,7 +244,7 @@ class InsuranceSuccessScreen extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -265,10 +267,10 @@ class InsuranceSuccessScreen extends StatelessWidget {
                   child: const Text(
                     'Done',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -289,18 +291,18 @@ class InsuranceSuccessScreen extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
-              color: Color(0xFF777777),
+              color: AppColors.textSecondary,
             ),
           ),
           Text(
             value,
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF333333),
+              color: AppColors.textPrimary,
             ),
           ),
         ],

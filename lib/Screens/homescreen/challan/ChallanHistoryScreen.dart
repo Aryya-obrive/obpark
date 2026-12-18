@@ -4,6 +4,7 @@ import 'ChallanInfo.dart';
 import 'widgets/ChallanCard.dart';
 import '../../../providers/vehicle_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ChallanHistoryScreen extends ConsumerStatefulWidget {
   final String vehicleNumber;
@@ -43,8 +44,9 @@ class _ChallanHistoryScreenState extends ConsumerState<ChallanHistoryScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF00392F),
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Padding(
@@ -60,8 +62,8 @@ class _ChallanHistoryScreenState extends ConsumerState<ChallanHistoryScreen> {
                   const Text(
                     'E-challan',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
@@ -82,19 +84,19 @@ class _ChallanHistoryScreenState extends ConsumerState<ChallanHistoryScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.star, color: Colors.white, size: 12),
+                  Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                   SizedBox(width: 8),
                   Text(
                     'CAR INSURANCE  •  DONE RIGHT',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white70,
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast,
                       fontSize: 10,
                       letterSpacing: 1.2,
                     ),
                   ),
                   SizedBox(width: 8),
-                  Icon(Icons.star, color: Colors.white, size: 12),
+                  Icon(Icons.star, color: AppColors.brandContrast, size: 12),
                 ],
               ),
             ),
@@ -121,8 +123,8 @@ class _ChallanHistoryScreenState extends ConsumerState<ChallanHistoryScreen> {
                                   const Text(
                                     'Challan History',
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
-                                      color: Color(0xFF00392F),
+                                      fontFamily: 'HelveticaNeue',
+                                      color: AppColors.textPrimary,
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -174,15 +176,15 @@ class _ChallanHistoryScreenState extends ConsumerState<ChallanHistoryScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF00392F) : Colors.transparent,
+            color: isSelected ? AppColors.brandPrimary : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Center(
             child: Text(
               title,
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                color: isSelected ? Colors.white : const Color(0xFF00392F),
+                fontFamily: 'HelveticaNeue',
+                color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 fontSize: 14,
               ),
@@ -209,13 +211,13 @@ class _ChallanHistoryScreenState extends ConsumerState<ChallanHistoryScreen> {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontFamily: 'Microgramma', color: Colors.grey, fontSize: 14),
+              style: const TextStyle(fontFamily: 'HelveticaNeue', color: Colors.grey, fontSize: 14),
             ),
             const SizedBox(height: 16),
             Container(
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                  colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
@@ -227,7 +229,7 @@ class _ChallanHistoryScreenState extends ConsumerState<ChallanHistoryScreen> {
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
                 ),
-                child: const Text('Retry', style: TextStyle(color: Colors.white)),
+                child: const Text('Retry', style: TextStyle(color: AppColors.brandContrast)),
               ),
             ),
           ],
@@ -245,7 +247,7 @@ class _ChallanHistoryScreenState extends ConsumerState<ChallanHistoryScreen> {
           SizedBox(height: 12),
           Text(
             'No challans found',
-            style: TextStyle(fontFamily: 'Microgramma', color: Colors.grey, fontSize: 14),
+            style: TextStyle(fontFamily: 'HelveticaNeue', color: Colors.grey, fontSize: 14),
           ),
         ],
       ),

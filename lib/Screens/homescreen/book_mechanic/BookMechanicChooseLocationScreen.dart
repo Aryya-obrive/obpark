@@ -11,6 +11,7 @@ import 'package:ob_park/services/google_maps_service.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
 import 'BookMechanicSelectDateTimeScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookMechanicChooseLocationScreen extends StatefulWidget {
   final String serviceTitle;
@@ -58,7 +59,7 @@ class _BookMechanicChooseLocationScreenState
   Set<Marker> _markers = {};
   Set<Polyline> _polylines = {};
 
-  static const Color primaryDark = Color(0xFF074139);
+  static const Color primaryDark = AppColors.textPrimary;
 
   @override
   void initState() {
@@ -238,8 +239,9 @@ class _BookMechanicChooseLocationScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: primaryDark,
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Top Header Section
@@ -253,7 +255,7 @@ class _BookMechanicChooseLocationScreenState
                         onPressed: () => Navigator.pop(context),
                         icon: const Icon(
                           Icons.arrow_back,
-                          color: Colors.white,
+                          color: AppColors.brandContrast,
                           size: 24,
                         ),
                       ),
@@ -262,8 +264,8 @@ class _BookMechanicChooseLocationScreenState
                           child: Text(
                             'Choose Location',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              color: Colors.white,
+                              fontFamily: 'HelveticaNeue',
+                              color: AppColors.brandContrast,
                               fontSize: 19,
                               fontWeight: FontWeight.bold,
                             ),
@@ -277,8 +279,8 @@ class _BookMechanicChooseLocationScreenState
                   Text(
                     'Where should we come?',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white.withOpacity(0.85),
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast.withOpacity(0.85),
                       fontSize: 13,
                     ),
                   ),
@@ -340,7 +342,7 @@ class _BookMechanicChooseLocationScreenState
                                       bottom: 12,
                                       right: 12,
                                       child: Material(
-                                        color: Colors.white,
+                                        color: AppColors.brandPrimary,
                                         borderRadius: BorderRadius.circular(25),
                                         elevation: 4,
                                         child: InkWell(
@@ -388,7 +390,7 @@ class _BookMechanicChooseLocationScreenState
                                   const Text(
                                     'Select Location Type',
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
                                       color: primaryDark,
@@ -431,7 +433,7 @@ class _BookMechanicChooseLocationScreenState
                                   const Text(
                                     'Service Address',
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
                                       color: primaryDark,
@@ -471,6 +473,9 @@ class _BookMechanicChooseLocationScreenState
                                             ),
                                             decoration: const InputDecoration(
                                               border: InputBorder.none,
+                                              enabledBorder: InputBorder.none,
+                                              focusedBorder: InputBorder.none,
+                                              filled: false,
                                               isDense: true,
                                               contentPadding: EdgeInsets.zero,
                                               hintText: 'Search or enter service address',
@@ -621,6 +626,10 @@ class _BookMechanicChooseLocationScreenState
                                                 fontSize: 13,
                                               ),
                                               border: InputBorder.none,
+                                              enabledBorder: InputBorder.none,
+                                              focusedBorder: InputBorder.none,
+                                              disabledBorder: InputBorder.none,
+                                              filled: false,
                                             ),
                                           ),
                                         ),
@@ -631,7 +640,7 @@ class _BookMechanicChooseLocationScreenState
                                   const Text(
                                     'Breakdown Symptom',
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
                                       color: primaryDark,
@@ -646,7 +655,7 @@ class _BookMechanicChooseLocationScreenState
                                       return ChoiceChip(
                                         label: Text(s.label, style: const TextStyle(fontSize: 11)),
                                         selected: selected,
-                                        selectedColor: const Color(0xFFE8F7F0),
+                                        selectedColor: AppColors.secondarySurface,
                                         onSelected: (_) => setState(() => _selectedSymptom = s),
                                       );
                                     }).toList(),
@@ -741,14 +750,14 @@ class _BookMechanicChooseLocationScreenState
                           height: 52,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             ),
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF1A817F).withOpacity(0.3),
+                                color: AppColors.brandPrimary.withOpacity(0.3),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -758,10 +767,10 @@ class _BookMechanicChooseLocationScreenState
                             child: Text(
                               'Continue',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppColors.brandContrast,
                               ),
                             ),
                           ),
@@ -813,7 +822,7 @@ class _BookMechanicChooseLocationScreenState
                 title,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   color: primaryDark,

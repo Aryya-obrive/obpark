@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/user_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CartReceiptScreen extends ConsumerWidget {
   final String? orderId;
@@ -27,24 +28,24 @@ class CartReceiptScreen extends ConsumerWidget {
     final String serialNumber = orderId ?? 'OBP-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         title: const Text(
           'E-Receipt',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         leading: const CustomBackButton(),
         actions: [
           IconButton(
-            icon: const Icon(Icons.download, color: Color(0xFF00392F)),
+            icon: const Icon(Icons.download, color: AppColors.brandContrast),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Downloading E-Receipt to Gallery...')),
@@ -74,13 +75,13 @@ class CartReceiptScreen extends ConsumerWidget {
               // 1. Logo
               Center(
                 child: SvgPicture.asset(
-                  'assets/images/Obparklogo.svg',
-                  height: 40,
-                  placeholderBuilder: (context) => const Icon(Icons.local_parking, size: 40, color: Color(0xFF00392F)),
+                  'assets/images/app icon and logo/OBPARK FINAL LOGO (1).svg',
+                  height: 48,
+                  placeholderBuilder: (context) => const Icon(Icons.local_parking, size: 40, color: AppColors.brandContrast),
                 ),
               ),
               const SizedBox(height: 24),
-              const Divider(color: Color(0xFFEEEEEE)),
+              const Divider(color: AppColors.border),
               const SizedBox(height: 16),
 
               // 2. User Details
@@ -109,29 +110,29 @@ class CartReceiptScreen extends ConsumerWidget {
                       size: 90,
                       dataModuleStyle: const QrDataModuleStyle(
                         dataModuleShape: QrDataModuleShape.square,
-                        color: Color(0xFF00392F),
+                        color: AppColors.brandPrimary,
                       ),
                       eyeStyle: const QrEyeStyle(
                         eyeShape: QrEyeShape.square,
-                        color: Color(0xFF00392F),
+                        color: AppColors.brandPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF5F5F5),
+                        color: AppColors.background,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         serialNumber,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 9,
                           letterSpacing: 0.5,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF555555),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -139,7 +140,7 @@ class CartReceiptScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Divider(color: Color(0xFFEEEEEE)),
+              const Divider(color: AppColors.border),
               const SizedBox(height: 16),
 
               // 4. Item Details Table
@@ -148,9 +149,9 @@ class CartReceiptScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 const Row(
                   children: [
-                    Expanded(flex: 3, child: Text('Item', style: TextStyle(fontFamily: 'Microgramma', fontSize: 10, color: Color(0xFFAAAAAA)))),
-                    Expanded(flex: 1, child: Text('Qty', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Microgramma', fontSize: 10, color: Color(0xFFAAAAAA)))),
-                    Expanded(flex: 2, child: Text('Price', textAlign: TextAlign.right, style: TextStyle(fontFamily: 'Microgramma', fontSize: 10, color: Color(0xFFAAAAAA)))),
+                    Expanded(flex: 3, child: Text('Item', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 10, color: AppColors.textSecondary))),
+                    Expanded(flex: 1, child: Text('Qty', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 10, color: AppColors.textSecondary))),
+                    Expanded(flex: 2, child: Text('Price', textAlign: TextAlign.right, style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 10, color: AppColors.textSecondary))),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -163,7 +164,7 @@ class CartReceiptScreen extends ConsumerWidget {
                           flex: 3, 
                           child: Text(
                             item.name, 
-                            style: const TextStyle(fontFamily: 'Microgramma', fontSize: 12, color: Color(0xFF00392F)),
+                            style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: AppColors.textPrimary),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -173,7 +174,7 @@ class CartReceiptScreen extends ConsumerWidget {
                           child: Text(
                             'x${item.quantity}', 
                             textAlign: TextAlign.center, 
-                            style: const TextStyle(fontFamily: 'Microgramma', fontSize: 12, color: Color(0xFF555555)),
+                            style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: AppColors.textSecondary),
                           ),
                         ),
                         Expanded(
@@ -181,7 +182,7 @@ class CartReceiptScreen extends ConsumerWidget {
                           child: Text(
                             '₹${(item.currentPrice * item.quantity).toStringAsFixed(2)}', 
                             textAlign: TextAlign.right, 
-                            style: const TextStyle(fontFamily: 'Microgramma', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF00392F)),
+                            style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                           ),
                         ),
                       ],
@@ -189,7 +190,7 @@ class CartReceiptScreen extends ConsumerWidget {
                   );
                 }),
                 const SizedBox(height: 16),
-                const Divider(color: Color(0xFFEEEEEE)),
+                const Divider(color: AppColors.border),
                 const SizedBox(height: 16),
 
                 // 5. Total
@@ -203,7 +204,7 @@ class CartReceiptScreen extends ConsumerWidget {
                   _buildDetailRow('Coupon (${cartState.appliedCoupon})', '-₹${cartNotifier.discountFreeDelivery.toStringAsFixed(2)}'),
                 ],
                 const SizedBox(height: 12),
-                const Divider(color: Color(0xFFEEEEEE)),
+                const Divider(color: AppColors.border),
                 const SizedBox(height: 12),
               ],
               Row(
@@ -212,19 +213,19 @@ class CartReceiptScreen extends ConsumerWidget {
                   const Text(
                     'Grand Total',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   Text(
                     '₹${(amount ?? cartNotifier.grandTotal).toStringAsFixed(2)}',
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -236,9 +237,9 @@ class CartReceiptScreen extends ConsumerWidget {
                 child: Text(
                   'Thank you for shopping with Obpark!',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
-                    color: Color(0xFFAAAAAA),
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -253,10 +254,10 @@ class CartReceiptScreen extends ConsumerWidget {
     return Text(
       title,
       style: const TextStyle(
-        fontFamily: 'Microgramma',
+        fontFamily: 'HelveticaNeue',
         fontSize: 12,
         fontWeight: FontWeight.bold,
-        color: Color(0xFF888888),
+        color: AppColors.textSecondary,
       ),
     );
   }
@@ -268,18 +269,18 @@ class CartReceiptScreen extends ConsumerWidget {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 12,
-            color: Color(0xFF555555),
+            color: AppColors.textSecondary,
           ),
         ),
         Text(
           value,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
       ],
@@ -291,9 +292,9 @@ class CartReceiptScreen extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FBFB),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,20 +302,20 @@ class CartReceiptScreen extends ConsumerWidget {
           Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 10,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF888888),
+              color: AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 4),
           SelectableText(
             value,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 11,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
               height: 1.3,
             ),
           ),

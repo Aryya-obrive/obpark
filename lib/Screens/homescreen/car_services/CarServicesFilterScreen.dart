@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'FilteredCarServicesScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CarServicesFilterScreen extends StatefulWidget {
   const CarServicesFilterScreen({super.key});
@@ -21,18 +22,18 @@ class _CarServicesFilterScreenState extends State<CarServicesFilterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF00392F),
+        backgroundColor: AppColors.brandPrimary,
         elevation: 0,
         leading: const CustomBackButton(),
         systemOverlayStyle: SystemUiOverlayStyle.light,
         title: const Text(
           'Search & Filters',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
-            color: Colors.white,
+            color: AppColors.brandContrast,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -44,7 +45,7 @@ class _CarServicesFilterScreenState extends State<CarServicesFilterScreen> {
           Container(
             height: 140,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -65,10 +66,10 @@ class _CarServicesFilterScreenState extends State<CarServicesFilterScreen> {
                       const Text(
                         'Quick Filters',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -77,10 +78,10 @@ class _CarServicesFilterScreenState extends State<CarServicesFilterScreen> {
                       const Text(
                         'Filters',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -108,18 +109,22 @@ class _CarServicesFilterScreenState extends State<CarServicesFilterScreen> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.search, color: Color(0xFF9E9E9E), size: 20),
+            const Icon(Icons.search, color: AppColors.textSecondary, size: 20),
             const SizedBox(width: 8),
             const Expanded(
               child: TextField(
                 decoration: InputDecoration(
                   hintText: 'Car service, repair, wash...',
                   hintStyle: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
-                    color: Color(0xFF9E9E9E),
+                    color: AppColors.textSecondary,
                   ),
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  filled: false,
                 ),
               ),
             ),
@@ -161,7 +166,7 @@ class _CarServicesFilterScreenState extends State<CarServicesFilterScreen> {
           children: [
             Icon(
               filter['icon'] as IconData,
-              color: const Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               size: 24,
             ),
             const SizedBox(height: 8),
@@ -171,10 +176,10 @@ class _CarServicesFilterScreenState extends State<CarServicesFilterScreen> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 9,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
           ],
@@ -276,27 +281,27 @@ class _CarServicesFilterScreenState extends State<CarServicesFilterScreen> {
           Text(
             title,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF424242),
+              color: AppColors.textPrimary,
             ),
           ),
           Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, color: const Color(0xFF00A95D), size: 14),
+                Icon(icon, color: AppColors.success, size: 14),
                 const SizedBox(width: 4),
               ],
               DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: value,
-                  icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF00392F), size: 16),
+                  icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.brandContrast, size: 16),
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                   onChanged: onChanged,
                   items: items.map<DropdownMenuItem<String>>((String item) {
@@ -323,17 +328,17 @@ class _CarServicesFilterScreenState extends State<CarServicesFilterScreen> {
           Text(
             title,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF424242),
+              color: AppColors.textPrimary,
             ),
           ),
           Switch(
             value: value,
             onChanged: onChanged,
             activeThumbColor: Colors.white,
-            activeTrackColor: const Color(0xFF00392F),
+            activeTrackColor: AppColors.brandPrimary,
             inactiveThumbColor: Colors.grey.shade400,
             inactiveTrackColor: Colors.grey.shade200,
           ),
@@ -383,10 +388,10 @@ class _CarServicesFilterScreenState extends State<CarServicesFilterScreen> {
                     child: Text(
                       'Clear All',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -405,17 +410,17 @@ class _CarServicesFilterScreenState extends State<CarServicesFilterScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00392F),
+                    color: AppColors.brandPrimary,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Center(
                     child: Text(
                       'Apply Filters',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: AppColors.brandContrast,
                       ),
                     ),
                   ),

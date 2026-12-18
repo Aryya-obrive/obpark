@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'BookMechanicServiceInProgressScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookMechanicConfirmedScreen extends StatelessWidget {
   final String bookingId;
@@ -25,12 +26,12 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
     this.mechanicEta = '25 mins away',
   });
 
-  static const Color primaryDark = Color(0xFF074139);
+  static const Color primaryDark = AppColors.textPrimary;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
@@ -43,13 +44,13 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
                 width: 90,
                 height: 90,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF26A69A),
+                  color: AppColors.brandPrimary,
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
                   child: Icon(
                     Icons.check_rounded,
-                    color: Colors.white,
+                    color: AppColors.brandContrast,
                     size: 56,
                   ),
                 ),
@@ -62,7 +63,7 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
                 'Booking Confirmed!',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                   color: primaryDark,
@@ -107,7 +108,7 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
                         Text(
                           selectedDate,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                             color: primaryDark,
@@ -140,7 +141,7 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
                         Text(
                           bookingId,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 13.5,
                             fontWeight: FontWeight.bold,
                             color: primaryDark,
@@ -165,7 +166,7 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
                         Text(
                           serviceTitle,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 13.5,
                             fontWeight: FontWeight.bold,
                             color: primaryDark,
@@ -238,7 +239,7 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
                           Text(
                             mechanicName,
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: primaryDark,
@@ -321,14 +322,14 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
                   height: 52,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                      colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     ),
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF1A817F).withOpacity(0.3),
+                        color: AppColors.brandPrimary.withOpacity(0.3),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -338,10 +339,10 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
                     child: Text(
                       'View Booking',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: AppColors.brandContrast,
                       ),
                     ),
                   ),

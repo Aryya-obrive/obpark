@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'ParkingPaymentSuccessScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ParkingPaymentScreen extends StatefulWidget {
   final int totalAmount;
@@ -37,32 +38,25 @@ class _ParkingPaymentScreenState extends State<ParkingPaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: Colors.black),
+          child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
               onPressed: () => Navigator.pop(context),
             ),
-          ),
         ),
         title: const Text(
           'Payment Method',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF074139),
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
@@ -92,12 +86,12 @@ class _ParkingPaymentScreenState extends State<ParkingPaymentScreen> {
               const SizedBox(height: 24),
               _buildSectionTitle('Wallet'),
               const SizedBox(height: 12),
-              _buildPaymentOption('Wallet', Icons.account_balance_wallet, const Color(0xFF074139)),
+              _buildPaymentOption('Wallet', Icons.account_balance_wallet, AppColors.brandPrimary),
 
               const SizedBox(height: 24),
               _buildSectionTitle('Credit & Debit Card'),
               const SizedBox(height: 12),
-              _buildPaymentOption('Add Card', Icons.credit_card, const Color(0xFF074139)),
+              _buildPaymentOption('Add Card', Icons.credit_card, AppColors.brandPrimary),
 
               const SizedBox(height: 24),
               _buildSectionTitle('More Payment Option'),
@@ -144,7 +138,7 @@ class _ParkingPaymentScreenState extends State<ParkingPaymentScreen> {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF074139),
+                    backgroundColor: AppColors.brandPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
@@ -153,10 +147,10 @@ class _ParkingPaymentScreenState extends State<ParkingPaymentScreen> {
                   child: Text(
                     'Pay ₹${widget.totalAmount}',
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -173,10 +167,10 @@ class _ParkingPaymentScreenState extends State<ParkingPaymentScreen> {
     return Text(
       title,
       style: const TextStyle(
-        fontFamily: 'Microgramma', // Or 'Inter' based on the screenshot, it looks like a clean sans-serif like Microgramma
+        fontFamily: 'HelveticaNeue', // Or 'Inter' based on the screenshot, it looks like a clean sans-serif like Microgramma
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: Color(0xFF074139), // Dark green color matching screenshot
+        color: AppColors.textPrimary, // Dark green color matching screenshot
       ),
     );
   }
@@ -203,7 +197,7 @@ class _ParkingPaymentScreenState extends State<ParkingPaymentScreen> {
               child: Text(
                 name,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                   color: Colors.grey,
@@ -216,7 +210,7 @@ class _ParkingPaymentScreenState extends State<ParkingPaymentScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF074139) : Colors.grey.shade300,
+                  color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
                   width: isSelected ? 6 : 1,
                 ),
               ),
@@ -245,7 +239,7 @@ class _ParkingPaymentScreenState extends State<ParkingPaymentScreen> {
               child: Text(
                 name,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                   color: Colors.grey,
@@ -258,7 +252,7 @@ class _ParkingPaymentScreenState extends State<ParkingPaymentScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF074139) : Colors.grey.shade300,
+                  color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
                   width: isSelected ? 6 : 1,
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'ParkingPaymentScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookingDurationScreen extends StatefulWidget {
   final String selectedSpot;
@@ -39,26 +40,18 @@ class _BookingDurationScreenState extends State<BookingDurationScreen> {
         centerTitle: true,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new,
-                  size: 16, color: Colors.black),
+          child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
               onPressed: () => Navigator.pop(context),
             ),
-          ),
         ),
         title: const Text(
           'Booking',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF074139),
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
@@ -86,10 +79,10 @@ class _BookingDurationScreenState extends State<BookingDurationScreen> {
             const Text(
               'How Long Do you Stay?',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF074139),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 24),
@@ -118,9 +111,9 @@ class _BookingDurationScreenState extends State<BookingDurationScreen> {
                           const Text(
                             'Parking Details',
                             style: TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 16,
-                              color: Color(0xFF333333),
+                              color: AppColors.textPrimary,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -162,7 +155,7 @@ class _BookingDurationScreenState extends State<BookingDurationScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                           ),
@@ -181,14 +174,14 @@ class _BookingDurationScreenState extends State<BookingDurationScreen> {
                             Text(
                               'Next',
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppColors.brandContrast,
                               ),
                             ),
                             SizedBox(width: 8),
-                            Icon(Icons.arrow_forward, color: Colors.white),
+                            Icon(Icons.arrow_forward, color: AppColors.brandContrast),
                           ],
                         ),
                       ),
@@ -219,7 +212,7 @@ class _BookingDurationScreenState extends State<BookingDurationScreen> {
           Text(
             title,
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               color: Colors.grey,
               fontWeight: FontWeight.w500,
@@ -229,9 +222,9 @@ class _BookingDurationScreenState extends State<BookingDurationScreen> {
           Text(
             value,
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
-              color: Color(0xFF333333),
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -246,7 +239,7 @@ class _BookingDurationScreenState extends State<BookingDurationScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF074139),
+        color: AppColors.brandPrimary,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -255,9 +248,9 @@ class _BookingDurationScreenState extends State<BookingDurationScreen> {
           const Text(
             'Total',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 13,
-              color: Colors.white70,
+              color: AppColors.brandContrast,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -265,9 +258,9 @@ class _BookingDurationScreenState extends State<BookingDurationScreen> {
           Text(
             '₹${_selectedHours * _ratePerHour}',
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 22,
-              color: Colors.white,
+              color: AppColors.brandContrast,
               fontWeight: FontWeight.w900,
             ),
           ),
@@ -352,10 +345,10 @@ class DialPainter extends CustomPainter {
       textPainter.text = TextSpan(
         text: '$i',
         style: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'HelveticaNeue',
           fontSize: isSelected ? 24 : 16,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-          color: isSelected ? const Color(0xFF074139) : Colors.grey.shade600,
+          color: isSelected ? AppColors.brandPrimary : Colors.grey.shade600,
         ),
       );
       textPainter.layout();
@@ -368,10 +361,10 @@ class DialPainter extends CustomPainter {
       textPainter.text = TextSpan(
         text: i == 1 ? 'Hour' : 'Hours',
         style: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'HelveticaNeue',
           fontSize: 11,
           fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
-          color: isSelected ? const Color(0xFF074139) : Colors.grey.shade400,
+          color: isSelected ? AppColors.brandPrimary : Colors.grey.shade400,
         ),
       );
       textPainter.layout();
@@ -383,7 +376,7 @@ class DialPainter extends CustomPainter {
 
     // Draw the fixed dark green arrow pointing at the selected hour
     final Paint arrowPaint = Paint()
-      ..color = const Color(0xFF074139)
+      ..color = AppColors.brandPrimary
       ..style = PaintingStyle.fill;
       
     double arrowRadians = math.pi; // 180 degrees (center left)

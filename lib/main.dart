@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'core/theme/app_theme.dart';
 import 'firebase_options.dart';
 import 'Screens/splash/SplashScreen.dart';
 import 'services/notification_service.dart';
@@ -41,15 +42,7 @@ class MyApp extends StatelessWidget {
       navigatorKey: NotificationService.navigatorKey,
       title: 'OBPARK',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        fontFamily: 'Michroma',
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        timePickerTheme: const TimePickerThemeData(
-          hourMinuteTextStyle: TextStyle(
-            fontSize: 36, // Reduced to prevent text wrap with wide Michroma font
-          ),
-        ),
-      ),
+      theme: AppTheme.lightTheme,
       builder: (context, child) {
         return child!;
       },

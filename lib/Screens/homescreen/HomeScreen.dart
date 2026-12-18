@@ -1,11 +1,11 @@
 import 'dart:async';
+import 'dart:ui';
 import 'parking/NearbyParkingScreen.dart';
 import 'pucc/PuccScreen.dart';
 import 'challan/ChallanScreen.dart' as challan;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lottie/lottie.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
@@ -37,7 +37,10 @@ import '../../services/notification_socket_service.dart';
 import '../../data/services/api_client.dart';
 import '../../providers/notification_provider.dart';
 import '../../widgets/ActiveDriverTripBanner.dart';
+import '../../widgets/obpark_loader.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 
 class ObparkHomeScreen extends ConsumerStatefulWidget {
   const ObparkHomeScreen({super.key});
@@ -53,7 +56,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
   final List<bool> _loadedScreens = [true, false, false, false, false];
   final GlobalKey<StoreScreenState> _storeScreenKey = GlobalKey<StoreScreenState>();
   late ScrollController _scrollController;
-  double _scrollOffset = 0.0;
+  final ValueNotifier<double> _scrollOffsetNotifier = ValueNotifier<double>(0.0);
   StreamSubscription<void>? _notifHistorySub;
   StreamSubscription<Map<String, dynamic>>? _notifAlertSub;
 
@@ -219,7 +222,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
   }
 
   Widget _buildSearchResultsOverlay(double shrinkPercent) {
-    final topOffset = (128.0 - (48.0 * shrinkPercent)).clamp(76.0, 128.0);
+    final topOffset = MediaQuery.of(context).padding.top + (128.0 - (48.0 * shrinkPercent)).clamp(76.0, 128.0);
     final matches = _matchingServices(_searchQuery);
     return Positioned(
       top: topOffset,
@@ -233,7 +236,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
           constraints: const BoxConstraints(maxHeight: 320),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE1EAE8)),
+            border: Border.all(color: AppColors.border),
           ),
           child: _isListening && _searchQuery.trim().isEmpty
               ? const Padding(
@@ -245,7 +248,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                       Expanded(
                         child: Text(
                           'Listening... try "Book driver", "PUC", or "Parking"',
-                          style: TextStyle(fontSize: 13, color: Color(0xFF00392F)),
+                          style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
                         ),
                       ),
                     ],
@@ -253,14 +256,14 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                 )
               : matches.isEmpty
                   ? ListTile(
-                      leading: const Icon(Icons.local_parking_rounded, color: Color(0xFF00392F)),
+                      leading: const Icon(Icons.local_parking_rounded, color: AppColors.brandContrast),
                       title: Text(
                         'Search parking near "${_searchQuery.trim()}"',
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       subtitle: const Text(
@@ -279,7 +282,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                       shrinkWrap: true,
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       itemCount: matches.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF0F4F3)),
+                      separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.border),
                       itemBuilder: (context, index) {
                         final item = matches[index];
                         return ListTile(
@@ -287,18 +290,18 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE8F7F0),
+                              color: AppColors.secondarySurface,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: Icon(item.icon, color: const Color(0xFF00392F), size: 20),
+                            child: Icon(item.icon, color: AppColors.brandContrast, size: 20),
                           ),
                           title: Text(
                             item.title,
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF00392F),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           subtitle: Text(
@@ -387,9 +390,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
     _scrollController = ScrollController();
     _scrollController.addListener(() {
       if (mounted) {
-        setState(() {
-          _scrollOffset = _scrollController.offset;
-        });
+        _scrollOffsetNotifier.value = _scrollController.offset;
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -564,6 +565,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
     _searchController.dispose();
     _searchFocusNode.dispose();
     _scrollController.dispose();
+    _scrollOffsetNotifier.dispose();
     super.dispose();
   }
 
@@ -579,85 +581,118 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
           _setSelectedIndex(0);
         }
       },
-      child: Scaffold(
-        backgroundColor: Colors.white,
+      child: ObparkNavScope(
+        isNavVisible: true,
+        child: Scaffold(
+          backgroundColor: AppColors.background,
+          extendBody: true,
         body: Stack(
           children: [
-            IndexedStack(
-          index: _selectedIndex,
-          children: [
-            _buildHomeContent(),
-            _loadedScreens[1]
-                ? NavigationScreen(onBackPressed: () {
-                    _setSelectedIndex(0);
-                  })
-                : const SizedBox.shrink(),
-            const SizedBox(), // QR Scanner (index 2) pushes a new screen
-            _loadedScreens[3]
-                ? StoreScreen(
-                    key: _storeScreenKey,
-                    onBackPressed: () {
-                      _setSelectedIndex(0);
-                    },
-                  )
-                : const SizedBox.shrink(),
-            _loadedScreens[4]
-                ? MyBookingsScreen(onBackPressed: () {
-                    _setSelectedIndex(0);
-                  })
-                : const SizedBox.shrink(),
-          ],
-        ),
-            const Positioned(
+            TweenAnimationBuilder<double>(
+              key: ValueKey<int>(_selectedIndex),
+              tween: Tween<double>(begin: 0.90, end: 1.0),
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              builder: (context, opacity, child) => Opacity(opacity: opacity, child: child!),
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: [
+                  RepaintBoundary(child: _buildHomeContent()),
+                  RepaintBoundary(
+                    child: _loadedScreens[1]
+                        ? NavigationScreen(onBackPressed: () {
+                            _setSelectedIndex(0);
+                          })
+                        : const SizedBox.shrink(),
+                  ),
+                  const SizedBox(), // QR Scanner (index 2) pushes a new screen
+                  RepaintBoundary(
+                    child: _loadedScreens[3]
+                        ? StoreScreen(
+                            key: _storeScreenKey,
+                            onBackPressed: () {
+                              _setSelectedIndex(0);
+                            },
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                  RepaintBoundary(
+                    child: _loadedScreens[4]
+                        ? MyBookingsScreen(onBackPressed: () {
+                            _setSelectedIndex(0);
+                          })
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            ),
+            Positioned(
               left: 12,
               right: 12,
-              bottom: 10,
-              child: ActiveDriverTripBanner(),
+              bottom: MediaQuery.of(context).padding.bottom + 84,
+              child: const ActiveDriverTripBanner(),
             ),
           ],
         ),
         bottomNavigationBar: _buildBottomNav(),
+        ),
       ),
     );
   }
 
   Widget _buildHomeContent() {
-    final double rawPercent = (_scrollOffset / 120.0).clamp(0.0, 1.0);
-    final double shrinkPercent = Curves.easeInOut.transform(rawPercent);
+    final double topInset = MediaQuery.of(context).padding.top;
     final userState = ref.watch(userProvider);
-    return SafeArea(
-      child: SizedBox.expand(
-        child: Stack(
-          children: [
-            // Scrollable Content
-            Positioned.fill(
-              child: RefreshIndicator(
-                displacement: 130.0,
-                color: const Color(0xFF1A817F),
-                onRefresh: () async {
-                  await ref.read(userProvider.notifier).fetchProfile();
+    return SizedBox.expand(
+      child: Stack(
+        children: [
+          // Top Background Backdrop
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: topInset + 160,
+            child: Container(color: AppColors.background),
+          ),
+          // Scrollable Content
+          Positioned.fill(
+            child: RefreshIndicator(
+              displacement: topInset + 130.0,
+              color: AppColors.brandContrast,
+              onRefresh: () async {
+                await ref.read(userProvider.notifier).fetchProfile();
+              },
+              child: NotificationListener<ScrollMetricsNotification>(
+                onNotification: (notification) {
+                  final current = notification.metrics.pixels;
+                  if ((current - _scrollOffsetNotifier.value).abs() > 0.5) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted && _scrollController.hasClients) {
+                        _scrollOffsetNotifier.value = _scrollController.offset;
+                      }
+                    });
+                  }
+                  return false;
                 },
-                child: NotificationListener<ScrollMetricsNotification>(
-                  onNotification: (notification) {
-                    final current = notification.metrics.pixels;
-                    if ((current - _scrollOffset).abs() > 0.5) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted && _scrollController.hasClients) {
-                          setState(() {
-                            _scrollOffset = _scrollController.offset;
-                          });
-                        }
-                      });
-                    }
-                    return false;
-                  },
-                  child: SingleChildScrollView(
-                    controller: _scrollController,
-                    physics: const AlwaysScrollableScrollPhysics(),
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 128), // Spacer for floating header + search bar
+                      SizedBox(height: topInset + 122), // Spacer for floating header + search bar
+
+                      // Rounded Top Sheet over #D5E24A Header
+                      Container(
+                        width: double.infinity,
+                        decoration: const BoxDecoration(
+                          color: AppColors.background,
+                          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                        ),
+                        padding: const EdgeInsets.only(top: 18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
 
                       // 4-Banner Auto-Scrolling Hero Carousel
                       Padding(
@@ -669,7 +704,9 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                             child: PageView.builder(
                               controller: _pageController,
                               onPageChanged: (int page) {
-                                _currentPage = page;
+                                setState(() {
+                                  _currentPage = page;
+                                });
                               },
                               itemBuilder: (context, index) {
                                 final bannerIndex =
@@ -680,6 +717,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                   child: Image.asset(
                                     _heroBanners[bannerIndex],
                                     fit: BoxFit.cover,
+                                    cacheWidth: 960,
                                   ),
                                 );
                               },
@@ -688,7 +726,30 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                         ),
                       ),
 
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 10),
+
+                      // Hero Banner Page Indicators
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(_heroBanners.length, (i) {
+                          final activeIdx =
+                              (_currentPage % _heroBanners.length + _heroBanners.length) %
+                                  _heroBanners.length;
+                          final isActive = i == activeIdx;
+                          return AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            width: isActive ? 18 : 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: isActive ? AppColors.brandContrast : AppColors.border,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          );
+                        }),
+                      ),
+
+                      const SizedBox(height: 20),
 
                     // Vehicle Services
                     const Padding(
@@ -696,10 +757,10 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                       child: Text(
                         'Vehicle Services',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1A1A1A),
+                          color: AppColors.textPrimary,
                           letterSpacing: 0.2,
                         ),
                       ),
@@ -709,141 +770,292 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
 
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                      child: AnimatedSize(
+                      child: RepaintBoundary(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(22),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.62),
+                                    AppColors.secondarySurface.withValues(alpha: 0.48),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(22),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.78),
+                                  width: 1.2,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.brandContrast.withValues(alpha: 0.06),
+                                    blurRadius: 18,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ],
+                              ),
+                              child: AnimatedSize(
                         duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
+                        curve: Curves.easeOutCubic,
                         alignment: Alignment.topCenter,
-                        child: GridView.count(
-                          padding: EdgeInsets.zero,
-                          crossAxisCount: 4,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          mainAxisSpacing: 16,
-                          crossAxisSpacing: 16,
-                          childAspectRatio: 1.06,
+                        child: Column(
                           children: [
-                            _buildPngServiceItem(
-                              'assets/images/listed_services_new/echallan.png',
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const challan.ChallanScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                            _buildPngServiceItem(
-                              'assets/images/listed_services_new/puc.png',
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const PuccScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                            _buildPngServiceItem(
-                              'assets/images/listed_services_new/fastag.png',
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const FastagScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                            _buildPngServiceItem(
-                              'assets/images/listed_services_new/store.png',
-                              onTap: () {
-                                _setSelectedIndex(3);
-                              },
-                            ),
-                            _buildPngServiceItem(
-                              'assets/images/listed_services_new/vehicleDetails.png',
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const VehicleOwnerEntryScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                            _buildPngServiceItem(
-                              'assets/images/listed_services_new/bookDriver.png',
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const BookDriverTripTypeScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                            _buildPngServiceItem(
-                              'assets/images/listed_services_new/bookMechanic.png',
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const BookMechanicScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                            if (!_isServicesExpanded)
-                              _buildPngServiceItem(
-                                'assets/images/listed_services_new/viewAll.png',
-                                onTap: () {
-                                  setState(() {
-                                    _isServicesExpanded = true;
-                                  });
-                                },
-                              )
-                            else ...[
-                              _buildPngServiceItem(
-                                'assets/images/listed_services_new/carInsurance.png',
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => const InsuranceScreen(),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: AspectRatio(
+                                    aspectRatio: 0.92,
+                                    child: _buildPngServiceItem(
+                                      'assets/images/service section/echallan.png',
+                                      label: 'E - Challan',
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => const challan.ChallanScreen(),
+                                          ),
+                                        );
+                                      },
                                     ),
-                                  );
-                                },
-                              ),
-                              _buildPngServiceItem(
-                                'assets/images/listed_services_new/carLoan.png',
-                                onTap: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Coming Soon')),
-                                  );
-                                },
-                              ),
-                              _buildPngServiceItem(
-                                'assets/images/listed_services_new/evStation.png',
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => const EvStationFinderScreen(),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: AspectRatio(
+                                    aspectRatio: 0.92,
+                                    child: _buildPngServiceItem(
+                                      'assets/images/service section/Check_PUC_vector_icon_95ceff92.png',
+                                      label: 'Check PUC',
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => const PuccScreen(),
+                                          ),
+                                        );
+                                      },
                                     ),
-                                  );
-                                },
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: AspectRatio(
+                                    aspectRatio: 0.92,
+                                    child: _buildPngServiceItem(
+                                      'assets/images/service section/FASTag_icon_on_white_background_48899fa7.png',
+                                      label: 'FASTag',
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => const FastagScreen(),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: AspectRatio(
+                                    aspectRatio: 0.92,
+                                    child: _buildPngServiceItem(
+                                      'assets/images/service section/Shop_icon_vector_graphic_7547ab58.png',
+                                      label: 'Store',
+                                      onTap: () {
+                                        _setSelectedIndex(3);
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: AspectRatio(
+                                    aspectRatio: 0.92,
+                                    child: _buildPngServiceItem(
+                                      'assets/images/service section/Vehicle_details_icon_design_0f13d8ba.png',
+                                      label: 'Vehicle Details',
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => const VehicleOwnerEntryScreen(),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: AspectRatio(
+                                    aspectRatio: 0.92,
+                                    child: _buildPngServiceItem(
+                                      'assets/images/service section/Book_driver_icon_765156c6.png',
+                                      label: 'Book Driver',
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => const BookDriverTripTypeScreen(),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: AspectRatio(
+                                    aspectRatio: 0.92,
+                                    child: _buildPngServiceItem(
+                                      'assets/images/service section/Book_mechanic_vector_icon_a940fbb5.png',
+                                      label: 'Book Mechanic',
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => const BookMechanicScreen(),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: AspectRatio(
+                                    aspectRatio: 0.92,
+                                    child: AnimatedSwitcher(
+                                      duration: const Duration(milliseconds: 240),
+                                      switchInCurve: Curves.easeOutCubic,
+                                      switchOutCurve: Curves.easeInCubic,
+                                      transitionBuilder: (child, animation) => FadeTransition(
+                                        opacity: animation,
+                                        child: ScaleTransition(
+                                          scale: Tween<double>(begin: 0.92, end: 1.0).animate(animation),
+                                          child: child,
+                                        ),
+                                      ),
+                                      child: _isServicesExpanded
+                                          ? KeyedSubtree(
+                                              key: const ValueKey('insurance_tile'),
+                                              child: _buildPngServiceItem(
+                                                'assets/images/service section/Car_insurance_icon_vector_dba196ff.png',
+                                                label: 'Car Insurance',
+                                                onTap: () {
+                                                  Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                      builder: (context) => const InsuranceScreen(),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            )
+                                          : KeyedSubtree(
+                                              key: const ValueKey('view_all_tile'),
+                                              child: _buildPngServiceItem(
+                                                'assets/images/service section/view more.png',
+                                                label: 'View All',
+                                                onTap: () {
+                                                  setState(() {
+                                                    _isServicesExpanded = true;
+                                                  });
+                                                },
+                                              ),
+                                            ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 280),
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              transitionBuilder: (child, animation) => SizeTransition(
+                                sizeFactor: animation,
+                                axisAlignment: -1.0,
+                                child: FadeTransition(
+                                  opacity: animation,
+                                  child: child,
+                                ),
                               ),
-                              _buildPngServiceItem(
-                                'assets/images/listed_services_new/viewLess.png',
-                                onTap: () {
-                                  setState(() {
-                                    _isServicesExpanded = false;
-                                  });
-                                },
-                              ),
-                            ],
+                              child: _isServicesExpanded
+                                  ? Padding(
+                                      key: const ValueKey('expanded_row'),
+                                      padding: const EdgeInsets.only(top: 12.0),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: AspectRatio(
+                                              aspectRatio: 0.92,
+                                              child: _buildPngServiceItem(
+                                                'assets/images/service section/Car_loan_icon_design_45d199d5.png',
+                                                label: 'Car Loan',
+                                                onTap: () {
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    const SnackBar(content: Text('Coming Soon')),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: AspectRatio(
+                                              aspectRatio: 0.92,
+                                              child: _buildPngServiceItem(
+                                                'assets/images/service section/ev station.png',
+                                                label: 'EV Stations',
+                                                onTap: () {
+                                                  Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                      builder: (context) => const EvStationFinderScreen(),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: AspectRatio(
+                                              aspectRatio: 0.92,
+                                              child: _buildPngServiceItem(
+                                                'assets/images/service section/Minimalist_view_less_icon_3fa4fd33.png',
+                                                label: 'View Less',
+                                                onTap: () {
+                                                  setState(() {
+                                                    _isServicesExpanded = false;
+                                                  });
+                                                },
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          const Expanded(child: SizedBox.shrink()),
+                                        ],
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(key: ValueKey('collapsed_row')),
+                            ),
                           ],
+                        ),
+                      ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -867,27 +1079,27 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                           height: 50,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF1A817F), Color(0xFF45B9A4)],
+                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                               begin: Alignment.centerLeft,
                               end: Alignment.centerRight,
                             ),
                             borderRadius: BorderRadius.circular(10),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF1A817F).withValues(alpha: 0.22),
+                                color: AppColors.brandPrimary.withValues(alpha: 0.22),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
                             ],
                           ),
-                          child: const Center(
+                              child: const Center(
                             child: Text(
                               'Pre-Book Your Parking',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                                color: AppColors.brandContrast,
                                 letterSpacing: 0.3,
                               ),
                             ),
@@ -904,10 +1116,10 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                       child: Text(
                         'OBPARK LOCATION',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF074139),
+                          color: AppColors.textPrimary,
                           letterSpacing: 0.3,
                         ),
                       ),
@@ -931,6 +1143,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                   Image.asset(
                                     'assets/images/obparklocation.jpg',
                                     fit: BoxFit.cover,
+                                    cacheWidth: 960,
                                   ),
                                   Container(
                                     decoration: BoxDecoration(
@@ -952,7 +1165,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFC3EAD3),
+                                        color: AppColors.secondarySurface,
                                         borderRadius: BorderRadius.circular(16),
                                       ),
                                       child: Row(
@@ -961,7 +1174,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                             width: 8,
                                             height: 8,
                                             decoration: const BoxDecoration(
-                                              color: Color(0xFF46B01D),
+                                              color: AppColors.success,
                                               shape: BoxShape.circle,
                                             ),
                                           ),
@@ -969,10 +1182,10 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                           const Text(
                                             'Available',
                                             style: TextStyle(
-                                              fontFamily: 'Microgramma',
+                                              fontFamily: 'HelveticaNeue',
                                               fontSize: 10,
                                               fontWeight: FontWeight.w500,
-                                              color: Color(0xFF1A1A1A),
+                                              color: AppColors.textPrimary,
                                             ),
                                           ),
                                         ],
@@ -1002,7 +1215,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                                       'The Vehicle Park',
                                                       overflow: TextOverflow.ellipsis,
                                                       style: TextStyle(
-                                                        fontFamily: 'Microgramma',
+                                                        fontFamily: 'HelveticaNeue',
                                                         fontSize: 14,
                                                         fontWeight: FontWeight.w500,
                                                         color: Colors.white,
@@ -1014,7 +1227,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                                     width: 4,
                                                     height: 4,
                                                     decoration: const BoxDecoration(
-                                                      color: Color(0xFFD9D9D9),
+                                                      color: AppColors.border,
                                                       shape: BoxShape.circle,
                                                     ),
                                                   ),
@@ -1022,7 +1235,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                                   const Text(
                                                     '1.0 kms far',
                                                     style: TextStyle(
-                                                      fontFamily: 'Microgramma',
+                                                      fontFamily: 'HelveticaNeue',
                                                       fontSize: 12,
                                                       fontWeight: FontWeight.w400,
                                                       color: Colors.white,
@@ -1039,7 +1252,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                                   Text(
                                                     '200 /hr',
                                                     style: TextStyle(
-                                                      fontFamily: 'Microgramma',
+                                                      fontFamily: 'HelveticaNeue',
                                                       fontSize: 14,
                                                       fontWeight: FontWeight.w400,
                                                       color: Colors.white,
@@ -1063,7 +1276,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                                     Text(
                                                       'Coming Soon!',
                                                       style: TextStyle(
-                                                        fontFamily: 'Microgramma',
+                                                        fontFamily: 'HelveticaNeue',
                                                         fontSize: 13,
                                                         fontWeight: FontWeight.w600,
                                                         color: Colors.white,
@@ -1071,7 +1284,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                                     ),
                                                   ],
                                                 ),
-                                                backgroundColor: const Color(0xFF00392F),
+                                                backgroundColor: AppColors.darkBackground,
                                                 behavior: SnackBarBehavior.floating,
                                                 shape: RoundedRectangleBorder(
                                                   borderRadius: BorderRadius.circular(12),
@@ -1083,16 +1296,16 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                                             decoration: BoxDecoration(
-                                              color: Colors.white,
+                                              color: AppColors.brandPrimary,
                                               borderRadius: BorderRadius.circular(16),
                                             ),
                                             child: const Text(
                                               'Book Now',
                                               style: TextStyle(
-                                                fontFamily: 'Microgramma',
+                                                fontFamily: 'HelveticaNeue',
                                                 fontSize: 12,
-                                                fontWeight: FontWeight.w600,
-                                                color: Color(0xFF003921),
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.brandContrast,
                                               ),
                                             ),
                                           ),
@@ -1108,7 +1321,10 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 32),
+                    SizedBox(height: MediaQuery.of(context).padding.bottom + 96),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -1119,48 +1335,68 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
             top: 0,
             left: 0,
             right: 0,
-            child: _buildAnimatedHeader(shrinkPercent),
+            child: ValueListenableBuilder<double>(
+              valueListenable: _scrollOffsetNotifier,
+              builder: (context, offset, _) {
+                final double rawPercent = (offset / 120.0).clamp(0.0, 1.0);
+                final double shrinkPercent = Curves.easeInOut.transform(rawPercent);
+                return _buildAnimatedHeader(shrinkPercent);
+              },
+            ),
           ),
           if (_searchQuery.trim().isNotEmpty || _isListening)
-            _buildSearchResultsOverlay(shrinkPercent),
-          if (userState.isLoading && userState.user.id.isEmpty)
-            Positioned.fill(
-              child: Container(
-                color: Colors.white,
-                child: Center(
-                  child: Lottie.asset(
-                    'assets/images/loading.json',
-                    width: 150,
-                    height: 150,
+            ValueListenableBuilder<double>(
+              valueListenable: _scrollOffsetNotifier,
+              builder: (context, offset, _) {
+                final double rawPercent = (offset / 120.0).clamp(0.0, 1.0);
+                final double shrinkPercent = Curves.easeInOut.transform(rawPercent);
+                return _buildSearchResultsOverlay(shrinkPercent);
+              },
+            ),
+          Positioned.fill(
+            child: IgnorePointer(
+              ignoring: !(userState.isLoading && userState.user.id.isEmpty),
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeOutCubic,
+                opacity: (userState.isLoading && userState.user.id.isEmpty) ? 1.0 : 0.0,
+                child: Container(
+                  color: AppColors.background,
+                  child: const ObparkLoader(
+                    size: 110,
+                    message: 'Loading your dashboard...',
                   ),
                 ),
               ),
             ),
+          ),
         ],
       ),
-    ),
     );
   }
 
   Widget _buildAnimatedHeader(double shrinkPercent) {
     final userState = ref.watch(userProvider);
     final profileImage = userState.profileImage;
+    final double topInset = MediaQuery.of(context).padding.top;
 
-    final double headerHeight = 132.0 - (56.0 * shrinkPercent);
+    final double headerHeight = topInset + 122.0 - (56.0 * shrinkPercent);
     final double topMenuOpacity = 1.0 - shrinkPercent;
     final double topMenuHeight = 56.0 * (1.0 - shrinkPercent);
     final double searchBarPaddingHorizontal = 16.0 + (12.0 * shrinkPercent);
     final double searchBarHeight = 48.0 - (6.0 * shrinkPercent);
 
-    return Container(
-      height: headerHeight,
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-      ),
-      child: SingleChildScrollView(
-        physics: const NeverScrollableScrollPhysics(),
-        child: Column(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          height: headerHeight,
+          width: double.infinity,
+          padding: EdgeInsets.only(top: topInset),
+          color: AppColors.background,
+          child: SingleChildScrollView(
+            physics: const NeverScrollableScrollPhysics(),
+            child: Column(
           children: [
             // Top Menu Row
             Opacity(
@@ -1183,7 +1419,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                           fit: BoxFit.contain,
                           alignment: Alignment.centerLeft,
                           colorFilter: const ColorFilter.mode(
-                            Color(0xFF1A817F),
+                            AppColors.brandContrast,
                             BlendMode.srcIn,
                           ),
                         ),
@@ -1199,7 +1435,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                             },
                             child: const Icon(
                               Icons.notifications_none,
-                              color: Color(0xFF00392F),
+                              color: AppColors.brandContrast,
                               size: 28,
                             ),
                           ),
@@ -1215,9 +1451,9 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFEAF8F5),
+                                color: AppColors.secondarySurface,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: const Color(0xFFCCE4DF), width: 1.0),
+                                border: Border.all(color: AppColors.border, width: 1.0),
                               ),
                               child: Stack(
                                 fit: StackFit.expand,
@@ -1226,10 +1462,10 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                     child: Text(
                                       userState.name.isNotEmpty ? userState.name[0].toUpperCase() : "?",
                                       style: const TextStyle(
-                                        fontFamily: 'Microgramma',
+                                        fontFamily: 'HelveticaNeue',
                                         fontSize: 16,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF00392F),
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
                                   ),
@@ -1238,12 +1474,14 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                         ? Image.file(
                                             profileImage,
                                             fit: BoxFit.cover,
+                                            cacheWidth: 160,
                                             errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                                           )
                                         : (userState.user.profilePhoto.isNotEmpty
                                             ? Image.network(
                                                 userState.user.profilePhoto,
                                                 fit: BoxFit.cover,
+                                                cacheWidth: 160,
                                                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                                               )
                                             : const SizedBox.shrink()),
@@ -1266,14 +1504,13 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
               child: Container(
                 height: searchBarHeight,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFAFAFA),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFE1EAE8)),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(24),
                   boxShadow: shrinkPercent < 0.5
                       ? [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.05),
-                            blurRadius: 4,
+                            color: Colors.black.withValues(alpha: 0.06),
+                            blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
                         ]
@@ -1284,7 +1521,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                   children: [
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12.0),
-                      child: Icon(Icons.search, color: Color(0xFFA2A2A2), size: 20),
+                      child: Icon(Icons.search, color: AppColors.textSecondary, size: 20),
                     ),
                     Expanded(
                       child: Center(
@@ -1293,7 +1530,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                           focusNode: _searchFocusNode,
                           textAlignVertical: TextAlignVertical.center,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 13,
                             fontWeight: FontWeight.w400,
                             color: Colors.black87,
@@ -1320,12 +1557,16 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                 ? 'Listening... say a service'
                                 : 'Search driver, mechanic, PUC, parking...',
                             hintStyle: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 12.5,
                               fontWeight: FontWeight.w400,
-                              color: _isListening ? const Color(0xFF00392F) : const Color(0xFF757575),
+                              color: _isListening ? AppColors.brandContrast : AppColors.textSecondary,
                             ),
                             border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            filled: false,
                             isCollapsed: true,
                           ),
                         ),
@@ -1333,7 +1574,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                     ),
                     if (_searchQuery.isNotEmpty)
                       IconButton(
-                        icon: const Icon(Icons.close, color: Color(0xFF757575), size: 18),
+                        icon: const Icon(Icons.close, color: AppColors.textSecondary, size: 18),
                         onPressed: _clearSearch,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -1354,7 +1595,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                               : null,
                           child: Icon(
                             _isListening ? Icons.mic : Icons.mic_none,
-                            color: _isListening ? Colors.red : const Color(0xFF616161),
+                            color: _isListening ? Colors.red : AppColors.textSecondary,
                             size: 20,
                           ),
                         ),
@@ -1367,40 +1608,200 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
           ],
         ),
       ),
+    ),
+      ],
     );
   }
 
   Widget _buildBottomNav() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(top: BorderSide(color: Color(0xFFBDBDBD), width: 0.5)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 4,
-            offset: const Offset(0, -2),
+    return ValueListenableBuilder<double>(
+      valueListenable: navMorphProgress,
+      builder: (context, t, child) {
+        final double opacity = (1.0 - t * 3.5).clamp(0.0, 1.0);
+        return IgnorePointer(
+          ignoring: t > 0.05,
+          child: Opacity(
+            opacity: opacity,
+            child: child,
           ),
-        ],
-      ),
+        );
+      },
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 60,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _buildFlutterNavItem(Icons.home_filled, 'Home', 0),
-              _buildFlutterNavItem(
-                Icons.navigation_outlined,
-                'Navigate',
-                1,
-                selectedIcon: Icons.navigation,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+          child: RepaintBoundary(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                child: Container(
+                  height: 66,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.80),
+                        Colors.white.withValues(alpha: 0.58),
+                        const Color(0xFFEAF2EF).withValues(alpha: 0.68),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.88),
+                      width: 1.3,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.textPrimary.withValues(alpha: 0.08),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final double slotWidth = constraints.maxWidth / 5;
+                      final int activeSlot = _selectedIndex == 2 ? 0 : _selectedIndex;
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          AnimatedPositioned(
+                            duration: const Duration(milliseconds: 280),
+                            curve: Curves.easeOutCubic,
+                            left: activeSlot * slotWidth + 4,
+                            top: 6,
+                            bottom: 6,
+                            width: slotWidth - 8,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppColors.brandPrimary.withValues(alpha: 0.96),
+                                    AppColors.brandPrimary.withValues(alpha: 0.82),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(22),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.65),
+                                  width: 1.0,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.brandPrimary.withValues(alpha: 0.25),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildFlutterNavItem(Icons.home_filled, 'Home', 0),
+                              ),
+                              Expanded(
+                                child: _buildFlutterNavItem(
+                                  Icons.navigation_outlined,
+                                  'Navigate',
+                                  1,
+                                  selectedIcon: Icons.navigation,
+                                ),
+                              ),
+                              Expanded(child: _buildGlossyQrNavOrb()),
+                              Expanded(
+                                child: _buildFlutterNavItem(Icons.storefront, 'Store', 3),
+                              ),
+                              Expanded(
+                                child: _buildFlutterNavItem(Icons.receipt_long, 'Bookings', 4),
+                              ),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
               ),
-              _buildSvgNavItem('assets/images/qr.svg', 2),
-              _buildFlutterNavItem(Icons.storefront, 'Store', 3),
-              _buildFlutterNavItem(Icons.receipt_long, 'Bookings', 4),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlossyQrNavOrb() {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const QrScannerScreen()),
+        );
+      },
+      child: Center(
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFFE2EE62),
+                AppColors.brandPrimary,
+                Color(0xFFC3D038),
+              ],
+            ),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.72),
+              width: 1.3,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.brandPrimary.withValues(alpha: 0.35),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned(
+                top: 5,
+                left: 8,
+                right: 8,
+                child: Container(
+                  height: 15,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.48),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.qr_code_2_rounded,
+                color: Colors.white,
+                size: 24,
+              ),
             ],
           ),
         ),
@@ -1410,69 +1811,110 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
 
   Widget _buildFlutterNavItem(IconData icon, String label, int index, {IconData? selectedIcon}) {
     final isSelected = _selectedIndex == index;
-    final color = isSelected ? const Color(0xFF074139) : const Color(0xFF757575);
+    final color = isSelected ? AppColors.brandContrast : AppColors.textSecondary;
     final displayIcon = (isSelected && selectedIcon != null) ? selectedIcon : icon;
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () {
         if (index == 3 && _selectedIndex == 3) {
           _storeScreenKey.currentState?.clearFilters();
         }
         _setSelectedIndex(index);
       },
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(displayIcon, color: color, size: 26),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 10,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: color,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(displayIcon, color: color, size: 22),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 10,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: color,
+              ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPngServiceItem(String assetName, {String? label, VoidCallback? onTap}) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: 0.88),
+            Colors.white.withValues(alpha: 0.62),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.92),
+          width: 1.1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.brandContrast.withValues(alpha: 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildSvgNavItem(String assetName, int index) {
-    final isSelected = _selectedIndex == index;
-    final color = isSelected ? const Color(0xFF074139) : const Color(0xFF757575);
-
-    return GestureDetector(
-      onTap: () {
-        if (index == 2) {
-          // Push to QR Scanner Screen
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const QrScannerScreen()),
-          );
-        } else {
-          _setSelectedIndex(index);
-        }
-      },
-      child: SvgPicture.asset(
-        assetName,
-        height: index == 2 ? 48 : 42,
-        fit: BoxFit.contain,
-        colorFilter: index == 2 ? null : ColorFilter.mode(color, BlendMode.srcIn),
-      ),
-    );
-  }
-
-  Widget _buildPngServiceItem(String assetName, {VoidCallback? onTap}) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap ?? () {},
-        child: Image.asset(
-          assetName,
-          fit: BoxFit.contain,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap ?? () {},
+          child: label == null
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: Image.asset(
+                    assetName,
+                    fit: BoxFit.contain,
+                    cacheWidth: 200,
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 10, 6, 7),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          child: Image.asset(
+                            assetName,
+                            fit: BoxFit.contain,
+                            cacheWidth: 160,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
         ),
       ),
     );

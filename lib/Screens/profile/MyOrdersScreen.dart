@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../homescreen/parking/ETicketScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class MyOrdersScreen extends StatelessWidget {
   const MyOrdersScreen({super.key});
@@ -20,32 +21,25 @@ class MyOrdersScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: Colors.black),
+          child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
               onPressed: () => Navigator.pop(context),
             ),
-          ),
         ),
         title: const Text(
           'My Orders',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF074139),
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -69,19 +63,19 @@ class MyOrdersScreen extends StatelessWidget {
                       Text(
                         'Order #${order['orderId']}',
                         style: const TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       Text(
                         '₹${order['amount']}',
                         style: const TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -90,7 +84,7 @@ class MyOrdersScreen extends StatelessWidget {
                   Text(
                     'Date: ${order['date']}',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       color: Colors.grey.shade600,
                     ),
@@ -99,7 +93,7 @@ class MyOrdersScreen extends StatelessWidget {
                   Text(
                     'Spot: ${order['spot']} (${order['floor']})',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       color: Colors.grey.shade600,
                     ),
@@ -125,7 +119,7 @@ class MyOrdersScreen extends StatelessWidget {
                         );
                       },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF00392F)),
+                        side: const BorderSide(color: AppColors.brandPrimary),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -133,10 +127,10 @@ class MyOrdersScreen extends StatelessWidget {
                       child: const Text(
                         'View Receipt',
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),

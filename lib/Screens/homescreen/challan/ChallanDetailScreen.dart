@@ -6,6 +6,7 @@ import 'ChallanHistoryScreen.dart';
 import 'widgets/ChallanCard.dart';
 import '../../../providers/vehicle_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ChallanDetailScreen extends ConsumerStatefulWidget {
   final String vehicleNumber;
@@ -49,13 +50,13 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
   Widget build(BuildContext context) {
     final vs = ref.watch(vehicleProvider);
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           Container(
             height: 250,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -72,14 +73,14 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              CircularProgressIndicator(color: Color(0xFF00392F)),
+                              CircularProgressIndicator(color: AppColors.brandContrast),
                               SizedBox(height: 12),
                               Text(
                                 'Fetching live E-Challan records...',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 12,
-                                  color: Color(0xFF00392F),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ],
@@ -111,8 +112,8 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
               const Text(
                 'E-challan',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  color: Colors.white,
+                  fontFamily: 'HelveticaNeue',
+                  color: AppColors.brandContrast,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -129,19 +130,19 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
         const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.star, color: Colors.white, size: 12),
+            Icon(Icons.star, color: AppColors.brandContrast, size: 12),
             SizedBox(width: 8),
             Text(
               'CAR INSURANCE  •  DONE RIGHT',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                color: Colors.white70,
+                fontFamily: 'HelveticaNeue',
+                color: AppColors.brandContrast,
                 fontSize: 10,
                 letterSpacing: 1.2,
               ),
             ),
             SizedBox(width: 8),
-            Icon(Icons.star, color: Colors.white, size: 12),
+            Icon(Icons.star, color: AppColors.brandContrast, size: 12),
           ],
         ),
         const SizedBox(height: 16),
@@ -180,8 +181,8 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
                 const Text(
                   'Challan Details',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    color: Color(0xFF00392F),
+                    fontFamily: 'HelveticaNeue',
+                    color: AppColors.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -236,8 +237,8 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
                   child: Text(
                     'All Challans',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Color(0xFF00392F),
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
@@ -252,7 +253,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                          colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                         ),
@@ -282,8 +283,8 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
                         child: const Text(
                           'Pay Now',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Colors.white,
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.brandContrast,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -305,7 +306,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
                     },
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      side: const BorderSide(color: Color(0xFF00392F), width: 1),
+                      side: const BorderSide(color: AppColors.brandPrimary, width: 1),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -313,8 +314,8 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
                     child: const Text(
                       'View Challan History',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        color: Color(0xFF00392F),
+                        fontFamily: 'HelveticaNeue',
+                        color: AppColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -347,7 +348,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
               Text(
                 '$count Unpaid Challan${count > 1 ? 's' : ''} Found',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   color: Colors.red,
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -362,7 +363,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
               const Text(
                 'Total Pending Amount',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   color: Colors.black87,
                   fontSize: 14,
                 ),
@@ -370,7 +371,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
               Text(
                 '₹${formatAmount(totalPending)}',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   color: Colors.black,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
@@ -387,7 +388,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFE8F6F3),
+        color: AppColors.secondarySurface,
         border: Border.all(color: Colors.green.shade100),
         borderRadius: BorderRadius.circular(12),
       ),
@@ -398,7 +399,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
           Text(
             'All challans paid',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               color: Colors.green,
               fontWeight: FontWeight.bold,
               fontSize: 14,
@@ -415,10 +416,10 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: const BoxDecoration(
-            color: Color(0xFFE8F6F3),
+            color: AppColors.secondarySurface,
             shape: BoxShape.circle,
           ),
-          child: const Icon(Icons.directions_car, color: Color(0xFF00392F), size: 28),
+          child: const Icon(Icons.directions_car, color: AppColors.brandContrast, size: 28),
         ),
         const SizedBox(width: 16),
         Expanded(
@@ -428,8 +429,8 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
               const Text(
                 'Maruti Suzuki Dzire',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  color: Color(0xFF00392F),
+                  fontFamily: 'HelveticaNeue',
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
                 ),
@@ -438,7 +439,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
               Text(
                 'Petrol  •  ${widget.vehicleNumber}',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   color: Colors.grey,
                   fontSize: 12,
                 ),
@@ -468,7 +469,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
                     Text(
                       widget.vehicleNumber,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         color: Colors.black,
                         fontWeight: FontWeight.bold,
                         fontSize: 10,
@@ -500,13 +501,13 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontFamily: 'Microgramma', color: Colors.grey, fontSize: 14),
+              style: const TextStyle(fontFamily: 'HelveticaNeue', color: Colors.grey, fontSize: 14),
             ),
             const SizedBox(height: 16),
             Container(
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                  colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
@@ -518,7 +519,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
                 ),
-                child: const Text('Retry', style: TextStyle(color: Colors.white)),
+                child: const Text('Retry', style: TextStyle(color: AppColors.brandContrast)),
               ),
             ),
           ],
@@ -536,7 +537,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
           SizedBox(height: 12),
           Text(
             'No challans found for this vehicle',
-            style: TextStyle(fontFamily: 'Microgramma', color: Colors.grey, fontSize: 14),
+            style: TextStyle(fontFamily: 'HelveticaNeue', color: Colors.grey, fontSize: 14),
           ),
         ],
       ),
@@ -547,13 +548,13 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: highlight ? const Color(0xFFE8F6F3) : Colors.grey.shade50,
+        color: highlight ? AppColors.secondarySurface : Colors.grey.shade50,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: const Color(0xFF00392F), size: 16),
+          Icon(icon, color: AppColors.brandContrast, size: 16),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -562,7 +563,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
                 Text(
                   label.toUpperCase(),
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     color: Colors.grey,
                     fontSize: 9,
                     letterSpacing: 0.8,
@@ -572,7 +573,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
                 Text(
                   value.isEmpty ? '—' : value,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     color: Colors.black87,
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
@@ -593,8 +594,8 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
       children: [
         Container(
           padding: const EdgeInsets.all(8),
-          decoration: const BoxDecoration(color: Color(0xFFE8F6F3), shape: BoxShape.circle),
-          child: Icon(icon, color: const Color(0xFF00392F), size: 16),
+          decoration: const BoxDecoration(color: AppColors.secondarySurface, shape: BoxShape.circle),
+          child: Icon(icon, color: AppColors.brandContrast, size: 16),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -604,7 +605,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
               Text(
                 label.toUpperCase(),
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   color: Colors.grey,
                   fontSize: 9,
                   letterSpacing: 0.8,
@@ -614,7 +615,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
               Text(
                 value.isEmpty ? '—' : value,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   color: Colors.black87,
                   fontSize: 12.5,
                   height: 1.4,

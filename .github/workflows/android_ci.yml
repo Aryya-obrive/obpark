@@ -46,6 +46,3 @@ jobs:
 
       - name: Run Analyzer
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
-
-      - name: Build Debug APK
-        run: flutter build apk --debug --android-skip-build-dependency-validation

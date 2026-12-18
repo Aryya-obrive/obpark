@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class EvHistoryScreen extends StatefulWidget {
   const EvHistoryScreen({super.key});
@@ -14,14 +15,14 @@ class _EvHistoryScreenState extends State<EvHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Background Header
           Container(
             height: 120,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -65,7 +66,7 @@ class _EvHistoryScreenState extends State<EvHistoryScreen> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
-                                color: isSelected ? const Color(0xFF00392F) : Colors.transparent,
+                                color: isSelected ? AppColors.brandPrimary : Colors.transparent,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               alignment: Alignment.center,
@@ -74,7 +75,7 @@ class _EvHistoryScreenState extends State<EvHistoryScreen> {
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: isSelected ? Colors.white : const Color(0xFF00392F),
+                                  color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
                                 ),
                               ),
                             ),
@@ -138,15 +139,15 @@ class _EvHistoryScreenState extends State<EvHistoryScreen> {
         children: [
           GestureDetector(
             onTap: () => Navigator.pop(context),
-            child: const Icon(Icons.menu, color: Colors.white, size: 28),
+            child: const Icon(Icons.menu, color: AppColors.brandContrast, size: 28),
           ),
           const Text(
             'My History',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           const SizedBox(width: 28), // Balance for the menu icon
@@ -185,10 +186,10 @@ class _EvHistoryScreenState extends State<EvHistoryScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE4F8EE),
+                  color: AppColors.secondarySurface,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.ev_station, color: Color(0xFF00A95D), size: 20),
+                child: const Icon(Icons.ev_station, color: AppColors.success, size: 20),
               ),
               const SizedBox(height: 4),
               Row(
@@ -198,11 +199,11 @@ class _EvHistoryScreenState extends State<EvHistoryScreen> {
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(width: 2),
-                  const Icon(Icons.star, color: Color(0xFF00A95D), size: 10),
+                  const Icon(Icons.star, color: AppColors.success, size: 10),
                 ],
               ),
             ],
@@ -216,10 +217,10 @@ class _EvHistoryScreenState extends State<EvHistoryScreen> {
                 Text(
                   stationName,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -240,10 +241,10 @@ class _EvHistoryScreenState extends State<EvHistoryScreen> {
               Text(
                 '₹$cost',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -252,7 +253,7 @@ class _EvHistoryScreenState extends State<EvHistoryScreen> {
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],

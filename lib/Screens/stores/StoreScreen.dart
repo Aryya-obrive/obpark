@@ -1,7 +1,9 @@
 import 'CartLocationMapScreen.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ob_park/widgets/obpark_loader.dart';
 import '../../data/models/store_models.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/store_provider.dart';
@@ -9,6 +11,7 @@ import 'CartScreen.dart';
 import 'ProductDetailScreen.dart';
 import '../../services/store_location_mismatch_service.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class StoreScreen extends ConsumerStatefulWidget {
   final VoidCallback? onBackPressed;
@@ -122,9 +125,10 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
         _handleBackPress();
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         body: SafeArea(
-          child: Column(
+        bottom: false,
+        child: Column(
             children: [
               _buildTopBar(cartState),
               _buildSearchBar(),
@@ -136,27 +140,36 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                     ref.invalidate(productsProvider(filter));
                     await ref.read(productsProvider(filter).future);
                   },
-                  child: SingleChildScrollView(
+                  child: CustomScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (_searchQuery.isEmpty && _selectedCategorySlug == null) ...[
-                          _buildCategoriesRow(categoriesAsync),
-                          _buildFlashSaleBanner(),
-                          _buildFeaturedProductCard(cartState, featuredAsync),
-                          _buildPromoBanner(),
-                          _buildSectionHeader('TRENDING CATEGORIES!'),
-                          _buildTrendingCategoriesGrid(categoriesAsync),
-                          _buildShopBanner(),
-                        ],
-                        if (_selectedCategorySlug != null)
-                          _buildActiveCategoryFilterHeader(),
-                        _buildProductsSection(cartState, productsAsync, filter),
-                        _buildBrowseByPriceSection(cartState, productsAsync),
-                        const SizedBox(height: 100), // Padding for bottom nav
-                      ],
-                    ),
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (_searchQuery.isEmpty && _selectedCategorySlug == null) ...[
+                              _buildCategoriesRow(categoriesAsync),
+                              _buildFlashSaleBanner(),
+                              _buildFeaturedProductCard(cartState, featuredAsync),
+                              _buildPromoBanner(),
+                              _buildSectionHeader('TRENDING CATEGORIES!'),
+                              _buildTrendingCategoriesGrid(categoriesAsync),
+                              _buildShopBanner(),
+                            ],
+                            if (_selectedCategorySlug != null)
+                              _buildActiveCategoryFilterHeader(),
+                            _buildProductsSection(cartState, productsAsync, filter),
+                            _buildBrowseByPriceHeader(productsAsync),
+                          ],
+                        ),
+                      ),
+                      _buildBrowseByPriceSliver(cartState, productsAsync),
+                      SliverToBoxAdapter(
+                        child: SizedBox(
+                          height: MediaQuery.of(context).padding.bottom + 96,
+                        ),
+                      ), // Clearance for floating Liquid Glass navbar
+                    ],
                   ),
                 ),
               ),
@@ -173,10 +186,10 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
       child: Text(
         'Category: ${_selectedCategorySlug?.replaceAll('-', ' ').toUpperCase()}',
         style: const TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontSize: 13,
           fontWeight: FontWeight.w700,
-          color: Color(0xFF00392F),
+          color: AppColors.textPrimary,
         ),
       ),
     );
@@ -194,11 +207,11 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8FCEB),
+                color: AppColors.secondarySurface,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF8CE99A)),
+                border: Border.all(color: AppColors.border),
               ),
-              child: const Icon(Icons.remove, size: 16, color: Color(0xFF00392F)),
+              child: const Icon(Icons.remove, size: 16, color: AppColors.brandContrast),
             ),
           ),
           Padding(
@@ -206,10 +219,10 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
             child: Text(
               '${cartItem.quantity}',
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 12,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -218,11 +231,11 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8FCEB),
+                color: AppColors.secondarySurface,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF8CE99A)),
+                border: Border.all(color: AppColors.border),
               ),
-              child: const Icon(Icons.add, size: 16, color: Color(0xFF00392F)),
+              child: const Icon(Icons.add, size: 16, color: AppColors.brandContrast),
             ),
           ),
         ],
@@ -240,15 +253,15 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFF00392F)),
+          border: Border.all(color: AppColors.brandContrast),
         ),
         child: const Text(
           'ADD',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 10,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -265,7 +278,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
     final nameController = TextEditingController(text: addr['name'] ?? '');
     final contactController = TextEditingController(text: addr['contact'] ?? '');
 
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
@@ -276,36 +289,20 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
             return Padding(
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 20,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-              ),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[300],
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
                           'Edit Saved Address',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Color(0xFF074139),
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -320,9 +317,9 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                     const Text(
                       'Save As',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
-                        color: Color(0xFF555555),
+                        color: AppColors.textSecondary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -335,16 +332,16 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                           child: ChoiceChip(
                             label: Text(type),
                             selected: isSelected,
-                            selectedColor: const Color(0xFF00392F),
+                            selectedColor: AppColors.brandPrimary,
                             labelStyle: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 12,
-                              color: isSelected ? Colors.white : const Color(0xFF00392F),
+                              color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
                               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                             ),
                             backgroundColor: Colors.white,
                             side: BorderSide(
-                              color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade300,
+                              color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
                             ),
                             onSelected: (val) {
                               if (val) {
@@ -360,34 +357,34 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                       controller: houseNoController,
                       decoration: InputDecoration(
                         labelText: 'House no. / Building / Floor',
-                        labelStyle: const TextStyle(fontFamily: 'Microgramma', fontSize: 11),
+                        labelStyle: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       ),
-                      style: const TextStyle(fontFamily: 'Microgramma', fontSize: 12),
+                      style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
                     ),
                     const SizedBox(height: 10),
                     TextField(
                       controller: landmarkController,
                       decoration: InputDecoration(
                         labelText: 'Landmark (Optional)',
-                        labelStyle: const TextStyle(fontFamily: 'Microgramma', fontSize: 11),
+                        labelStyle: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       ),
-                      style: const TextStyle(fontFamily: 'Microgramma', fontSize: 12),
+                      style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
                     ),
                     const SizedBox(height: 10),
                     TextField(
                       controller: fullAddressController,
                       decoration: InputDecoration(
                         labelText: 'Full Address',
-                        labelStyle: const TextStyle(fontFamily: 'Microgramma', fontSize: 11),
+                        labelStyle: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       ),
                       maxLines: 2,
-                      style: const TextStyle(fontFamily: 'Microgramma', fontSize: 12),
+                      style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -397,11 +394,11 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                             controller: nameController,
                             decoration: InputDecoration(
                               labelText: 'Receiver Name',
-                              labelStyle: const TextStyle(fontFamily: 'Microgramma', fontSize: 11),
+                              labelStyle: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                             ),
-                            style: const TextStyle(fontFamily: 'Microgramma', fontSize: 12),
+                            style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -411,11 +408,11 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                             keyboardType: TextInputType.phone,
                             decoration: InputDecoration(
                               labelText: 'Contact Number',
-                              labelStyle: const TextStyle(fontFamily: 'Microgramma', fontSize: 11),
+                              labelStyle: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                             ),
-                            style: const TextStyle(fontFamily: 'Microgramma', fontSize: 12),
+                            style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
                           ),
                         ),
                       ],
@@ -426,7 +423,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF074139),
+                          backgroundColor: AppColors.brandPrimary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                         ),
                         onPressed: () {
@@ -459,7 +456,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                         },
                         child: const Text(
                           'Save Changes',
-                          style: TextStyle(fontFamily: 'Microgramma', color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          style: TextStyle(fontFamily: 'HelveticaNeue', color: AppColors.brandContrast, fontSize: 13, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
@@ -481,11 +478,11 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: const Text(
             'Delete Address',
-            style: TextStyle(fontFamily: 'Microgramma', fontSize: 16, color: Color(0xFF00392F), fontWeight: FontWeight.bold),
+            style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 16, color: AppColors.textPrimary, fontWeight: FontWeight.bold),
           ),
           content: const Text(
             'Are you sure you want to remove this saved address?',
-            style: TextStyle(fontFamily: 'Microgramma', fontSize: 12, color: Color(0xFF555555)),
+            style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: AppColors.textSecondary),
           ),
           actions: [
             TextButton(
@@ -525,7 +522,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
       return;
     }
 
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       backgroundColor: Colors.white,
       isScrollControlled: true,
@@ -541,38 +538,26 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                 : (liveCartState.selectedAddress != null ? [liveCartState.selectedAddress!] : <Map<String, dynamic>>[]);
             final currentSelected = liveCartState.selectedAddress;
 
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[300],
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
                           'Select Delivery Location',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close, size: 20, color: Color(0xFF555555)),
+                          icon: const Icon(Icons.close, size: 20, color: AppColors.textSecondary),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
                           onPressed: () => Navigator.pop(context),
@@ -618,10 +603,10 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: isSelected ? const Color(0xFFE8FCEB) : const Color(0xFFF9F9F9),
+                                color: isSelected ? AppColors.secondarySurface : AppColors.background,
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                  color: isSelected ? const Color(0xFF00392F) : const Color(0xFFEEEEEE),
+                                  color: isSelected ? AppColors.brandContrast : AppColors.border,
                                   width: isSelected ? 1.5 : 1,
                                 ),
                               ),
@@ -631,14 +616,14 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
-                                      color: isSelected ? const Color(0xFF00392F) : Colors.white,
+                                      color: isSelected ? AppColors.brandContrast : Colors.white,
                                       shape: BoxShape.circle,
-                                      border: Border.all(color: const Color(0xFFEEEEEE)),
+                                      border: Border.all(color: AppColors.border),
                                     ),
                                     child: Icon(
                                       icon,
                                       size: 16,
-                                      color: isSelected ? Colors.white : const Color(0xFF00392F),
+                                      color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
                                     ),
                                   ),
                                   const SizedBox(width: 12),
@@ -651,10 +636,10 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                                             Text(
                                               addr['label'] ?? addr['type'] ?? 'Home',
                                               style: const TextStyle(
-                                                fontFamily: 'Microgramma',
+                                                fontFamily: 'HelveticaNeue',
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.bold,
-                                                color: Color(0xFF00392F),
+                                                color: AppColors.textPrimary,
                                               ),
                                             ),
                                             if (isSelected) ...[
@@ -662,16 +647,16 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                                               Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                                 decoration: BoxDecoration(
-                                                  color: const Color(0xFF00392F),
+                                                  color: AppColors.brandPrimary,
                                                   borderRadius: BorderRadius.circular(8),
                                                 ),
                                                 child: const Text(
                                                   'SELECTED',
                                                   style: TextStyle(
-                                                    fontFamily: 'Microgramma',
+                                                    fontFamily: 'HelveticaNeue',
                                                     fontSize: 8,
                                                     fontWeight: FontWeight.w700,
-                                                    color: Colors.white,
+                                                    color: AppColors.brandContrast,
                                                   ),
                                                 ),
                                               ),
@@ -682,9 +667,9 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                                         Text(
                                           fullDetails.isNotEmpty ? fullDetails : (addr['city'] ?? 'Saved Address'),
                                           style: const TextStyle(
-                                            fontFamily: 'Microgramma',
+                                            fontFamily: 'HelveticaNeue',
                                             fontSize: 11,
-                                            color: Color(0xFF555555),
+                                            color: AppColors.textSecondary,
                                             height: 1.3,
                                           ),
                                           maxLines: 2,
@@ -695,9 +680,9 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                                           Text(
                                             '${addr['name'] ?? ''} • ${addr['contact']}',
                                             style: const TextStyle(
-                                              fontFamily: 'Microgramma',
+                                              fontFamily: 'HelveticaNeue',
                                               fontSize: 10,
-                                              color: Color(0xFF888888),
+                                              color: AppColors.textSecondary,
                                             ),
                                           ),
                                         ],
@@ -709,13 +694,13 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                                       if (isSelected)
                                         const Padding(
                                           padding: EdgeInsets.only(bottom: 4),
-                                          child: Icon(Icons.check_circle, color: Color(0xFF00392F), size: 18),
+                                          child: Icon(Icons.check_circle, color: AppColors.brandContrast, size: 18),
                                         ),
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           IconButton(
-                                            icon: const Icon(Icons.edit_outlined, color: Color(0xFF00392F), size: 18),
+                                            icon: const Icon(Icons.edit_outlined, color: AppColors.brandContrast, size: 18),
                                             constraints: const BoxConstraints(),
                                             padding: const EdgeInsets.all(4),
                                             tooltip: 'Edit Address',
@@ -752,18 +737,18 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                             MaterialPageRoute(builder: (context) => const CartLocationMapScreen()),
                           );
                         },
-                        icon: const Icon(Icons.add, size: 16, color: Color(0xFF074139)),
+                        icon: const Icon(Icons.add, size: 16, color: AppColors.brandContrast),
                         label: const Text(
                           'Add New Address',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF074139),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFF074139), width: 1.2),
+                          side: const BorderSide(color: AppColors.brandContrast, width: 1.2),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(24),
                           ),
@@ -772,8 +757,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                     ),
                   ],
                 ),
-              ),
-            );
+              );
           },
         );
       },
@@ -804,19 +788,19 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFF00392F)),
+                border: Border.all(color: AppColors.brandContrast),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.location_on, size: 14, color: Color(0xFF00392F)),
+                  const Icon(Icons.location_on, size: 14, color: AppColors.brandContrast),
                   const SizedBox(width: 4),
                   Text(
                     addressLabel,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF555555),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -835,12 +819,12 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFEEEEEE)),
+                border: Border.all(color: AppColors.border),
               ),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  const Icon(Icons.shopping_cart_outlined, size: 18, color: Color(0xFF00392F)),
+                  const Icon(Icons.shopping_cart_outlined, size: 18, color: AppColors.brandContrast),
                   if (cartState.items.isNotEmpty)
                     Positioned(
                       right: -4,
@@ -848,7 +832,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: const BoxDecoration(
-                          color: Color(0xFFE53935),
+                          color: AppColors.error,
                           shape: BoxShape.circle,
                         ),
                         child: Text(
@@ -876,9 +860,9 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8F9FA),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFEEEEEE)),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.border),
         ),
         child: TextField(
           controller: _searchController,
@@ -890,15 +874,19 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
           decoration: InputDecoration(
             hintText: 'What you are looking for...',
             hintStyle: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
-              color: Color(0xFFAAAAAA),
+              color: AppColors.textSecondary,
             ),
             border: InputBorder.none,
-            icon: const Icon(Icons.search, color: Color(0xFF555555), size: 20),
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            disabledBorder: InputBorder.none,
+            filled: false,
+            icon: const Icon(Icons.search, color: AppColors.textSecondary, size: 20),
             suffixIcon: _searchQuery.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.clear, size: 18, color: Color(0xFF888888)),
+                    icon: const Icon(Icons.clear, size: 18, color: AppColors.textSecondary),
                     onPressed: () {
                       _searchController.clear();
                       setState(() {
@@ -906,7 +894,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                       });
                     },
                   )
-                : const Icon(Icons.camera_alt_outlined, color: Color(0xFFDDDDDD), size: 20),
+                : const Icon(Icons.camera_alt_outlined, color: AppColors.border, size: 20),
           ),
         ),
       ),
@@ -941,17 +929,17 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                         width: 55,
                         height: 55,
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF00392F) : Colors.white,
+                          color: isSelected ? AppColors.brandPrimary : Colors.white,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF00392F) : const Color(0xFFEEEEEE),
+                            color: isSelected ? AppColors.brandPrimary : AppColors.border,
                             width: isSelected ? 2 : 1,
                           ),
                         ),
                         child: Center(
                           child: Icon(
                             _getCategoryIcon(cat.slug),
-                            color: isSelected ? Colors.white : const Color(0xFF00392F),
+                            color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
                             size: 26,
                           ),
                         ),
@@ -965,10 +953,10 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 8,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                            color: const Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -980,9 +968,21 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
           ),
         );
       },
-      loading: () => const SizedBox(
+      loading: () => SizedBox(
         height: 100,
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          itemCount: 5,
+          separatorBuilder: (_, __) => const SizedBox(width: 14),
+          itemBuilder: (_, __) => const Column(
+            children: [
+              ObparkShimmerBox(width: 56, height: 56, borderRadius: 28),
+              SizedBox(height: 6),
+              ObparkShimmerBox(width: 48, height: 10, borderRadius: 4),
+            ],
+          ),
+        ),
       ),
       error: (_, __) => const SizedBox.shrink(),
     );
@@ -1017,7 +1017,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
             const Text(
               'FLASH SALE',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 18,
                 color: Colors.white,
               ),
@@ -1026,7 +1026,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
             Text(
               'ENDS IN  ${_formatDuration(_flashSaleDuration)}',
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 10,
                 color: Colors.white,
                 letterSpacing: 1.0,
@@ -1060,7 +1060,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFEEEEEE)),
+                border: Border.all(color: AppColors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1076,9 +1076,11 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                           ? Image.network(
                               prod.fullImageUrl,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, size: 50, color: Color(0xFFCCCCCC)),
+                              cacheWidth: 480,
+                              filterQuality: FilterQuality.medium,
+                              errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, size: 50, color: AppColors.border),
                             )
-                          : const Icon(Icons.image_outlined, size: 50, color: Color(0xFFCCCCCC)),
+                          : const Icon(Icons.image_outlined, size: 50, color: AppColors.border),
                     ),
                   ),
                   Padding(
@@ -1089,22 +1091,22 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE8FCEB),
+                            color: AppColors.secondarySurface,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF00392F).withValues(alpha: 0.3)),
+                            border: Border.all(color: AppColors.brandContrast.withValues(alpha: 0.35)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.star, size: 12, color: Color(0xFF00392F)),
+                              const Icon(Icons.star, size: 12, color: AppColors.brandContrast),
                               const SizedBox(width: 4),
                               Text(
                                 '${prod.productRating} ★ FEATURED',
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 8,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF00392F),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ],
@@ -1114,10 +1116,10 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                         Text(
                           prod.productHeading,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -1130,19 +1132,19 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                                 Text(
                                   '₹${prod.productCost.toInt()}',
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 20,
                                     fontWeight: FontWeight.w900,
-                                    color: Color(0xFF00392F),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
                                   '₹${(prod.productCost * 1.25).toInt()}',
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 12,
-                                    color: Color(0xFFAAAAAA),
+                                    color: AppColors.textSecondary,
                                     decoration: TextDecoration.lineThrough,
                                   ),
                                 ),
@@ -1171,7 +1173,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF00392F),
+          color: AppColors.brandPrimary,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -1183,17 +1185,17 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                 Text(
                   'Free Delivery with FREEDELIVERY',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
-                    color: Colors.white,
+                    color: AppColors.brandContrast,
                   ),
                 ),
                 SizedBox(height: 4),
                 Text(
                   'APPLY AT CHECKOUT',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 8,
                     color: Color(0xFF88A8A2),
                   ),
@@ -1209,10 +1211,10 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
               child: const Text(
                 'SAVE100',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 8,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF00392F),
+                  color: AppColors.brandContrast,
                 ),
               ),
             ),
@@ -1228,10 +1230,10 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
       child: Text(
         title,
         style: const TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontSize: 14,
           fontWeight: FontWeight.w900,
-          color: Color(0xFF00392F),
+          color: AppColors.textPrimary,
         ),
       ),
     );
@@ -1268,15 +1270,15 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F5),
+                          color: AppColors.surface,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFEEEEEE)),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Center(
                           child: Icon(
                             _getCategoryIcon(cat.slug),
                             size: 32,
-                            color: const Color(0xFF00392F),
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -1288,9 +1290,9 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 8,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -1321,7 +1323,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
             Text(
               'Obpark Car Shop',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
                 color: Colors.white,
@@ -1331,7 +1333,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
             Text(
               'PREMIUM CAR ACCESSORIES & ESSENTIALS',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 9,
                 color: Color(0xFF88A8A2),
                 letterSpacing: 1.0,
@@ -1364,7 +1366,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                 children: [
                   const Text(
                     'No products found.',
-                    style: TextStyle(fontFamily: 'Microgramma', color: Color(0xFF666666)),
+                    style: TextStyle(fontFamily: 'HelveticaNeue', color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
@@ -1372,14 +1374,14 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                     icon: Icon(
                       isFilterActive ? Icons.filter_alt_off : Icons.refresh,
                       size: 16,
-                      color: const Color(0xFF00392F),
+                      color: AppColors.brandPrimary,
                     ),
                     label: Text(
                       isFilterActive ? 'Clear Filters' : 'Retry',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -1399,10 +1401,10 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
               child: Text(
                 'FEATURED COLLECTION',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -1433,7 +1435,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFEEEEEE)),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1448,9 +1450,11 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                                     ? Image.network(
                                         prod.fullImageUrl,
                                         fit: BoxFit.contain,
-                                        errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, size: 40, color: Color(0xFFCCCCCC)),
+                                        cacheWidth: 320,
+                                        filterQuality: FilterQuality.medium,
+                                        errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, size: 40, color: AppColors.border),
                                       )
-                                    : const Icon(Icons.image_outlined, size: 40, color: Color(0xFFCCCCCC)),
+                                    : const Icon(Icons.image_outlined, size: 40, color: AppColors.border),
                               ),
                             ),
                             Padding(
@@ -1463,10 +1467,10 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF00392F),
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
@@ -1474,24 +1478,31 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                                     prod.categoryName ?? 'Accessories',
                                     maxLines: 1,
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 8,
-                                      color: Color(0xFFAAAAAA),
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                                   const SizedBox(height: 8),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
-                                        '₹${prod.productCost.toInt()}',
-                                        style: const TextStyle(
-                                          fontFamily: 'Microgramma',
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w900,
-                                          color: Color(0xFF00392F),
+                                      Flexible(
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerLeft,
+                                          child: Text(
+                                            '₹${prod.productCost.toInt()}',
+                                            style: const TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w900,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
                                         ),
                                       ),
+                                      const SizedBox(width: 4),
                                       _buildAddOrQuantityButton(item, cartState),
                                     ],
                                   ),
@@ -1509,9 +1520,19 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
           ],
         );
       },
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: CircularProgressIndicator(color: Color(0xFF00392F))),
+      loading: () => SizedBox(
+        height: 240,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: 3,
+          separatorBuilder: (_, __) => const SizedBox(width: 12),
+          itemBuilder: (_, __) => const ObparkShimmerBox(
+            width: 160,
+            height: 240,
+            borderRadius: 12,
+          ),
+        ),
       ),
       error: (err, _) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -1525,16 +1546,16 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
           ),
           child: Column(
             children: [
-              const Icon(Icons.store_mall_directory_outlined, size: 32, color: Color(0xFF00392F)),
+              const Icon(Icons.store_mall_directory_outlined, size: 32, color: AppColors.brandContrast),
               const SizedBox(height: 8),
               const Text(
                 'Could not load store products',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -1549,11 +1570,11 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                 icon: const Icon(Icons.refresh, size: 16),
                 label: const Text(
                   'Retry',
-                  style: TextStyle(fontFamily: 'Microgramma', fontSize: 12),
+                  style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00392F),
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.brandPrimary,
+                  foregroundColor: AppColors.brandContrast,
                 ),
               ),
             ],
@@ -1563,29 +1584,30 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
     );
   }
 
-  Widget _buildBrowseByPriceSection(CartState cartState, AsyncValue<List<StoreProductDto>> productsAsync) {
+  List<StoreProductDto> _filterProductsByPrice(List<StoreProductDto> products) {
+    double maxPrice = double.infinity;
+    if (_selectedPriceFilterIndex == 1) {
+      maxPrice = 199;
+    } else if (_selectedPriceFilterIndex == 2) {
+      maxPrice = 499;
+    } else if (_selectedPriceFilterIndex == 3) {
+      maxPrice = 999;
+    } else if (_selectedPriceFilterIndex == 4) {
+      maxPrice = 1999;
+    }
+    return products.where((p) => p.productCost <= maxPrice).toList();
+  }
+
+  Widget _buildBrowseByPriceHeader(AsyncValue<List<StoreProductDto>> productsAsync) {
     return productsAsync.when(
       data: (products) {
         if (products.isEmpty) return const SizedBox.shrink();
-
-        double maxPrice = double.infinity;
-        if (_selectedPriceFilterIndex == 1) {
-          maxPrice = 199;
-        } else if (_selectedPriceFilterIndex == 2) {
-          maxPrice = 499;
-        } else if (_selectedPriceFilterIndex == 3) {
-          maxPrice = 999;
-        } else if (_selectedPriceFilterIndex == 4) {
-          maxPrice = 1999;
-        }
-
-        final filtered = products.where((p) => p.productCost <= maxPrice).toList();
+        final filtered = _filterProductsByPrice(products);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildSectionHeader('BROWSE ALL PRODUCTS (${filtered.length})'),
-            
             // Price Filter Chips
             SizedBox(
               height: 38,
@@ -1601,17 +1623,17 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                       margin: const EdgeInsets.only(right: 8),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFF00392F) : const Color(0xFFF3F8F6),
+                        color: isSelected ? AppColors.brandPrimary : AppColors.background,
                         borderRadius: BorderRadius.circular(19),
                       ),
                       child: Center(
                         child: Text(
                           _priceFilters[index],
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
-                            color: isSelected ? Colors.white : const Color(0xFF00392F),
+                            color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -1621,115 +1643,127 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            
-            // Products Vertical List
-            ListView.builder(
-              physics: const NeverScrollableScrollPhysics(),
-              shrinkWrap: true,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: filtered.length,
-              itemBuilder: (context, index) {
-                final prod = filtered[index];
-                final item = CartItem.fromProduct(prod);
-
-                return GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ProductDetailScreen(product: prod),
-                      ),
-                    );
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFEEEEEE)),
-                    ),
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Container(
-                            width: 60,
-                            height: 60,
-                            color: Colors.white,
-                            child: prod.fullImageUrl.isNotEmpty
-                                ? Image.network(
-                                    prod.fullImageUrl,
-                                    fit: BoxFit.contain,
-                                    errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, color: Color(0xFFCCCCCC)),
-                                  )
-                                : const Icon(Icons.image_outlined, color: Color(0xFFCCCCCC)),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                prod.productName.isNotEmpty ? prod.productName : prod.productHeading,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w900,
-                                  color: Color(0xFF555555),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                prod.categoryName ?? 'Obpark Store',
-                                style: const TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  fontSize: 10,
-                                  color: Color(0xFFAAAAAA),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  Text(
-                                    '₹${(prod.productCost * 1.25).toInt()}',
-                                    style: const TextStyle(
-                                      fontFamily: 'Microgramma',
-                                      fontSize: 10,
-                                      color: Color(0xFFAAAAAA),
-                                      decoration: TextDecoration.lineThrough,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    '₹${prod.productCost.toInt()}',
-                                    style: const TextStyle(
-                                      fontFamily: 'Microgramma',
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w900,
-                                      color: Color(0xFF00392F),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        _buildAddOrQuantityButton(item, cartState),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
           ],
         );
       },
       loading: () => const SizedBox.shrink(),
       error: (_, __) => const SizedBox.shrink(),
+    );
+  }
+
+  Widget _buildBrowseByPriceSliver(CartState cartState, AsyncValue<List<StoreProductDto>> productsAsync) {
+    return productsAsync.when(
+      data: (products) {
+        if (products.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+        final filtered = _filterProductsByPrice(products);
+
+        return SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverList.builder(
+            itemCount: filtered.length,
+            itemBuilder: (context, index) {
+              final prod = filtered[index];
+              final item = CartItem.fromProduct(prod);
+
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProductDetailScreen(product: prod),
+                    ),
+                  );
+                },
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          width: 60,
+                          height: 60,
+                          color: Colors.white,
+                          child: prod.fullImageUrl.isNotEmpty
+                              ? Image.network(
+                                  prod.fullImageUrl,
+                                  fit: BoxFit.contain,
+                                  cacheWidth: 200,
+                                  filterQuality: FilterQuality.medium,
+                                  errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, color: AppColors.border),
+                                )
+                              : const Icon(Icons.image_outlined, color: AppColors.border),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              prod.productName.isNotEmpty ? prod.productName : prod.productHeading,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              prod.categoryName ?? 'Obpark Store',
+                              style: const TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 10,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Text(
+                                  '₹${(prod.productCost * 1.25).toInt()}',
+                                  style: const TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 10,
+                                    color: AppColors.textSecondary,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '₹${prod.productCost.toInt()}',
+                                  style: const TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w900,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      _buildAddOrQuantityButton(item, cartState),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+      loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
+      error: (_, __) => const SliverToBoxAdapter(child: SizedBox.shrink()),
     );
   }
 }

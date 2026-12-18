@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:screenshot/screenshot.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ETicketScreen extends StatefulWidget {
   final int totalAmount;
@@ -70,32 +71,25 @@ class _ETicketScreenState extends State<ETicketScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: Colors.black),
+          child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
               onPressed: () => Navigator.pop(context),
             ),
-          ),
         ),
         title: const Text(
           'E-Ticket',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF074139),
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
@@ -146,6 +140,7 @@ class _ETicketScreenState extends State<ETicketScreen> {
       body: Screenshot(
         controller: _screenshotController,
         child: SafeArea(
+        bottom: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
           child: Column(
@@ -153,7 +148,7 @@ class _ETicketScreenState extends State<ETicketScreen> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE4F8EE), // Pale green wrapper
+                    color: AppColors.secondarySurface, // Pale green wrapper
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Padding(
@@ -185,10 +180,10 @@ class _ETicketScreenState extends State<ETicketScreen> {
                                   const Text(
                                     'OBPARK',
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF074139),
+                                      color: AppColors.textPrimary,
                                       letterSpacing: 2,
                                     ),
                                   ),
@@ -216,7 +211,7 @@ class _ETicketScreenState extends State<ETicketScreen> {
                                 child: Container(
                                   width: 24,
                                   decoration: const BoxDecoration(
-                                    color: Color(0xFFE4F8EE),
+                                    color: AppColors.secondarySurface,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -228,7 +223,7 @@ class _ETicketScreenState extends State<ETicketScreen> {
                                 child: Container(
                                   width: 24,
                                   decoration: const BoxDecoration(
-                                    color: Color(0xFFE4F8EE),
+                                    color: AppColors.secondarySurface,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -292,7 +287,7 @@ class _ETicketScreenState extends State<ETicketScreen> {
                   child: ElevatedButton(
                     onPressed: () {},
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF074139),
+                      backgroundColor: AppColors.brandPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
@@ -301,10 +296,10 @@ class _ETicketScreenState extends State<ETicketScreen> {
                     child: const Text(
                       'Navigate to Parking Slot',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.brandContrast,
                       ),
                     ),
                   ),
@@ -325,7 +320,7 @@ class _ETicketScreenState extends State<ETicketScreen> {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'HelveticaNeue',
             fontSize: 12,
             color: Colors.grey,
             fontWeight: FontWeight.w400,
@@ -335,7 +330,7 @@ class _ETicketScreenState extends State<ETicketScreen> {
         Text(
           value,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 14,
             color: Colors.black87,
             fontWeight: FontWeight.w600,

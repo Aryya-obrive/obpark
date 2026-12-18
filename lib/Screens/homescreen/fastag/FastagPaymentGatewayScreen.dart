@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'FastagPaymentSuccessScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class FastagPaymentGatewayScreen extends StatefulWidget {
   final double amount;
@@ -22,7 +23,7 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -62,7 +63,7 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
               child: Container(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -94,10 +95,10 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
                   child: const Text(
                     'Next',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -118,7 +119,7 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
             child: Text(
               'FasTAG',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
                 color: Colors.black,
@@ -151,10 +152,10 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
           Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           Row(
@@ -162,14 +163,14 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
               Text(
                 value,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFFAAAAAA),
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.keyboard_arrow_down, color: Color(0xFFAAAAAA), size: 20),
+              const Icon(Icons.keyboard_arrow_down, color: AppColors.textSecondary, size: 20),
             ],
           ),
         ],
@@ -197,19 +198,19 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
           Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF333333),
+              color: AppColors.textPrimary,
             ),
           ),
           Text(
             value,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF333333),
+              color: AppColors.textPrimary,
             ),
           ),
         ],
@@ -223,16 +224,16 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
       child: Text(
         title,
         style: const TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontSize: 14,
           fontWeight: FontWeight.w500,
-          color: Color(0xFF2E6554),
+          color: AppColors.textPrimary,
         ),
       ),
     );
   }
 
-  Widget _buildPaymentOption(String title, String value, IconData iconData, {bool isIcon = false, Color iconColor = const Color(0xFF00392F)}) {
+  Widget _buildPaymentOption(String title, String value, IconData iconData, {bool isIcon = false, Color iconColor = AppColors.brandPrimary}) {
     final isSelected = _selectedPaymentMethod == value;
     
     return GestureDetector(
@@ -246,7 +247,7 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEEEEEE)),
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
@@ -256,10 +257,10 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF888888),
+                  color: AppColors.textSecondary,
                 ),
               ),
             ),
@@ -269,7 +270,7 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF00392F) : const Color(0xFFDDDDDD),
+                  color: isSelected ? AppColors.brandPrimary : AppColors.border,
                   width: isSelected ? 5 : 1,
                 ),
               ),
@@ -285,18 +286,18 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
           _buildListItemOption('PayPal', 'PayPal', Icons.paypal, Colors.blue),
-          const Divider(height: 1, color: Color(0xFFEEEEEE)),
+          const Divider(height: 1, color: AppColors.border),
           _buildListItemOption('Apple Pay', 'Apple Pay', Icons.apple, Colors.black),
-          const Divider(height: 1, color: Color(0xFFEEEEEE)),
+          const Divider(height: 1, color: AppColors.border),
           _buildListItemOption('Google Pay', 'Google Pay', Icons.g_mobiledata, Colors.blue), // Placeholder
-          const Divider(height: 1, color: Color(0xFFEEEEEE)),
+          const Divider(height: 1, color: AppColors.border),
           _buildListItemOption('PhonePe', 'PhonePe', Icons.payment, Colors.purple), // Placeholder
-          const Divider(height: 1, color: Color(0xFFEEEEEE)),
+          const Divider(height: 1, color: AppColors.border),
           _buildListItemOption('Paytm', 'Paytm', Icons.payment, const Color(0xFF002970)), // Placeholder
         ],
       ),
@@ -322,10 +323,10 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF888888),
+                  color: AppColors.textSecondary,
                 ),
               ),
             ),
@@ -335,7 +336,7 @@ class _FastagPaymentGatewayScreenState extends State<FastagPaymentGatewayScreen>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF00392F) : const Color(0xFFDDDDDD),
+                  color: isSelected ? AppColors.brandPrimary : AppColors.border,
                   width: isSelected ? 5 : 1,
                 ),
               ),

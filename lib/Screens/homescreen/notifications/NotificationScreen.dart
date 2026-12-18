@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../providers/notification_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import '../../profile/MyOrdersScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
@@ -37,7 +38,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     final unreadCount = notifications.where((n) => !n.isRead).length;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -51,10 +52,10 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                   const Text(
                     'Notification',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(width: 40),
@@ -73,25 +74,25 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                       const Text(
                         'Recent',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 14,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: const BoxDecoration(
-                          color: Color(0xFF00392F),
+                          color: AppColors.brandPrimary,
                           shape: BoxShape.circle,
                         ),
                         child: Text(
                           '$unreadCount',
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -105,9 +106,9 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                       child: const Text(
                         'Mark all as Read',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 12,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -127,23 +128,23 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                             Container(
                               padding: const EdgeInsets.all(20),
                               decoration: const BoxDecoration(
-                                color: Color(0xFFE6F3F0),
+                                color: AppColors.secondarySurface,
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
                                 Icons.notifications_none_rounded,
                                 size: 40,
-                                color: Color(0xFF00392F),
+                                color: AppColors.brandPrimary,
                               ),
                             ),
                             const SizedBox(height: 16),
                             const Text(
                               'No Notifications Yet',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF00392F),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -151,7 +152,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                               'Order confirmations, delivery updates, and booking alerts will appear here.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 12.5,
                                 color: Colors.grey.shade600,
                                 height: 1.4,
@@ -196,19 +197,19 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                                 padding: const EdgeInsets.all(16),
                                 color: notification.isRead
                                     ? Colors.white
-                                    : const Color(0xFFF2FAF8),
+                                    : AppColors.secondarySurface,
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Container(
                                       padding: const EdgeInsets.all(12),
                                       decoration: const BoxDecoration(
-                                        color: Color(0xFFE6F3F0),
+                                        color: AppColors.secondarySurface,
                                         shape: BoxShape.circle,
                                       ),
                                       child: Icon(
                                         _iconForType(notification.type),
-                                        color: const Color(0xFF00392F),
+                                        color: AppColors.brandPrimary,
                                         size: 20,
                                       ),
                                     ),
@@ -220,17 +221,17 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                                           Text(
                                             notification.title,
                                             style: const TextStyle(
-                                              fontFamily: 'Microgramma',
+                                              fontFamily: 'HelveticaNeue',
                                               fontSize: 13.5,
                                               fontWeight: FontWeight.w600,
-                                              color: Color(0xFF00392F),
+                                              color: AppColors.textPrimary,
                                             ),
                                           ),
                                           const SizedBox(height: 6),
                                           Text(
                                             notification.description,
                                             style: TextStyle(
-                                              fontFamily: 'Inter',
+                                              fontFamily: 'HelveticaNeue',
                                               fontSize: 12,
                                               color: Colors.grey.shade700,
                                               height: 1.4,
@@ -243,9 +244,9 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                                     Text(
                                       notification.time,
                                       style: const TextStyle(
-                                        fontFamily: 'Microgramma',
+                                        fontFamily: 'HelveticaNeue',
                                         fontSize: 11,
-                                        color: Color(0xFF00392F),
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
                                   ],

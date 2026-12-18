@@ -4,6 +4,8 @@ import 'package:ob_park/data/services/driver_booking_service.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../HomeScreen.dart';
 import 'BookDriverPreferenceScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/services/receipt_service.dart';
 
 class BookDriverTripCompletedScreen extends StatefulWidget {
   final DriverPreferenceOption driverPreference;
@@ -34,9 +36,9 @@ class BookDriverTripCompletedScreen extends StatefulWidget {
 
 class _BookDriverTripCompletedScreenState
     extends State<BookDriverTripCompletedScreen> {
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color accentGreen = Color(0xFFE8F7F0);
-  static const Color borderColor = Color(0xFFE5ECE9);
+  static const Color primaryDark = AppColors.textPrimary;
+  static const Color accentGreen = AppColors.secondarySurface;
+  static const Color borderColor = AppColors.border;
 
   final DriverBookingService _bookingService = DriverBookingService();
   final TextEditingController _commentController = TextEditingController();
@@ -131,7 +133,7 @@ class _BookDriverTripCompletedScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Payment verified! Booking marked as PAID.'),
-          backgroundColor: primaryDark,
+          backgroundColor: AppColors.darkBackground,
         ),
       );
     } catch (e) {
@@ -179,7 +181,7 @@ class _BookDriverTripCompletedScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Thanks for rating your driver!'),
-          backgroundColor: primaryDark,
+          backgroundColor: AppColors.darkBackground,
         ),
       );
       _goHome();
@@ -194,8 +196,13 @@ class _BookDriverTripCompletedScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: primaryDark,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _goHome();
+      },
+      child: Scaffold(
+      backgroundColor: AppColors.darkBackground,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -210,7 +217,7 @@ class _BookDriverTripCompletedScreenState
                     height: 64,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color(0xFF00C853),
+                      color: AppColors.success,
                     ),
                     child: const Icon(
                       Icons.check,
@@ -222,7 +229,7 @@ class _BookDriverTripCompletedScreenState
                   const Text(
                     'Trip Completed!',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -235,7 +242,7 @@ class _BookDriverTripCompletedScreenState
                         : 'Thank you for riding with OBPARK',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 11,
                       color: Colors.white70,
                     ),
@@ -262,7 +269,7 @@ class _BookDriverTripCompletedScreenState
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF9FBFB),
+                          color: AppColors.background,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(color: borderColor, width: 1.2),
                         ),
@@ -275,7 +282,7 @@ class _BookDriverTripCompletedScreenState
                                 const Text(
                                   'Trip Summary',
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                     color: primaryDark,
@@ -293,7 +300,7 @@ class _BookDriverTripCompletedScreenState
                                   child: Text(
                                     _displayFare,
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
                                       color: primaryDark,
@@ -336,7 +343,7 @@ class _BookDriverTripCompletedScreenState
                       Text(
                         'Rate $_displayDriverName',
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                           color: primaryDark,
@@ -347,7 +354,7 @@ class _BookDriverTripCompletedScreenState
                         'Tap a star to rate your trip experience',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF607D8B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -395,7 +402,7 @@ class _BookDriverTripCompletedScreenState
                                 (_isPaid || _isPaying) ? null : _startRazorpayCheckout,
                             icon: Icon(
                               _isPaid ? Icons.verified : Icons.payment,
-                              color: _isPaid ? const Color(0xFF00C853) : primaryDark,
+                              color: _isPaid ? AppColors.success : primaryDark,
                               size: 18,
                             ),
                             label: Text(
@@ -405,18 +412,18 @@ class _BookDriverTripCompletedScreenState
                                       ? 'Opening Razorpay...'
                                       : 'Pay Fare Online ($_displayFare)'),
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
                                 color: _isPaid
-                                    ? const Color(0xFF00C853)
+                                    ? AppColors.success
                                     : primaryDark,
                               ),
                             ),
                             style: OutlinedButton.styleFrom(
                               side: BorderSide(
                                 color: _isPaid
-                                    ? const Color(0xFF00C853)
+                                    ? AppColors.success
                                     : primaryDark,
                                 width: 1.2,
                               ),
@@ -431,13 +438,76 @@ class _BookDriverTripCompletedScreenState
 
                       SizedBox(
                         width: double.infinity,
+                        height: 48,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            final code = (widget.bookingCode != null &&
+                                    widget.bookingCode!.trim().isNotEmpty)
+                                ? widget.bookingCode!.trim()
+                                : (widget.bookingId ?? 'TRIP');
+                            final fare = widget.estimatedFare ?? 0;
+                            ReceiptService.downloadAndPreviewReceipt(
+                              context,
+                              ReceiptData(
+                                title: 'Trip Receipt & Invoice',
+                                serviceType: 'Book Driver',
+                                bookingCode: code,
+                                bookingId: widget.bookingId,
+                                dateTime: DateTime.now(),
+                                crewName: _displayDriverName,
+                                locationSummary:
+                                    '${widget.pickupLocation} -> ${widget.dropoffLocation}',
+                                serviceDetail:
+                                    '${widget.tripType} (${widget.driverPreference.title})',
+                                items: [
+                                  ReceiptLineItem(
+                                    label:
+                                        'Driver Trip Fare (${widget.driverPreference.title})',
+                                    amount: fare,
+                                  ),
+                                ],
+                                totalAmount: fare,
+                                paymentStatus: _isPaid ? 'Paid' : 'Completed',
+                                paymentMethod: _isPaid ? 'Razorpay' : 'Cash / Online',
+                              ),
+                            );
+                          },
+                          icon: const Icon(
+                            Icons.receipt_long_rounded,
+                            color: AppColors.brandContrast,
+                            size: 18,
+                          ),
+                          label: const Text(
+                            'Download Receipt & Invoice',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.brandContrast,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(
+                              color: AppColors.brandContrast,
+                              width: 1.2,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      SizedBox(
+                        width: double.infinity,
                         height: 52,
                         child: ElevatedButton(
                           onPressed:
                               _isSubmitting ? null : _submitRatingAndGoHome,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryDark,
-                            foregroundColor: Colors.white,
+                            backgroundColor: AppColors.brandPrimary,
+                            foregroundColor: AppColors.brandContrast,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -448,13 +518,13 @@ class _BookDriverTripCompletedScreenState
                                   height: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.white,
+                                    color: AppColors.brandContrast,
                                   ),
                                 )
                               : const Text(
                                   'Submit Rating & Go Home',
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -477,7 +547,7 @@ class _BookDriverTripCompletedScreenState
                           child: const Text(
                             'Skip & Back to Home',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                               color: primaryDark,
@@ -493,6 +563,7 @@ class _BookDriverTripCompletedScreenState
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -507,9 +578,9 @@ class _BookDriverTripCompletedScreenState
           child: Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 11,
-              color: Color(0xFF78909C),
+              color: AppColors.textSecondary,
             ),
           ),
         ),
@@ -517,7 +588,7 @@ class _BookDriverTripCompletedScreenState
           child: Text(
             value,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               fontWeight: FontWeight.bold,
               color: primaryDark,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'PaymentMethodScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CarServiceBookingDetailsScreen extends StatefulWidget {
   final String shopTitle;
@@ -32,18 +34,18 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF00392F),
+        backgroundColor: AppColors.brandPrimary,
         elevation: 0,
         leading: const CustomBackButton(),
         systemOverlayStyle: SystemUiOverlayStyle.light,
         title: const Text(
           'Booking Details',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
-            color: Colors.white,
+            color: AppColors.brandContrast,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -55,7 +57,7 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
           Container(
             height: 180,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -129,38 +131,38 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
                 Text(
                   widget.shopTitle,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
                 const Text(
                   '0.8 km • Marol, Mumbai',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
-                    color: Color(0xFF757575),
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 const Text(
                   'Open 24/7',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
-                    color: Color(0xFF757575),
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 6),
                 const Text(
                   '20% OFF Applied',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00A95D),
+                    color: AppColors.success,
                   ),
                 ),
               ],
@@ -196,10 +198,10 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
               Text(
                 'Selected Services (${widget.selectedServices.length})',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               GestureDetector(
@@ -209,10 +211,10 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
                 child: const Text(
                   'Edit',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00A95D),
+                    color: AppColors.success,
                   ),
                 ),
               ),
@@ -228,18 +230,18 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
                   Text(
                     service['title'],
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
-                      color: Color(0xFF424242),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   Text(
                     service['price'],
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF424242),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -280,10 +282,10 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
           const Text(
             'Date & Time',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -317,23 +319,23 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
                     Text(
                       dateStr,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
-                        color: Color(0xFF424242),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       timeStr,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
-                        color: Color(0xFF424242),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
                 ),
-                const Icon(Icons.calendar_today_outlined, color: Color(0xFF00392F), size: 24),
+                const Icon(Icons.calendar_today_outlined, color: AppColors.brandContrast, size: 24),
               ],
             ),
           ),
@@ -364,10 +366,10 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
           const Text(
             'Vehicle',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -380,18 +382,18 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
                   Text(
                     _selectedVehicleName,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
-                      color: Color(0xFF424242),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     _selectedVehicleNumber,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
-                      color: Color(0xFF757575),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -403,10 +405,10 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
                 child: const Text(
                   'Change',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00A95D),
+                    color: AppColors.success,
                   ),
                 ),
               ),
@@ -418,7 +420,7 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
   }
 
   void _showVehicleSelectionSheet() {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -433,16 +435,16 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
               const Text(
                 'Select Vehicle',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 16),
               ListTile(
-                title: const Text('Maruti Suzuki Dzire', style: TextStyle(fontFamily: 'Microgramma')),
-                subtitle: const Text('MH01AB1234', style: TextStyle(fontFamily: 'Microgramma')),
+                title: const Text('Maruti Suzuki Dzire', style: TextStyle(fontFamily: 'HelveticaNeue')),
+                subtitle: const Text('MH01AB1234', style: TextStyle(fontFamily: 'HelveticaNeue')),
                 onTap: () {
                   setState(() {
                     _selectedVehicleName = 'Maruti Suzuki Dzire';
@@ -452,8 +454,8 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
                 },
               ),
               ListTile(
-                title: const Text('Hyundai i20', style: TextStyle(fontFamily: 'Microgramma')),
-                subtitle: const Text('MH02CD5678', style: TextStyle(fontFamily: 'Microgramma')),
+                title: const Text('Hyundai i20', style: TextStyle(fontFamily: 'HelveticaNeue')),
+                subtitle: const Text('MH02CD5678', style: TextStyle(fontFamily: 'HelveticaNeue')),
                 onTap: () {
                   setState(() {
                     _selectedVehicleName = 'Hyundai i20';
@@ -498,19 +500,19 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
               const Text(
                 'Total Amount',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               Text(
                 formattedTotal,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
@@ -519,10 +521,10 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
           const Text(
             'You saved ₹480',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00A95D),
+              color: AppColors.success,
             ),
           ),
         ],
@@ -566,7 +568,7 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -576,10 +578,10 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
                   child: Text(
                     'Proceed to Payment',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -589,15 +591,15 @@ class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetail
             const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.lock_outline, size: 16, color: Color(0xFF006B56)),
+                Icon(Icons.lock_outline, size: 16, color: AppColors.brandContrast),
                 SizedBox(width: 8),
                 Text(
                   'Secure Booking',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF006B56),
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ],

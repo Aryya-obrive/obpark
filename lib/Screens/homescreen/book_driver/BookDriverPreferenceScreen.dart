@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ob_park/data/services/driver_booking_service.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'BookDriverFindingScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class DriverPreferenceOption {
   final String id;
@@ -52,9 +53,9 @@ class BookDriverPreferenceScreen extends StatefulWidget {
 
 class _BookDriverPreferenceScreenState
     extends State<BookDriverPreferenceScreen> {
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color accentGreen = Color(0xFFE8F7F0);
-  static const Color borderColor = Color(0xFFE5ECE9);
+  static const Color primaryDark = AppColors.textPrimary;
+  static const Color accentGreen = AppColors.secondarySurface;
+  static const Color borderColor = AppColors.border;
 
   String _selectedPreferenceId = 'sedan';
   final DriverBookingService _bookingService = DriverBookingService();
@@ -151,7 +152,7 @@ class _BookDriverPreferenceScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: primaryDark,
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -169,10 +170,10 @@ class _BookDriverPreferenceScreenState
                           'Choose Driver Preference',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -183,9 +184,9 @@ class _BookDriverPreferenceScreenState
                   const Text(
                     'Select the type of driver you need',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
-                      color: Colors.white70,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ],
@@ -197,7 +198,7 @@ class _BookDriverPreferenceScreenState
               child: Container(
                 width: double.infinity,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF9FBFB),
+                  color: AppColors.background,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 ),
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
@@ -224,7 +225,7 @@ class _BookDriverPreferenceScreenState
                       child: ElevatedButton(
                         onPressed: _onContinue,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryDark,
+                          backgroundColor: AppColors.brandPrimary,
                           elevation: 2,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -233,10 +234,10 @@ class _BookDriverPreferenceScreenState
                         child: const Text(
                           'Continue',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -305,7 +306,7 @@ class _BookDriverPreferenceScreenState
                   Text(
                     option.title,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: primaryDark,
@@ -315,16 +316,16 @@ class _BookDriverPreferenceScreenState
                   Text(
                     option.subtitle,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 11,
-                      color: Color(0xFF78909C),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     option.priceText,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
                       color: primaryDark,
@@ -341,7 +342,7 @@ class _BookDriverPreferenceScreenState
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? primaryDark : const Color(0xFFB0BEC5),
+                  color: isSelected ? primaryDark : AppColors.border,
                   width: isSelected ? 6 : 2,
                 ),
                 color: Colors.white,

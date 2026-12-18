@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'CarServiceBookingDetailsScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class SelectServiceScreen extends StatefulWidget {
   final String title;
@@ -57,17 +59,17 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF00392F),
+        backgroundColor: AppColors.brandPrimary,
         elevation: 0,
         leading: const CustomBackButton(),
         title: const Text(
           'Select Service',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
-            color: Colors.white,
+            color: AppColors.brandContrast,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -79,7 +81,7 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
           Container(
             height: 140,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -101,10 +103,10 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
                       const Text(
                         'Popular Services',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -143,17 +145,17 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
               margin: const EdgeInsets.only(right: 12),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               decoration: BoxDecoration(
-                color: isSelected ? Colors.white : const Color(0x26FFFFFF),
+                color: isSelected ? AppColors.brandContrast : const Color(0x26FFFFFF),
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: isSelected ? Colors.white : Colors.white24),
+                border: Border.all(color: isSelected ? AppColors.brandContrast : Colors.white24),
               ),
               child: Text(
                 label,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: isSelected ? const Color(0xFF00392F) : Colors.white,
+                  color: isSelected ? AppColors.brandPrimary : Colors.white,
                 ),
               ),
             ),
@@ -177,7 +179,7 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFFF1F8F5) : Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: isSelected ? const Color(0xFF00A95D).withValues(alpha: 0.5) : Colors.grey.shade200),
+          border: Border.all(color: isSelected ? AppColors.success.withValues(alpha: 0.5) : Colors.grey.shade200),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.02),
@@ -195,7 +197,7 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.grey.shade200),
               ),
-              child: Icon(service['icon'], color: const Color(0xFF00392F), size: 24),
+              child: Icon(service['icon'], color: AppColors.brandContrast, size: 24),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -205,19 +207,19 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
                   Text(
                     service['title'],
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     service['subtitle'],
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 11,
-                      color: Color(0xFF757575),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -226,10 +228,10 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
             Text(
               service['price'],
               style: const TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(width: 16),
@@ -237,12 +239,12 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
               width: 24,
               height: 24,
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF00392F) : Colors.white,
+                color: isSelected ? AppColors.brandPrimary : Colors.white,
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: isSelected ? const Color(0xFF00392F) : Colors.grey.shade300),
+                border: Border.all(color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300),
               ),
               child: isSelected
-                  ? const Icon(Icons.check, color: Colors.white, size: 16)
+                  ? const Icon(Icons.check, color: AppColors.brandContrast, size: 16)
                   : null,
             ),
           ],
@@ -260,7 +262,7 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
           margin: const EdgeInsets.symmetric(horizontal: 20),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8F5E9), // Light green background
+            color: AppColors.secondarySurface, // Light green background
             borderRadius: BorderRadius.circular(12),
           ),
           child: const Row(
@@ -272,20 +274,20 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
                     Text(
                       'Applied Offer',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     SizedBox(height: 2),
                     Text(
                       '20% OFF up to ₹500',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -328,10 +330,10 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
                         child: Text(
                           'View Summary',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -358,7 +360,7 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
                       decoration: BoxDecoration(
                         gradient: hasSelection
                             ? const LinearGradient(
-                                colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                               )
@@ -370,10 +372,10 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
                         child: Text(
                           'Continue',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -397,7 +399,7 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
     }
     String formattedTotal = '₹${totalAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}';
 
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -412,17 +414,17 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
               Text(
                 'Summary - ${widget.title}',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 16),
               if (selected.isEmpty)
                 const Text(
                   'No services selected yet.',
-                  style: TextStyle(fontFamily: 'Microgramma', color: Colors.grey),
+                  style: TextStyle(fontFamily: 'HelveticaNeue', color: Colors.grey),
                 )
               else
                 ...selected.map((service) => Padding(
@@ -430,8 +432,8 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(service['title'], style: const TextStyle(fontFamily: 'Microgramma')),
-                      Text(service['price'], style: const TextStyle(fontFamily: 'Microgramma', fontWeight: FontWeight.bold)),
+                      Text(service['title'], style: const TextStyle(fontFamily: 'HelveticaNeue')),
+                      Text(service['price'], style: const TextStyle(fontFamily: 'HelveticaNeue', fontWeight: FontWeight.bold)),
                     ],
                   ),
                 )),
@@ -443,11 +445,11 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
                 children: [
                   const Text(
                     'Total',
-                    style: TextStyle(fontFamily: 'Microgramma', fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   Text(
                     formattedTotal,
-                    style: const TextStyle(fontFamily: 'Microgramma', fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF00392F)),
+                    style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                   ),
                 ],
               ),

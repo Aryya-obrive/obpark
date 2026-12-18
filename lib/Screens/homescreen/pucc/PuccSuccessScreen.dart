@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/pucc_provider.dart';
 import 'PuccHistoryScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PuccSuccessScreen extends ConsumerStatefulWidget {
   final String vehicleNumber;
@@ -54,8 +55,9 @@ class _PuccSuccessScreenState extends ConsumerState<PuccSuccessScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF00392F), // Dark green background
+      backgroundColor: AppColors.brandPrimary, // Dark green background
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Custom App Bar Area
@@ -72,8 +74,8 @@ class _PuccSuccessScreenState extends ConsumerState<PuccSuccessScreen> {
                   const Text(
                     'PUC Certificate',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
@@ -96,8 +98,8 @@ class _PuccSuccessScreenState extends ConsumerState<PuccSuccessScreen> {
               child: Text(
                 '✦  PUC MADE EASY  •  DONE RIGHT  ✦',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  color: Colors.white70,
+                  fontFamily: 'HelveticaNeue',
+                  color: AppColors.brandContrast,
                   fontSize: 12,
                   letterSpacing: 1.2,
                 ),
@@ -123,7 +125,7 @@ class _PuccSuccessScreenState extends ConsumerState<PuccSuccessScreen> {
                     const Text(
                       'PUC Certificate Generated!',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         color: Colors.green, // Adjust to exact green if needed
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -162,7 +164,7 @@ class _PuccSuccessScreenState extends ConsumerState<PuccSuccessScreen> {
                           Container(
                             width: 60,
                             decoration: const BoxDecoration(
-                              color: Color(0xFF00392F),
+                              color: AppColors.brandPrimary,
                               borderRadius: BorderRadius.only(
                                 topLeft: Radius.circular(6),
                                 bottomLeft: Radius.circular(6),
@@ -172,8 +174,8 @@ class _PuccSuccessScreenState extends ConsumerState<PuccSuccessScreen> {
                               child: Text(
                                 'IND',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  color: Colors.white,
+                                  fontFamily: 'HelveticaNeue',
+                                  color: AppColors.brandContrast,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -184,7 +186,7 @@ class _PuccSuccessScreenState extends ConsumerState<PuccSuccessScreen> {
                               child: Text(
                                 widget.vehicleNumber,
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   color: Colors.black,
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -213,19 +215,19 @@ class _PuccSuccessScreenState extends ConsumerState<PuccSuccessScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8F6F3), // Light green tint
+                        color: AppColors.secondarySurface, // Light green tint
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.shield_outlined, color: Color(0xFF00392F)),
+                          const Icon(Icons.shield_outlined, color: AppColors.brandContrast),
                           const SizedBox(width: 12),
                           Expanded(
                             child: const Text(
                               'Keep your vehicle pollution-free and help create a better environment.',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
-                                color: Color(0xFF00392F),
+                                fontFamily: 'HelveticaNeue',
+                                color: AppColors.textPrimary,
                                 fontSize: 12,
                                 height: 1.4,
                               ),
@@ -249,7 +251,7 @@ class _PuccSuccessScreenState extends ConsumerState<PuccSuccessScreen> {
                         },
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
-                          side: const BorderSide(color: Color(0xFF00392F)),
+                          side: const BorderSide(color: AppColors.brandPrimary),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -257,8 +259,8 @@ class _PuccSuccessScreenState extends ConsumerState<PuccSuccessScreen> {
                         child: const Text(
                           'View History',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Color(0xFF00392F),
+                            fontFamily: 'HelveticaNeue',
+                            color: AppColors.textPrimary,
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
                           ),
@@ -282,7 +284,7 @@ class _PuccSuccessScreenState extends ConsumerState<PuccSuccessScreen> {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             color: Colors.grey,
             fontSize: 14,
           ),
@@ -290,7 +292,7 @@ class _PuccSuccessScreenState extends ConsumerState<PuccSuccessScreen> {
         Text(
           value,
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             color: valueColor ?? Colors.black,
             fontSize: 14,
             fontWeight: FontWeight.bold,

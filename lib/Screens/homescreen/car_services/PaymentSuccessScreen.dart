@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'LiveTrackingScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PaymentSuccessScreen extends StatelessWidget {
   final String shopTitle;
@@ -14,7 +15,7 @@ class PaymentSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -25,13 +26,13 @@ class PaymentSuccessScreen extends StatelessWidget {
                 width: 120,
                 height: 120,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFE4F8EE),
+                  color: AppColors.secondarySurface,
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
                   child: Icon(
                     Icons.check_circle,
-                    color: Color(0xFF00A95D),
+                    color: AppColors.success,
                     size: 80,
                   ),
                 ),
@@ -40,10 +41,10 @@ class PaymentSuccessScreen extends StatelessWidget {
               const Text(
                 'Payment Successful!',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 16),
@@ -51,9 +52,9 @@ class PaymentSuccessScreen extends StatelessWidget {
                 'Your car service booking is confirmed.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
-                  color: Color(0xFF757575),
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 48),
@@ -74,7 +75,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                      colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     ),
@@ -84,10 +85,10 @@ class PaymentSuccessScreen extends StatelessWidget {
                     child: Text(
                       'Track Live',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: AppColors.brandContrast,
                       ),
                     ),
                   ),
@@ -104,16 +105,16 @@ class PaymentSuccessScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: const Color(0xFF00392F)),
+                    border: Border.all(color: AppColors.brandPrimary),
                   ),
                   child: const Center(
                     child: Text(
                       'Go to Home',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),

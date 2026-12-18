@@ -8,6 +8,7 @@ import '../../providers/store_provider.dart';
 import '../../providers/user_provider.dart';
 import 'CartPaymentSuccessScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CartPaymentGatewayScreen extends ConsumerStatefulWidget {
   final double amount;
@@ -159,7 +160,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
               child: Text(
                 displayMsg,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   color: Colors.white,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -168,7 +169,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
             ),
           ],
         ),
-        backgroundColor: isCancelled ? const Color(0xFF135452) : const Color(0xFFC62828),
+        backgroundColor: isCancelled ? AppColors.brandPrimary : AppColors.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
@@ -182,7 +183,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Selected Wallet: ${response.walletName}'),
-        backgroundColor: const Color(0xFF135452),
+        backgroundColor: AppColors.darkBackground,
       ),
     );
   }
@@ -259,7 +260,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Payment Error: $e'),
-            backgroundColor: const Color(0xFFD32F2F),
+            backgroundColor: AppColors.error,
             duration: const Duration(seconds: 5),
           ),
         );
@@ -274,27 +275,28 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
     return Scaffold(
       backgroundColor: const Color(0xFFF3F5F7),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF135452),
+        backgroundColor: AppColors.brandPrimary,
         elevation: 0,
         leading: const CustomBackButton(color: Colors.white),
         title: const Text(
           'Payment Gateway',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppColors.brandContrast,
           ),
         ),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.white),
+            icon: const Icon(Icons.close, color: AppColors.brandContrast),
             onPressed: () => Navigator.pop(context),
           ),
         ],
       ),
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -326,22 +328,22 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE8FCEB),
+                          color: AppColors.secondarySurface,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFF8CE99A)),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.verified_user, size: 16, color: Color(0xFF00392F)),
+                            Icon(Icons.verified_user, size: 16, color: AppColors.brandContrast),
                             SizedBox(width: 8),
                             Text(
                               'Razorpay Official Secure Checkout',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF00392F),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ],
@@ -356,10 +358,10 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
                         child: Text(
                           'Payment Options Available:',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF555555),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ),
@@ -367,7 +369,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
 
                       _buildPaymentOptionTile(
                         icon: Icons.qr_code_scanner,
-                        iconColor: const Color(0xFF135452),
+                        iconColor: AppColors.brandPrimary,
                         title: 'UPI & QR Code',
                         subtitle: 'Google Pay, PhonePe, Paytm, CRED, BHIM & more',
                         onTap: _openRazorpayCheckout,
@@ -394,7 +396,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
 
                       _buildPaymentOptionTile(
                         icon: Icons.account_balance_wallet,
-                        iconColor: const Color(0xFFE65100),
+                        iconColor: AppColors.warning,
                         title: 'Digital Wallets',
                         subtitle: 'Paytm Wallet, Mobikwik & more',
                         onTap: _openRazorpayCheckout,
@@ -407,7 +409,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
                           _errorMessage!,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 10,
                             color: Colors.red,
                           ),
@@ -422,7 +424,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
                         child: ElevatedButton(
                           onPressed: _isProcessing ? null : _openRazorpayCheckout,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF135452),
+                            backgroundColor: AppColors.brandPrimary,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -437,17 +439,17 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
                                       height: 18,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: Colors.white,
+                                        color: AppColors.brandContrast,
                                       ),
                                     ),
                                     SizedBox(width: 10),
                                     Text(
                                       'Connecting Gateway...',
                                       style: TextStyle(
-                                        fontFamily: 'Microgramma',
+                                        fontFamily: 'HelveticaNeue',
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.white,
+                                        color: AppColors.brandContrast,
                                       ),
                                     ),
                                   ],
@@ -455,11 +457,11 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
                               : Text(
                                   'PAY ₹${widget.amount.toStringAsFixed(2)} VIA RAZORPAY',
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 13,
                                     fontWeight: FontWeight.w900,
                                     letterSpacing: 0.5,
-                                    color: Colors.white,
+                                    color: AppColors.brandContrast,
                                   ),
                                 ),
                         ),
@@ -495,9 +497,9 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF9FBFB),
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFE0ECEB)),
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
@@ -518,25 +520,25 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
                   Text(
                     title,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF00392F),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 9,
-                      color: Color(0xFF888888),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFFAAAAAA)),
+            const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.textSecondary),
           ],
         ),
       ),
@@ -546,7 +548,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
   Widget _buildPriceSummaryHeader() {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF135452),
+        color: AppColors.brandPrimary,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
       ),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
@@ -562,15 +564,15 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
+                      color: AppColors.brandContrast.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Center(
                       child: Text(
                         'O',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          color: Colors.white,
+                          fontFamily: 'HelveticaNeue',
+                          color: AppColors.brandContrast,
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
                         ),
@@ -581,8 +583,8 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
                   const Text(
                     'OBPARK',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast,
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 1.2,
@@ -602,19 +604,19 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
                   const Text(
                     'Amount Payable',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 11,
-                      color: Colors.white70,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '₹${widget.amount.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ],
@@ -622,20 +624,20 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8FCEB),
+                  color: AppColors.secondarySurface,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Row(
                   children: [
-                    Icon(Icons.check_circle, size: 14, color: Color(0xFF00392F)),
+                    Icon(Icons.check_circle, size: 14, color: AppColors.brandContrast),
                     SizedBox(width: 4),
                     Text(
                       'Gateway Fee Waived',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.brandContrast,
                       ),
                     ),
                   ],
@@ -659,7 +661,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
             Text(
               '100% Secure 256-Bit SSL Encryption',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
                 color: Colors.grey.shade600,
@@ -671,7 +673,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
         Text(
           'Secured by Razorpay Payments India',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 9,
             color: Colors.grey.shade500,
           ),

@@ -3,10 +3,12 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import '../../services/google_maps_service.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class ActiveNavigationScreen extends StatefulWidget {
   final NearbyPlace destination;
@@ -172,7 +174,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
       Polyline(
         polylineId: const PolylineId('route_casing'),
         points: widget.routeInfo.polylinePoints,
-        color: const Color(0xFF00392F),
+        color: AppColors.brandPrimary,
         width: 10,
         zIndex: 1,
       ),
@@ -183,7 +185,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
       Polyline(
         polylineId: const PolylineId('route_inner'),
         points: widget.routeInfo.polylinePoints,
-        color: const Color(0xFF00C897),
+        color: AppColors.success,
         width: 6,
         zIndex: 2,
       ),
@@ -448,7 +450,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
   // ─── Arrival Modal ─────────────────────────────────────────────────────────
 
   void _showArrivalDialog() {
-    showModalBottomSheet<void>(
+    showLiquidGlassBottomSheet<void>(
       context: context,
       isDismissible: false,
       enableDrag: false,
@@ -466,26 +468,26 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF00392F),
+                  color: AppColors.brandPrimary,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF00392F).withOpacity(0.3),
+                      color: AppColors.brandPrimary.withOpacity(0.3),
                       blurRadius: 16,
                       offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-                child: const Icon(Icons.check_rounded, color: Colors.white, size: 36),
+                child: const Icon(Icons.check_rounded, color: AppColors.brandContrast, size: 36),
               ),
               const SizedBox(height: 16),
               const Text(
                 'You Have Arrived!',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -493,7 +495,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                 widget.destination.name,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
@@ -504,7 +506,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                 widget.destination.address,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 12,
                   color: Colors.grey.shade600,
                 ),
@@ -521,7 +523,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                     Navigator.of(context).pop(); // Return to Navigation screen
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00392F),
+                    backgroundColor: AppColors.brandPrimary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -529,10 +531,10 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                   child: const Text(
                     'Done',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -590,12 +592,13 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
 
           // 2. Top Turn-by-Turn Maneuver HUD Banner
           SafeArea(
-            child: Padding(
+        bottom: false,
+        child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
               child: Container(
                 padding: const EdgeInsets.all(16.0),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF00392F),
+                  color: AppColors.brandPrimary,
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
@@ -612,10 +615,10 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.12),
+                        color: AppColors.brandContrast.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: const Color(0xFF00C897).withOpacity(0.5),
+                          color: AppColors.success.withOpacity(0.5),
                           width: 1.5,
                         ),
                       ),
@@ -623,7 +626,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                         currentStep != null
                             ? _getManeuverIcon(currentStep.maneuver)
                             : Icons.straight_rounded,
-                        color: const Color(0xFF00C897),
+                        color: AppColors.success,
                         size: 36,
                       ),
                     ),
@@ -640,10 +643,10 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                                 ? _formatDistance(_distanceToNextStepMeters.round())
                                 : 'Calculating...',
                             style: const TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: Colors.white,
+                              color: AppColors.brandContrast,
                               letterSpacing: 0.3,
                             ),
                           ),
@@ -651,10 +654,10 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                           Text(
                             currentStep?.instruction ?? 'Proceed to the highlighted route',
                             style: const TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: Colors.white70,
+                              color: AppColors.brandContrast,
                               height: 1.2,
                             ),
                             maxLines: 2,
@@ -668,7 +671,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                     IconButton(
                       icon: Icon(
                         _isVoiceMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                        color: _isVoiceMuted ? Colors.white38 : const Color(0xFF00C897),
+                        color: _isVoiceMuted ? Colors.white38 : AppColors.success,
                         size: 24,
                       ),
                       onPressed: () {
@@ -696,7 +699,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                 FloatingActionButton.small(
                   heroTag: 'toggle_3d',
                   backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF00392F),
+                  foregroundColor: AppColors.brandContrast,
                   elevation: 4,
                   onPressed: () {
                     setState(() {
@@ -709,7 +712,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                   child: Text(
                     _is3DView ? '3D' : '2D',
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
@@ -721,7 +724,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                 FloatingActionButton.small(
                   heroTag: 'route_overview',
                   backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF00392F),
+                  foregroundColor: AppColors.brandContrast,
                   elevation: 4,
                   onPressed: _showEntireRouteOverview,
                   child: const Icon(Icons.alt_route_rounded, size: 20),
@@ -732,14 +735,14 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                 if (!_isFollowingUser)
                   FloatingActionButton.extended(
                     heroTag: 'recenter',
-                    backgroundColor: const Color(0xFF00392F),
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.brandPrimary,
+                    foregroundColor: AppColors.brandContrast,
                     elevation: 6,
-                    icon: const Icon(Icons.my_location_rounded, color: Color(0xFF00C897), size: 18),
+                    icon: const Icon(Icons.my_location_rounded, color: AppColors.success, size: 18),
                     label: const Text(
                       'Re-center',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
@@ -779,12 +782,12 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                         Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEAF8F5),
+                            color: AppColors.secondarySurface,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Icon(
                             Icons.location_on_rounded,
-                            color: Color(0xFF00392F),
+                            color: AppColors.brandPrimary,
                             size: 18,
                           ),
                         ),
@@ -793,10 +796,10 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                           child: Text(
                             widget.destination.name,
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF00392F),
+                              color: AppColors.textPrimary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -817,16 +820,16 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                             Text(
                               _formatDuration(_remainingDurationSeconds),
                               style: const TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 24,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF00A95D),
+                                color: AppColors.success,
                               ),
                             ),
                             const Text(
                               'Remaining Time',
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 11,
                                 color: Colors.grey,
                                 fontWeight: FontWeight.w500,
@@ -842,7 +845,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                             Text(
                               _formatDistance(_remainingDistanceMeters),
                               style: const TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 22,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.black87,
@@ -851,7 +854,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                             const Text(
                               'Distance',
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 11,
                                 color: Colors.grey,
                                 fontWeight: FontWeight.w500,
@@ -867,7 +870,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                             Text(
                               _getArrivalTime(_remainingDurationSeconds),
                               style: const TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 22,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.black87,
@@ -876,7 +879,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                             const Text(
                               'Arrival Time',
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 11,
                                 color: Colors.grey,
                                 fontWeight: FontWeight.w500,
@@ -910,7 +913,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                         label: const Text(
                           'End Navigation',
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),

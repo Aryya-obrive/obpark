@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'BookingDurationScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class FloorLayout {
   final List<String?> leftBlock;
@@ -99,25 +100,18 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
         centerTitle: true,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: Colors.black),
+          child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
               onPressed: () => Navigator.pop(context),
             ),
-          ),
         ),
         title: const Text(
           'Parking Lot',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 18,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF074139),
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -141,9 +135,9 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
                         icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
                         isExpanded: true,
                         style: const TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 14,
-                          color: Color(0xFF333333),
+                          color: AppColors.textPrimary,
                         ),
                         items: _floors.map((String floor) {
                           return DropdownMenuItem<String>(
@@ -179,9 +173,9 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
                           Text(
                             _selectedTimeRange,
                             style: const TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 13,
-                              color: Color(0xFF333333),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const Icon(Icons.access_time_filled, size: 16, color: Colors.grey),
@@ -327,7 +321,7 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
       height: 28,
       padding: const EdgeInsets.symmetric(horizontal: 7),
       decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFF074139) : Colors.white,
+        color: isSelected ? AppColors.brandPrimary : Colors.white,
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
@@ -344,16 +338,16 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (isSelected) ...[
-              const Icon(Icons.check_circle, color: Colors.white, size: 10),
+              const Icon(Icons.check_circle, color: AppColors.brandContrast, size: 10),
               const SizedBox(width: 3),
             ],
             Text(
               id,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 9,
                 fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : Colors.grey.shade600,
+                color: isSelected ? AppColors.brandContrast : Colors.grey.shade600,
               ),
             ),
           ],
@@ -391,7 +385,7 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
                 const Text(
                   'Total Price',
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 13,
                     color: Colors.grey,
                   ),
@@ -403,19 +397,19 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
                     Text(
                       _selectedSpot != null ? '₹50' : '₹0',
                       style: const TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF074139),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const Text(
                       ' / 4 hours',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF074139),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -426,7 +420,7 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
               decoration: BoxDecoration(
                 gradient: _selectedSpot != null
                     ? const LinearGradient(
-                        colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                        colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       )
@@ -483,10 +477,10 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
                 child: const Text(
                   'Book Slot',
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: AppColors.brandContrast,
                   ),
                 ),
               ),

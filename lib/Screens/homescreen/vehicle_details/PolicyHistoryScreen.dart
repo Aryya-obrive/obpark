@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'PlanSelectionScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PolicyHistoryScreen extends StatelessWidget {
   const PolicyHistoryScreen({super.key});
@@ -9,14 +10,14 @@ class PolicyHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark Green Curved Background
           Container(
             height: 320,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -59,10 +60,10 @@ class PolicyHistoryScreen extends StatelessWidget {
           const Text(
             'Vehicle owner details',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -97,10 +98,10 @@ class PolicyHistoryScreen extends StatelessWidget {
           const Text(
             'Policy History',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 24),
@@ -158,16 +159,16 @@ class PolicyHistoryScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: isActive ? const Color(0xFFE4F8EE) : Colors.grey.shade200,
+                  color: isActive ? AppColors.secondarySurface : Colors.grey.shade200,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   status,
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: isActive ? const Color(0xFF00A95D) : Colors.black54,
+                    color: isActive ? AppColors.success : Colors.black54,
                   ),
                 ),
               ),
@@ -179,7 +180,7 @@ class PolicyHistoryScreen extends StatelessWidget {
                     Text(
                       policyId,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
@@ -202,7 +203,7 @@ class PolicyHistoryScreen extends StatelessWidget {
                   Text(
                     amount,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: Colors.black87,
@@ -231,7 +232,7 @@ class PolicyHistoryScreen extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Color(0xFFE4F8EE),
+        color: AppColors.secondarySurface,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(20),
           bottomRight: Radius.circular(20),
@@ -242,7 +243,7 @@ class PolicyHistoryScreen extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.notifications, color: Color(0xFF00392F), size: 28),
+              const Icon(Icons.notifications, color: AppColors.brandContrast, size: 28),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -251,10 +252,10 @@ class PolicyHistoryScreen extends StatelessWidget {
                     const Text(
                       'Renew your policy before it expires',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                         height: 1.4,
                       ),
                     ),
@@ -297,7 +298,7 @@ class PolicyHistoryScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),

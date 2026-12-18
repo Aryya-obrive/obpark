@@ -8,6 +8,8 @@ import '../HomeScreen.dart';
 import 'BookMechanicAssignedScreen.dart';
 import 'BookMechanicConfirmedScreen.dart';
 import 'mechanic_cancelled_dialog.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/searching_crew_view.dart';
 
 class BookMechanicFindingScreen extends StatefulWidget {
   final String serviceTitle;
@@ -46,12 +48,7 @@ class BookMechanicFindingScreen extends StatefulWidget {
       _BookMechanicFindingScreenState();
 }
 
-class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
-    with SingleTickerProviderStateMixin {
-  static const Color primaryDark = Color(0xFF074139);
-  static const Color accentGreen = Color(0xFF00E676);
-
-  late AnimationController _rippleController;
+class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen> {
 
   bool _step1Done = false;
   bool _step2Done = false;
@@ -76,11 +73,6 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
   @override
   void initState() {
     super.initState();
-
-    _rippleController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat();
 
     if (widget.existingBookingId != null &&
         widget.existingBookingId!.isNotEmpty) {
@@ -114,7 +106,6 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
         _bookingCode = created.bookingCode;
         _startOtp = created.startOtp;
         if (created.status == 'SCHEDULED') {
-          _rippleController.stop();
           setState(() {
             _step1Done = true;
             _step2Done = true;
@@ -198,7 +189,7 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
             _step3Done = true;
             _step4Done = true;
           });
-          Navigator.pushReplacement(
+          Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(
               builder: (context) => BookMechanicAssignedScreen(
@@ -214,6 +205,7 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
                 pickupLng: widget.pickupLng ?? latest.pickupLng,
               ),
             ),
+            (route) => false,
           );
         } else if (latest.status == 'CANCELLED') {
           _pollTimer?.cancel();
@@ -282,7 +274,6 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
   @override
   void dispose() {
     _pollTimer?.cancel();
-    _rippleController.dispose();
     _t1?.cancel();
     _t2?.cancel();
     _t3?.cancel();
@@ -299,9 +290,10 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
           ? '${dt.day}/${dt.month} at ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}'
           : '';
       return Scaffold(
-        backgroundColor: primaryDark,
+        backgroundColor: AppColors.brandPrimary,
         body: SafeArea(
-          child: Padding(
+        bottom: false,
+        child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
             child: Column(
               children: [
@@ -311,18 +303,18 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
                   height: 88,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Color(0xFF00C853),
+                    color: AppColors.success,
                   ),
-                  child: const Icon(Icons.event_available, color: Colors.white, size: 46),
+                  child: const Icon(Icons.event_available, color: AppColors.brandContrast, size: 46),
                 ),
                 const SizedBox(height: 22),
                 const Text(
                   'Mechanic Scheduled!',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppColors.brandContrast,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -330,9 +322,9 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
                   'Your mechanic service is confirmed${dateLabel.isNotEmpty ? ' for $dateLabel' : ''}.\nA nearby mechanic will be matched ~25 minutes before your slot.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
-                    color: Colors.white70,
+                    color: AppColors.brandContrast,
                     height: 1.5,
                   ),
                 ),
@@ -341,7 +333,7 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
+                      color: AppColors.brandContrast.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: Colors.white24),
                     ),
@@ -349,10 +341,10 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
                       'Booking $_bookingCode${_startOtp != null ? ' • Start OTP: $_startOtp' : ''}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00E676),
+                        color: AppColors.success,
                       ),
                     ),
                   ),
@@ -370,7 +362,7 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: primaryDark,
+                      foregroundColor: AppColors.brandContrast,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -378,7 +370,7 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
                     child: const Text(
                       'Back to Home',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                       ),
@@ -391,9 +383,9 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
                   child: const Text(
                     'Cancel Scheduled Booking',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
-                      color: Colors.white70,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -404,259 +396,39 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen>
       );
     }
 
-    return Scaffold(
-      backgroundColor: primaryDark,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
-          child: Column(
-            children: [
-              const SizedBox(height: 20),
+    final String statusText;
+    if (_step4Done) {
+      statusText = 'Matching the best mechanic for you';
+    } else if (_step3Done) {
+      statusText = 'Verifying location & ETA';
+    } else if (_step2Done) {
+      statusText = 'Checking experience & ratings';
+    } else if (_step1Done) {
+      statusText = 'Scanning nearby workshops';
+    } else {
+      statusText = 'Finding available mechanics';
+    }
 
-              // Title Header
-              const Text(
-                'Finding the Best Mechanic...',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'This may take up to 30 seconds',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.white.withOpacity(0.8),
-                ),
-              ),
-
-              const Spacer(),
-
-              // Animated Radar Scanning Avatar
-              SizedBox(
-                width: 240,
-                height: 240,
-                child: AnimatedBuilder(
-                  animation: _rippleController,
-                  builder: (context, child) {
-                    return Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // Outer Animated Ripple Ring 1
-                        Transform.scale(
-                          scale: 1.0 + (_rippleController.value * 0.45),
-                          child: Container(
-                            width: 170,
-                            height: 170,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: accentGreen.withOpacity(
-                                  (1.0 - _rippleController.value).clamp(0.0, 1.0),
-                                ),
-                                width: 1.5,
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        // Animated Ripple Ring 2
-                        Transform.scale(
-                          scale: 1.0 + (((_rippleController.value + 0.5) % 1.0) * 0.45),
-                          child: Container(
-                            width: 170,
-                            height: 170,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: accentGreen.withOpacity(
-                                  (1.0 - ((_rippleController.value + 0.5) % 1.0))
-                                      .clamp(0.0, 1.0),
-                                ),
-                                width: 1.5,
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        // Static Inner Border Circle
-                        Container(
-                          width: 170,
-                          height: 170,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.2),
-                              width: 1,
-                            ),
-                          ),
-                        ),
-
-                        // Center Mechanic Avatar Card
-                        Container(
-                          width: 120,
-                          height: 120,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white,
-                            border: Border.all(
-                              color: accentGreen,
-                              width: 3,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: accentGreen.withOpacity(0.4),
-                                blurRadius: 16,
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                          child: const ClipOval(
-                            child: Center(
-                              child: Icon(
-                                Icons.engineering_rounded,
-                                size: 64,
-                                color: primaryDark,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-
-              const Spacer(),
-
-              // Checklist Section
-              Column(
-                children: [
-                  _buildChecklistItem(
-                    text: 'Finding available mechanics',
-                    isDone: _step1Done,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildChecklistItem(
-                    text: 'Checking experience & ratings',
-                    isDone: _step2Done,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildChecklistItem(
-                    text: 'Verifying location & ETA',
-                    isDone: _step3Done,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildChecklistItem(
-                    text: 'Matching the best for you',
-                    isDone: _step4Done,
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _isCancelling ? null : _cancelSearch,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.5),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: Text(
-                        _isCancelling ? 'Cancelling...' : 'Cancel Request',
-                        style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        if (Navigator.canPop(context)) {
-                          Navigator.pop(context);
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: primaryDark,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                        'Go Home',
-                        style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildChecklistItem({
-    required String text,
-    required bool isDone,
-  }) {
-    return Row(
-      children: [
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
-          transitionBuilder: (child, animation) {
-            return ScaleTransition(scale: animation, child: child);
-          },
-          child: isDone
-              ? const Icon(
-                  Icons.check_circle_rounded,
-                  key: ValueKey('done'),
-                  color: accentGreen,
-                  size: 26,
-                )
-              : Icon(
-                  Icons.radio_button_unchecked_rounded,
-                  key: const ValueKey('pending'),
-                  color: Colors.white.withOpacity(0.35),
-                  size: 26,
-                ),
-        ),
-        const SizedBox(width: 16),
-        AnimatedDefaultTextStyle(
-          duration: const Duration(milliseconds: 300),
-          style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 15,
-            fontWeight: isDone ? FontWeight.bold : FontWeight.normal,
-            color: isDone ? Colors.white : Colors.white.withOpacity(0.5),
-          ),
-          child: Text(text),
-        ),
-      ],
+    return SearchingCrewView(
+      title: 'Finding your mechanic',
+      statusText: statusText,
+      subtitle: 'This may take up to 30 seconds',
+      icon: Icons.engineering_rounded,
+      locationLabel: widget.pickupAddress ?? widget.locationType,
+      bookingCode: _bookingCode,
+      startOtp: _startOtp,
+      isCancelling: _isCancelling,
+      onBack: () {
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
+      },
+      onCancel: _cancelSearch,
+      onGoHome: () {
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
+      },
     );
   }
 }

@@ -8,7 +8,9 @@ import 'package:geolocator/geolocator.dart';
 import 'EvFiltersScreen.dart';
 import '../../../models/EvStationModel.dart';
 import 'EvStationDetailsScreen.dart';
+import 'package:ob_park/widgets/obpark_loader.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class EvStationFinderScreen extends StatefulWidget {
   const EvStationFinderScreen({super.key});
@@ -180,14 +182,14 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: AppColors.background,
         body: Stack(
           children: [
             // Background Header
             Container(
               height: 220,
               decoration: const BoxDecoration(
-                color: Color(0xFF00392F),
+                color: AppColors.brandPrimary,
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(30),
                   bottomRight: Radius.circular(30),
@@ -235,10 +237,10 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
           const Text(
             'EV Station Finder',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           GestureDetector(
@@ -284,7 +286,7 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
                   controller: _searchController,
                   textAlignVertical: TextAlignVertical.center,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
                     color: Colors.black87,
                   ),
@@ -297,11 +299,15 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
                   decoration: const InputDecoration(
                     hintText: 'Search location, mall, office, airport...',
                     hintStyle: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
                       color: Colors.grey,
                     ),
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    filled: false,
                     isCollapsed: true,
                   ),
                 ),
@@ -337,14 +343,14 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
         height: _isMapExpanded ? 380.0 : 220.0,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: const Color(0xFFE8F3EF),
+          color: AppColors.secondarySurface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: Colors.grey.shade300),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Color(0xFF00392F)))
+              ? const ObparkLoader(message: 'Loading EV stations...')
               : Stack(
                   children: [
                     Positioned.fill(
@@ -392,7 +398,7 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
                           ),
                           child: Icon(
                             _isMapExpanded ? Icons.fullscreen_exit : Icons.fullscreen,
-                            color: const Color(0xFF00392F),
+                            color: AppColors.brandPrimary,
                             size: 20,
                           ),
                         ),
@@ -414,10 +420,10 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
           const Text(
             'Find Nearby EV Stations',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
@@ -460,10 +466,10 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isSelected ? const Color(0xFF00392F) : const Color(0xFFE4F8EE),
+              color: isSelected ? AppColors.brandPrimary : AppColors.secondarySurface,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(icon, color: isSelected ? Colors.white : const Color(0xFF00392F), size: 24),
+            child: Icon(icon, color: isSelected ? AppColors.brandContrast : AppColors.textPrimary, size: 24),
           ),
           const SizedBox(height: 8),
           Text(
@@ -471,7 +477,7 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
             style: TextStyle(
               fontSize: 10,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-              color: const Color(0xFF00392F),
+              color: AppColors.textPrimary,
             ),
           ),
         ],
@@ -492,10 +498,10 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
               Text(
                 _selectedCategory == 'All' ? 'Nearby Stations' : '$_selectedCategory Stations',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               if (_selectedCategory != 'All')
@@ -584,10 +590,10 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE4F8EE),
+                  color: AppColors.secondarySurface,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.ev_station, color: Color(0xFF00392F), size: 24),
+                child: const Icon(Icons.ev_station, color: AppColors.brandContrast, size: 24),
               ),
               const SizedBox(height: 6),
               const Row(
@@ -613,10 +619,10 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -624,19 +630,19 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE4F8EE),
+                        color: AppColors.secondarySurface,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.star, size: 12, color: Color(0xFF00392F)),
+                          const Icon(Icons.star, size: 12, color: AppColors.brandContrast),
                           const SizedBox(width: 2),
                           Text(
                             station.rating.toString(),
                             style: const TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF00392F),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ],
@@ -661,16 +667,16 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
                     Text(
                       '${station.distance} km away',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE4F8EE),
+                        color: AppColors.secondarySurface,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -678,7 +684,7 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
                         style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),

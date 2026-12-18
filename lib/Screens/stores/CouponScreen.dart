@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/cart_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CouponScreen extends ConsumerStatefulWidget {
   const CouponScreen({super.key});
@@ -34,18 +35,18 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         leading: const CustomBackButton(),
         title: const Text(
           'Apply Coupon',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 16,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF00392F),
+            color: AppColors.textPrimary,
           ),
         ),
         centerTitle: true,
@@ -61,7 +62,7 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFEEEEEE)),
+                border: Border.all(color: AppColors.border),
               ),
               child: TextField(
                 controller: _couponInputController,
@@ -69,20 +70,24 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
                 decoration: InputDecoration(
                   hintText: 'Enter coupon code',
                   hintStyle: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
-                    color: Color(0xFFAAAAAA),
+                    color: AppColors.textSecondary,
                   ),
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  filled: false,
                   suffixIcon: TextButton(
                     onPressed: () => _applyCouponCode(_couponInputController.text),
                     child: const Text(
                       'APPLY',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
+                        fontFamily: 'HelveticaNeue',
                         fontSize: 12,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF00392F),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -94,10 +99,10 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
             const Text(
               'Available Coupons',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 16),
@@ -130,7 +135,7 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,17 +146,17 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8FCEB),
+                  color: AppColors.secondarySurface,
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: const Color(0xFF8CE99A)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Text(
                   code,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -160,10 +165,10 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
                 child: const Text(
                   'APPLY',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 12,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFFE53935),
+                    color: AppColors.error,
                   ),
                 ),
               ),
@@ -173,7 +178,7 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
           Text(
             discountText,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
               fontWeight: FontWeight.w900,
               color: Color(0xFF2E7D32),
@@ -183,9 +188,9 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
           Text(
             description,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 10,
-              color: Color(0xFF555555),
+              color: AppColors.textSecondary,
             ),
           ),
         ],

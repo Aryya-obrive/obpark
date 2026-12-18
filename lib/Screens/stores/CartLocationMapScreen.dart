@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'CartAddAddressScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CartLocationMapScreen extends StatefulWidget {
   const CartLocationMapScreen({super.key});
@@ -124,7 +125,7 @@ class _CartLocationMapScreenState extends State<CartLocationMapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: AppColors.background,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -155,7 +156,7 @@ class _CartLocationMapScreenState extends State<CartLocationMapScreen> {
           // Loading Overlay
           if (_isLoading)
             const Center(
-              child: CircularProgressIndicator(color: Color(0xFF00392F)),
+              child: CircularProgressIndicator(color: AppColors.brandContrast),
             ),
 
           // Bottom Sheet
@@ -179,10 +180,10 @@ class _CartLocationMapScreenState extends State<CartLocationMapScreen> {
                         child: Text(
                           'Allow Location Access',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFF00392F),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -192,9 +193,9 @@ class _CartLocationMapScreenState extends State<CartLocationMapScreen> {
                           'Turn on exact location access for a better\nexperience while using the app',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 12,
-                            color: Color(0xFF888888),
+                            color: AppColors.textSecondary,
                             height: 1.5,
                           ),
                         ),
@@ -206,7 +207,7 @@ class _CartLocationMapScreenState extends State<CartLocationMapScreen> {
                         child: Container(
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             ),
@@ -230,10 +231,10 @@ class _CartLocationMapScreenState extends State<CartLocationMapScreen> {
                             child: const Text(
                               'Share my location',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
-                                color: Colors.white,
+                                color: AppColors.brandContrast,
                               ),
                             ),
                           ),
@@ -243,16 +244,16 @@ class _CartLocationMapScreenState extends State<CartLocationMapScreen> {
                       const Text(
                         'Selected Location',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 14,
-                          color: Color(0xFF00392F),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 16),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.location_on, color: Color(0xFF00392F), size: 20),
+                          const Icon(Icons.location_on, color: AppColors.brandContrast, size: 20),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -261,9 +262,9 @@ class _CartLocationMapScreenState extends State<CartLocationMapScreen> {
                                 Text(
                                   _resolvedAddress,
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 12,
-                                    color: Color(0xFF00392F),
+                                    color: AppColors.textPrimary,
                                   ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -273,9 +274,9 @@ class _CartLocationMapScreenState extends State<CartLocationMapScreen> {
                                   Text(
                                     _resolvedCityState,
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 10,
-                                      color: Color(0xFF888888),
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                               ],
@@ -304,7 +305,7 @@ class _CartLocationMapScreenState extends State<CartLocationMapScreen> {
                                   );
                                 },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF074139),
+                            backgroundColor: AppColors.brandPrimary,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(25),
                             ),
@@ -312,10 +313,10 @@ class _CartLocationMapScreenState extends State<CartLocationMapScreen> {
                           child: const Text(
                             'Confirm Location',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: Colors.white,
+                              color: AppColors.brandContrast,
                             ),
                           ),
                         ),

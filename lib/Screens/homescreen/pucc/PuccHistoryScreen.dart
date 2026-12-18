@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/pucc_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PuccHistoryScreen extends ConsumerWidget {
   const PuccHistoryScreen({super.key});
@@ -11,8 +12,9 @@ class PuccHistoryScreen extends ConsumerWidget {
     final historyList = ref.watch(puccHistoryProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF00392F), // Dark green background
+      backgroundColor: AppColors.brandPrimary, // Dark green background
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Custom App Bar Area
@@ -29,8 +31,8 @@ class PuccHistoryScreen extends ConsumerWidget {
                   const Text(
                     'PUC Certificate',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
@@ -53,8 +55,8 @@ class PuccHistoryScreen extends ConsumerWidget {
               child: Text(
                 '✦  PUC MADE EASY  •  DONE RIGHT  ✦',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  color: Colors.white70,
+                  fontFamily: 'HelveticaNeue',
+                  color: AppColors.brandContrast,
                   fontSize: 12,
                   letterSpacing: 1.2,
                 ),
@@ -79,8 +81,8 @@ class PuccHistoryScreen extends ConsumerWidget {
                     const Text(
                       'PUC History',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        color: Color(0xFF00392F),
+                        fontFamily: 'HelveticaNeue',
+                        color: AppColors.textPrimary,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
@@ -123,7 +125,7 @@ class PuccHistoryScreen extends ConsumerWidget {
                                       child: Text(
                                         record.status,
                                         style: const TextStyle(
-                                          fontFamily: 'Microgramma',
+                                          fontFamily: 'HelveticaNeue',
                                           color: Colors.green,
                                           fontWeight: FontWeight.bold,
                                           fontSize: 12,
@@ -135,7 +137,7 @@ class PuccHistoryScreen extends ConsumerWidget {
                                       child: Text(
                                         record.certificateNo,
                                         style: const TextStyle(
-                                          fontFamily: 'Microgramma',
+                                          fontFamily: 'HelveticaNeue',
                                           color: Colors.black,
                                           fontWeight: FontWeight.bold,
                                           fontSize: 14,
@@ -156,7 +158,7 @@ class PuccHistoryScreen extends ConsumerWidget {
                                         Text(
                                           record.dateOfGeneration,
                                           style: const TextStyle(
-                                            fontFamily: 'Microgramma',
+                                            fontFamily: 'HelveticaNeue',
                                             color: Colors.black87,
                                             fontSize: 12,
                                           ),
@@ -166,7 +168,7 @@ class PuccHistoryScreen extends ConsumerWidget {
                                     Text(
                                       'Valid Till: ${record.validTill}',
                                       style: const TextStyle(
-                                        fontFamily: 'Microgramma',
+                                        fontFamily: 'HelveticaNeue',
                                         color: Colors.black87,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 12,
@@ -186,19 +188,19 @@ class PuccHistoryScreen extends ConsumerWidget {
                       margin: const EdgeInsets.all(24),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8F6F3),
+                        color: AppColors.secondarySurface,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.notifications_active, color: Color(0xFF00392F)),
+                          const Icon(Icons.notifications_active, color: AppColors.brandContrast),
                           const SizedBox(width: 12),
                           const Expanded(
                             child: Text(
                               'Get reminder before your PUC expires',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
-                                color: Color(0xFF00392F),
+                                fontFamily: 'HelveticaNeue',
+                                color: AppColors.textPrimary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
                               ),

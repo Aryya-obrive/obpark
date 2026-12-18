@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:ob_park/data/services/active_driver_trip_store.dart';
 import 'package:ob_park/data/services/api_client.dart';
 import 'package:ob_park/data/services/driver_booking_service.dart';
@@ -11,6 +12,7 @@ import 'BookDriverBookingSummaryScreen.dart';
 import 'BookDriverTrackDriverScreen.dart';
 import '../book_mechanic/mechanic_cancelled_dialog.dart';
 import '../HomeScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookDriverFoundScreen extends StatefulWidget {
   final DriverPreferenceOption driverPreference;
@@ -61,9 +63,9 @@ class BookDriverFoundScreen extends StatefulWidget {
 }
 
 class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
-  static const Color primaryDark = Color(0xFF00392F);
-  static const Color accentGreen = Color(0xFFE8F7F0);
-  static const Color borderColor = Color(0xFFE5ECE9);
+  static const Color primaryDark = AppColors.textPrimary;
+  static const Color accentGreen = AppColors.secondarySurface;
+  static const Color borderColor = AppColors.border;
 
   final DriverBookingService _bookingService = DriverBookingService();
   final DriverTrackingService _trackingService = DriverTrackingService();
@@ -225,7 +227,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
   }
 
   void _showFareDetailsSheet() {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
@@ -244,7 +246,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                   const Text(
                     'Fare Breakdown',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: primaryDark,
@@ -279,16 +281,16 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
         Text(
           label,
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: isTotal ? 13 : 12,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-            color: isTotal ? primaryDark : const Color(0xFF607D8B),
+            color: isTotal ? primaryDark : AppColors.textSecondary,
           ),
         ),
         Text(
           value,
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: isTotal ? 16 : 13,
             fontWeight: isTotal ? FontWeight.w900 : FontWeight.bold,
             color: primaryDark,
@@ -366,7 +368,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
           title: const Text(
             'Cancel Booking?',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: primaryDark,
@@ -375,9 +377,9 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
           content: const Text(
             'Are you sure you want to cancel this driver booking?',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 12,
-              color: Color(0xFF607D8B),
+              color: AppColors.textSecondary,
             ),
           ),
           actions: [
@@ -386,10 +388,10 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
               child: const Text(
                 'No',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF607D8B),
+                  color: AppColors.textSecondary,
                 ),
               ),
             ),
@@ -408,7 +410,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                 ScaffoldMessenger.of(this.context).showSnackBar(
                   const SnackBar(
                     content: Text('Driver booking cancelled'),
-                    backgroundColor: primaryDark,
+                    backgroundColor: AppColors.darkBackground,
                   ),
                 );
                 Navigator.pushAndRemoveUntil(
@@ -418,7 +420,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFD32F2F),
+                backgroundColor: AppColors.error,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -426,7 +428,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
               child: const Text(
                 'Yes',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -449,7 +451,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: primaryDark,
+        backgroundColor: AppColors.brandPrimary,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -471,10 +473,10 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                           'Driver Found!',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.brandContrast,
                           ),
                         ),
                       ),
@@ -485,9 +487,9 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                   const Text(
                     "Here's your driver details",
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
-                      color: Colors.white70,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ],
@@ -523,7 +525,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                             photoUrl: widget.driverPhotoUrl,
                             driverName: widget.driverName,
                             size: 60,
-                            backgroundColor: const Color(0xFFE8F7F0),
+                            backgroundColor: AppColors.secondarySurface,
                             borderColor: borderColor,
                             borderWidth: 2,
                           ),
@@ -537,7 +539,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                                 Text(
                                   widget.driverName ?? 'OBCREW Driver',
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                     color: primaryDark,
@@ -551,10 +553,10 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                                     Text(
                                       widget.driverPhone ?? 'Verified Partner',
                                       style: const TextStyle(
-                                        fontFamily: 'Microgramma',
+                                        fontFamily: 'HelveticaNeue',
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
-                                        color: Color(0xFF607D8B),
+                                        color: AppColors.textSecondary,
                                       ),
                                     ),
                                   ],
@@ -565,9 +567,9 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                                       ? 'Booking ${widget.bookingCode}'
                                       : '8+ Years Experience',
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
+                                    fontFamily: 'HelveticaNeue',
                                     fontSize: 11,
-                                    color: Color(0xFF90A4AE),
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                               ],
@@ -582,7 +584,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                               Text(
                                 (widget.driverRating ?? 4.8).toStringAsFixed(1),
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   color: primaryDark,
@@ -609,7 +611,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                               const Text(
                                 'Share Start OTP with Driver',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.bold,
                                   color: primaryDark,
@@ -618,7 +620,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                               Text(
                                 widget.startOtp!,
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 18,
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: 3,
@@ -637,7 +639,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF9FBFB),
+                          color: AppColors.background,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: borderColor, width: 1.2),
                         ),
@@ -667,7 +669,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                               child: Text(
                                 'KA 05 AB 1234',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   color: primaryDark,
@@ -682,9 +684,9 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                               child: Text(
                                 _vehicleModelText,
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 11,
-                                  color: Color(0xFF78909C),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ),
@@ -716,16 +718,16 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                               const Text(
                                 'Estimated Fare',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 11,
-                                  color: Color(0xFF90A4AE),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                               const SizedBox(height: 3),
                               Text(
                                 widget.driverPreference.priceText,
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 22,
                                   fontWeight: FontWeight.w900,
                                   color: primaryDark,
@@ -741,14 +743,14 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF0F4F4),
+                                color: AppColors.background,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(color: borderColor),
                               ),
                               child: const Text(
                                 'View Fare Details',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                   color: primaryDark,
@@ -769,18 +771,18 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                           height: 52,
                           child: ElevatedButton.icon(
                             onPressed: _openLiveTracking,
-                            icon: const Icon(Icons.my_location, size: 18, color: Colors.white),
+                            icon: const Icon(Icons.my_location, size: 18, color: AppColors.brandContrast),
                             label: const Text(
                               'Track Live Driver',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppColors.brandContrast,
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: primaryDark,
+                              backgroundColor: AppColors.brandPrimary,
                               elevation: 2,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
@@ -804,7 +806,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                             child: const Text(
                               'View Summary & Payment',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 color: primaryDark,
@@ -820,7 +822,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                           child: ElevatedButton(
                             onPressed: _confirmBooking,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: primaryDark,
+                              backgroundColor: AppColors.brandPrimary,
                               elevation: 2,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
@@ -829,10 +831,10 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                             child: const Text(
                               'Confirm Booking',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppColors.brandContrast,
                               ),
                             ),
                           ),
@@ -855,7 +857,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                             child: const Text(
                               'Cancel',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 color: primaryDark,
@@ -884,7 +886,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: 11,
             fontWeight: FontWeight.bold,
             color: primaryDark,

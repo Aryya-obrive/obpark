@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PaymentSuccessScreen extends StatelessWidget {
   final double amount;
@@ -7,7 +8,7 @@ class PaymentSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -19,12 +20,12 @@ class PaymentSuccessScreen extends StatelessWidget {
                 width: 100,
                 height: 100,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFE8F5E9),
+                  color: AppColors.secondarySurface,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.check_circle,
-                  color: Color(0xFF00392F),
+                  color: AppColors.brandPrimary,
                   size: 60,
                 ),
               ),
@@ -32,10 +33,10 @@ class PaymentSuccessScreen extends StatelessWidget {
               const Text(
                 'Payment Successful!',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 16),
@@ -43,7 +44,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                 'You have successfully added ₹${amount.toStringAsFixed(2)} to your wallet.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 14,
                   color: Colors.grey,
                 ),
@@ -57,7 +58,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                     Navigator.pop(context, true);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00392F),
+                    backgroundColor: AppColors.brandPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
@@ -66,10 +67,10 @@ class PaymentSuccessScreen extends StatelessWidget {
                   child: const Text(
                     'Back to Wallet',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),

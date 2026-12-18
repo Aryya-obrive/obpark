@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'InsuranceAddOnsScreen.dart'; // Next step
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class InsurancePolicyTypeScreen extends StatefulWidget {
   const InsurancePolicyTypeScreen({super.key});
@@ -16,14 +17,14 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Dark green curved background
           Container(
             height: 320,
             decoration: const BoxDecoration(
-              color: Color(0xFF00392F),
+              color: AppColors.brandPrimary,
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(40),
                 bottomRight: Radius.circular(40),
@@ -62,10 +63,10 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
           const Text(
             'Policy Type',
             style: TextStyle(
-              fontFamily: 'Microgramma',
+              fontFamily: 'HelveticaNeue',
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
           Container(
@@ -74,7 +75,7 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.headset_mic_outlined, size: 20, color: Color(0xFF00392F)),
+            child: const Icon(Icons.headset_mic_outlined, size: 20, color: AppColors.brandContrast),
           ),
         ],
       ),
@@ -102,7 +103,7 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
                   child: Container(
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFCFFBF0),
+                      color: AppColors.secondarySurface,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -114,10 +115,10 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
           Text(
             '$current/$total',
             style: const TextStyle(
-              fontFamily: 'Inter', // Fallback to Inter if Microgramma not suitable for small text
+              fontFamily: 'HelveticaNeue', // Fallback to Inter if Microgramma not suitable for small text
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
         ],
@@ -140,19 +141,19 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
             const Text(
               'Select Policy Type',
               style: TextStyle(
-                fontFamily: 'Microgramma',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF00392F),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
             const Text(
               'Which policy do you want?',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'HelveticaNeue',
                 fontSize: 14,
-                color: Color(0xFF555555),
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 24),
@@ -184,10 +185,10 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
                 child: const Text(
                   'Compare Policy Types',
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF00392F),
+                    color: AppColors.textPrimary,
                     decoration: TextDecoration.underline,
                   ),
                 ),
@@ -215,13 +216,13 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFF00392F) : const Color(0xFFEEEEEE),
+            color: isSelected ? AppColors.brandPrimary : AppColors.border,
             width: isSelected ? 1.5 : 1.0,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: const Color(0xFF00392F).withValues(alpha: 0.05),
+                    color: AppColors.brandPrimary.withValues(alpha: 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   )
@@ -238,19 +239,19 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
                   Text(
                     title,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: isSelected ? const Color(0xFF00392F) : const Color(0xFF333333),
+                      color: isSelected ? AppColors.brandPrimary : AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     description,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 12,
-                      color: Color(0xFF777777),
+                      color: AppColors.textSecondary,
                       height: 1.4,
                     ),
                   ),
@@ -264,12 +265,12 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? const Color(0xFF00392F) : const Color(0xFFCCCCCC),
+                  color: isSelected ? AppColors.brandPrimary : AppColors.border,
                   width: isSelected ? 6 : 1.5,
                 ),
               ),
               child: isSelected
-                  ? const Icon(Icons.favorite, size: 10, color: Colors.white)
+                  ? const Icon(Icons.favorite, size: 10, color: AppColors.brandContrast)
                   : null,
             ),
           ],
@@ -285,7 +286,7 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
       child: Container(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -310,10 +311,10 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
           child: const Text(
             'Continue',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'HelveticaNeue',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.brandContrast,
             ),
           ),
         ),

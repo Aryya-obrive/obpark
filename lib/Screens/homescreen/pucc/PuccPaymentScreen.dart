@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'PuccSuccessScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class PuccPaymentScreen extends StatefulWidget {
   final String amount;
@@ -21,10 +22,10 @@ class _PuccPaymentScreenState extends State<PuccPaymentScreen> {
       child: Text(
         title,
         style: const TextStyle(
-          fontFamily: 'Microgramma',
+          fontFamily: 'HelveticaNeue',
           fontSize: 14,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF00392F),
+          color: AppColors.textPrimary,
         ),
       ),
     );
@@ -62,7 +63,7 @@ class _PuccPaymentScreenState extends State<PuccPaymentScreen> {
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 16,
                   color: Colors.grey,
                   fontWeight: FontWeight.w500,
@@ -72,7 +73,7 @@ class _PuccPaymentScreenState extends State<PuccPaymentScreen> {
             Radio<String>(
               value: value,
               groupValue: _selectedPaymentMethod,
-              activeColor: const Color(0xFF00392F),
+              activeColor: AppColors.brandPrimary,
               onChanged: (String? newValue) {
                 if (newValue != null) {
                   setState(() {
@@ -90,15 +91,15 @@ class _PuccPaymentScreenState extends State<PuccPaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         leading: const CustomBackButton(),
         title: const Text(
           'Payment Method',
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             color: Colors.black,
             fontWeight: FontWeight.bold,
             fontSize: 18,
@@ -116,14 +117,14 @@ class _PuccPaymentScreenState extends State<PuccPaymentScreen> {
               _buildPaymentOption(
                 value: 'Wallet',
                 title: 'Wallet',
-                icon: const Icon(Icons.account_balance_wallet, color: Color(0xFF00392F)),
+                icon: const Icon(Icons.account_balance_wallet, color: AppColors.brandContrast),
               ),
               
               _buildSectionTitle('Credit & Debit Card'),
               _buildPaymentOption(
                 value: 'Card',
                 title: 'Add Card',
-                icon: const Icon(Icons.credit_card, color: Color(0xFF00392F)),
+                icon: const Icon(Icons.credit_card, color: AppColors.brandContrast),
               ),
 
               _buildSectionTitle('More Payment Option'),
@@ -180,7 +181,7 @@ class _PuccPaymentScreenState extends State<PuccPaymentScreen> {
               Container(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -210,8 +211,8 @@ class _PuccPaymentScreenState extends State<PuccPaymentScreen> {
                   child: Text(
                     'Confirm Payment - ${widget.amount}',
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),

@@ -15,6 +15,7 @@ import 'BookMechanicServiceInProgressScreen.dart';
 import 'BookMechanicTrackScreen.dart';
 import 'mechanic_cancelled_dialog.dart';
 import '../HomeScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class BookMechanicAssignedScreen extends StatefulWidget {
   final String serviceTitle;
@@ -49,7 +50,7 @@ class BookMechanicAssignedScreen extends StatefulWidget {
 
 class _BookMechanicAssignedScreenState
     extends State<BookMechanicAssignedScreen> {
-  static const Color primaryDark = Color(0xFF074139);
+  static const Color primaryDark = AppColors.textPrimary;
   static const LatLng _fallbackCenter = LatLng(20.5937, 78.9629);
 
   GoogleMapController? _mapController;
@@ -361,9 +362,21 @@ class _BookMechanicAssignedScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: primaryDark,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => const ObparkHomeScreen()),
+            (route) => false,
+          );
+        }
+      },
+      child: Scaffold(
+      backgroundColor: AppColors.brandPrimary,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Top Header Section
@@ -385,7 +398,7 @@ class _BookMechanicAssignedScreenState
                         },
                         icon: const Icon(
                           Icons.arrow_back,
-                          color: Colors.white,
+                          color: AppColors.brandContrast,
                           size: 24,
                         ),
                       ),
@@ -394,8 +407,8 @@ class _BookMechanicAssignedScreenState
                           child: Text(
                             'Mechanic Assigned',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              color: Colors.white,
+                              fontFamily: 'HelveticaNeue',
+                              color: AppColors.brandContrast,
                               fontSize: 19,
                               fontWeight: FontWeight.bold,
                             ),
@@ -411,8 +424,8 @@ class _BookMechanicAssignedScreenState
                         ? 'Your mechanic has arrived'
                         : 'Your mechanic is on the way',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      color: Colors.white.withOpacity(0.85),
+                      fontFamily: 'HelveticaNeue',
+                      color: AppColors.brandContrast.withOpacity(0.85),
                       fontSize: 13,
                     ),
                   ),
@@ -473,7 +486,7 @@ class _BookMechanicAssignedScreenState
                                             ? _mechanicContactName!.trim()
                                             : 'Assigned Mechanic',
                                         style: const TextStyle(
-                                          fontFamily: 'Microgramma',
+                                          fontFamily: 'HelveticaNeue',
                                           fontSize: 20,
                                           fontWeight: FontWeight.bold,
                                           color: primaryDark,
@@ -517,13 +530,13 @@ class _BookMechanicAssignedScreenState
                                             vertical: 4,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFE8F7F0),
+                                            color: AppColors.secondarySurface,
                                             borderRadius: BorderRadius.circular(8),
                                           ),
                                           child: Text(
                                             'Start OTP: $_startOtp',
                                             style: const TextStyle(
-                                              fontFamily: 'Microgramma',
+                                              fontFamily: 'HelveticaNeue',
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
                                               color: primaryDark,
@@ -571,7 +584,7 @@ class _BookMechanicAssignedScreenState
                                     const Text(
                                       'ETA',
                                       style: TextStyle(
-                                        fontFamily: 'Microgramma',
+                                        fontFamily: 'HelveticaNeue',
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
                                         color: Colors.grey,
@@ -581,7 +594,7 @@ class _BookMechanicAssignedScreenState
                                     Text(
                                       _etaText,
                                       style: const TextStyle(
-                                        fontFamily: 'Microgramma',
+                                        fontFamily: 'HelveticaNeue',
                                         fontSize: 22,
                                         fontWeight: FontWeight.bold,
                                         color: primaryDark,
@@ -741,14 +754,14 @@ class _BookMechanicAssignedScreenState
                           height: 52,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             ),
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF1A817F).withOpacity(0.3),
+                                color: AppColors.brandPrimary.withOpacity(0.3),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -758,10 +771,10 @@ class _BookMechanicAssignedScreenState
                             child: Text(
                               'View Booking',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppColors.brandContrast,
                               ),
                             ),
                           ),
@@ -774,6 +787,7 @@ class _BookMechanicAssignedScreenState
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -848,7 +862,7 @@ class _BookMechanicAssignedScreenState
               Text(
                 label,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   color: primaryDark,

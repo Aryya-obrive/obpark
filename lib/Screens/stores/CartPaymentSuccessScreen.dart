@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/cart_provider.dart';
 import 'CartReceiptScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 class CartPaymentSuccessScreen extends ConsumerWidget {
   final String? orderId;
@@ -37,7 +38,7 @@ class CartPaymentSuccessScreen extends ConsumerWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: Stack(
             children: [
@@ -52,23 +53,23 @@ class CartPaymentSuccessScreen extends ConsumerWidget {
                             width: 90,
                             height: 90,
                             decoration: const BoxDecoration(
-                              color: Color(0xFF074139),
+                              color: AppColors.brandPrimary,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
                               Icons.check,
                               size: 50,
-                              color: Colors.white,
+                              color: AppColors.brandContrast,
                             ),
                           ),
                           const SizedBox(height: 28),
                           const Text(
                             'Payment Successful!',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
+                              fontFamily: 'HelveticaNeue',
                               fontSize: 20,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF00392F),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -76,22 +77,22 @@ class CartPaymentSuccessScreen extends ConsumerWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE8FCEB),
+                                color: AppColors.secondarySurface,
                                 borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: const Color(0xFF8CE99A), width: 1),
+                                border: Border.all(color: AppColors.border, width: 1),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.receipt_long, size: 14, color: Color(0xFF00392F)),
+                                  const Icon(Icons.receipt_long, size: 14, color: AppColors.brandContrast),
                                   const SizedBox(width: 6),
                                   Text(
                                     'Order ID: ${_formatOrderId(orderId!)}',
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
+                                      fontFamily: 'HelveticaNeue',
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF00392F),
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                   const SizedBox(width: 8),
@@ -105,7 +106,7 @@ class CartPaymentSuccessScreen extends ConsumerWidget {
                                         ),
                                       );
                                     },
-                                    child: const Icon(Icons.copy, size: 13, color: Color(0xFF00392F)),
+                                    child: const Icon(Icons.copy, size: 13, color: AppColors.brandContrast),
                                   ),
                                 ],
                               ),
@@ -118,9 +119,9 @@ class CartPaymentSuccessScreen extends ConsumerWidget {
                               'Your order has been successfully placed.\nYou can track your order on the Home Menu.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 12,
-                                color: Color(0xFF777777),
+                                color: AppColors.textSecondary,
                                 height: 1.5,
                               ),
                             ),
@@ -152,7 +153,7 @@ class CartPaymentSuccessScreen extends ConsumerWidget {
                             height: 50,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF1A817F), Color(0xFF59D0B5)],
+                                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                               ),
@@ -174,10 +175,10 @@ class CartPaymentSuccessScreen extends ConsumerWidget {
                               child: const Text(
                                 'Download E-Receipt',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.white,
+                                  color: AppColors.brandContrast,
                                 ),
                               ),
                             ),
@@ -207,10 +208,10 @@ class CartPaymentSuccessScreen extends ConsumerWidget {
                               child: const Text(
                                 'View E-Receipt',
                                 style: TextStyle(
-                                  fontFamily: 'Microgramma',
+                                  fontFamily: 'HelveticaNeue',
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
-                                  color: Color(0xFF074139),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ),
@@ -225,7 +226,7 @@ class CartPaymentSuccessScreen extends ConsumerWidget {
                 top: 8,
                 left: 8,
                 child: IconButton(
-                  icon: const Icon(Icons.home, color: Color(0xFF00392F), size: 28),
+                  icon: const Icon(Icons.home, color: AppColors.brandContrast, size: 28),
                   onPressed: () {
                     ref.read(cartProvider.notifier).clearCart();
                     Navigator.popUntil(context, (route) => route.isFirst);

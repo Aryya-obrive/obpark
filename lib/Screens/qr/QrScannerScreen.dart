@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
 
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({super.key});
@@ -54,11 +56,13 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF00392F)),
+        surfaceTintColor: Colors.transparent,
+        leading: const CustomBackButton(),
+        iconTheme: const IconThemeData(color: AppColors.brandContrast),
       ),
       body: SafeArea(
         child: Column(
@@ -69,10 +73,10 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               child: Text(
                 "Scan the QR code to start your booking",
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
+                  fontFamily: 'HelveticaNeue',
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF00392F),
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -88,7 +92,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                       height: 300,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: const Color(0xFF074139), width: 4),
+                        border: Border.all(color: AppColors.brandPrimary, width: 4),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: MobileScanner(
@@ -99,15 +103,24 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                     const SizedBox(height: 24),
                     // Flashlight button
                     Container(
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFEAF8F5),
+                      decoration: BoxDecoration(
+                        color: _isFlashOn
+                            ? AppColors.brandPrimary
+                            : AppColors.secondarySurface,
                         shape: BoxShape.circle,
+                        border: Border.all(
+                          color: _isFlashOn
+                              ? AppColors.brandContrast
+                              : AppColors.border,
+                        ),
                       ),
                       child: IconButton(
-                        iconSize: 28,
+                        iconSize: 26,
                         icon: Icon(
-                          _isFlashOn ? Icons.flash_on : Icons.flash_off,
-                          color: const Color(0xFF074139),
+                          _isFlashOn
+                              ? Icons.flash_on_rounded
+                              : Icons.flash_off_rounded,
+                          color: AppColors.brandContrast,
                         ),
                         onPressed: () {
                           _scannerController.toggleTorch();
@@ -129,18 +142,22 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                 height: 56,
                 child: ElevatedButton.icon(
                   onPressed: _pickImageFromGallery,
-                  icon: const Icon(Icons.photo_library, color: Colors.white),
+                  icon: const Icon(
+                    Icons.photo_library_rounded,
+                    color: AppColors.brandContrast,
+                  ),
                   label: const Text(
                     "Upload from gallery",
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
+                      fontFamily: 'HelveticaNeue',
                       fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF074139),
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.brandPrimary,
+                    foregroundColor: AppColors.brandContrast,
+                    elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
