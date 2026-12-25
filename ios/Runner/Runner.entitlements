@@ -10,5 +10,10 @@
 	<!-- Required for Firebase Phone Auth OTP via silent APNs push (fixes crash) -->
 	<key>aps-environment</key>
 	<string>production</string>
+	<!-- Required for iOS Universal Links (https://obpark.in/app/*) -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:obpark.in</string>
+	</array>
 </dict>
 </plist>

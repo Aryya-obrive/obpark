@@ -17,7 +17,16 @@ class ServiceItemData {
 }
 
 class BookMechanicScreen extends StatefulWidget {
-  const BookMechanicScreen({super.key});
+  final String? initialLocationAddress;
+  final double? initialLat;
+  final double? initialLng;
+
+  const BookMechanicScreen({
+    super.key,
+    this.initialLocationAddress,
+    this.initialLat,
+    this.initialLng,
+  });
 
   @override
   State<BookMechanicScreen> createState() => _BookMechanicScreenState();
@@ -273,6 +282,9 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
           MaterialPageRoute(
             builder: (context) => BookMechanicVehicleDetailsScreen(
               serviceTitle: service.title,
+              initialLocationAddress: widget.initialLocationAddress,
+              initialLat: widget.initialLat,
+              initialLng: widget.initialLng,
             ),
           ),
         );
@@ -333,6 +345,9 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
           MaterialPageRoute(
             builder: (context) => BookMechanicVehicleDetailsScreen(
               serviceTitle: service.title.replaceAll('\n', ' '),
+              initialLocationAddress: widget.initialLocationAddress,
+              initialLat: widget.initialLat,
+              initialLng: widget.initialLng,
             ),
           ),
         );

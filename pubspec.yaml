@@ -62,6 +62,7 @@ dependencies:
   flutter_local_notifications: 19.5.0
   socket_io_client: ^3.1.6
   speech_to_text: ^7.5.0
+  app_links: ^6.4.0
 
 dev_dependencies:
   flutter_test:
@@ -100,9 +101,7 @@ flutter:
     - assets/images/Car1-3.png
     - assets/images/Car1-3.jpg
     - assets/images/Car2-4.png
-    - assets/images/onboarding1.png
-    - assets/images/onboarding2.png
-    - assets/images/onboarding3.png
+    - assets/images/Onboarding/
     - assets/images/Obparklogo.svg
     - assets/images/service section/
     - assets/images/hero_banners/

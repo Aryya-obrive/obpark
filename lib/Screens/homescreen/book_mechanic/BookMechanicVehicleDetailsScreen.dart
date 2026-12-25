@@ -8,10 +8,16 @@ import 'package:ob_park/widgets/pressable.dart';
 
 class BookMechanicVehicleDetailsScreen extends StatefulWidget {
   final String serviceTitle;
+  final String? initialLocationAddress;
+  final double? initialLat;
+  final double? initialLng;
 
   const BookMechanicVehicleDetailsScreen({
     super.key,
     this.serviceTitle = 'Mechanic Service',
+    this.initialLocationAddress,
+    this.initialLat,
+    this.initialLng,
   });
 
   @override
@@ -599,6 +605,9 @@ class _BookMechanicVehicleDetailsScreenState
                                 registrationNumber: reg,
                                 vehicleName: _selectedVehicle?.displayName ?? 'My Vehicle',
                                 kmDriven: km.isNotEmpty ? '$km km' : '',
+                                initialAddress: widget.initialLocationAddress,
+                                initialLat: widget.initialLat,
+                                initialLng: widget.initialLng,
                               ),
                             ),
                           );

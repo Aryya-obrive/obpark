@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import '../../providers/cart_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../services/store_location_mismatch_service.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
 
 class SavedAddressScreen extends ConsumerStatefulWidget {
   const SavedAddressScreen({super.key});
@@ -16,6 +18,8 @@ class SavedAddressScreen extends ConsumerStatefulWidget {
 
 class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
   final CustomerGarageService _garageService = CustomerGarageService();
+  final GlobalKey _addFabKey = GlobalKey();
+  bool _isFabExpanded = false;
 
   @override
   void initState() {
@@ -48,6 +52,189 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
   }
 
   void _showAddressDialog({Map<String, dynamic>? existingAddress}) {
+    final isEditing = existingAddress != null;
+    if (isEditing) {
+      showLiquidGlassBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (sheetCtx) => _buildAddressForm(
+          sheetCtx,
+          existingAddress: existingAddress,
+        ),
+      );
+      return;
+    }
+
+    // True container morph: the Add Address button itself expands into the menu
+    final screenSize = MediaQuery.of(context).size;
+    Rect fabRect = Rect.fromLTWH(
+      screenSize.width - 168,
+      screenSize.height - 84,
+      152,
+      56,
+    );
+    final renderObj = _addFabKey.currentContext?.findRenderObject();
+    if (renderObj is RenderBox && renderObj.hasSize) {
+      final topLeft = renderObj.localToGlobal(Offset.zero);
+      fabRect = topLeft & renderObj.size;
+    }
+
+    setState(() => _isFabExpanded = true);
+
+    Navigator.of(context)
+        .push(
+      PageRouteBuilder<void>(
+        opaque: false,
+        barrierDismissible: true,
+        barrierColor: const Color(0xFF263431).withValues(alpha: 0.16),
+        transitionDuration: const Duration(milliseconds: 380),
+        reverseTransitionDuration: const Duration(milliseconds: 280),
+        pageBuilder: (routeCtx, animation, secondaryAnimation) {
+          final mq = MediaQuery.of(routeCtx);
+          final bottomInset = mq.viewInsets.bottom;
+          final safeBottom = mq.padding.bottom;
+          final safeTop = mq.padding.top;
+          final targetBottom = bottomInset > 0 ? bottomInset + 10 : safeBottom + 14;
+          final maxCardHeight = (mq.size.height - targetBottom - safeTop - 24).clamp(320.0, 620.0);
+          final targetRect = Rect.fromLTRB(
+            14,
+            mq.size.height - targetBottom - maxCardHeight,
+            mq.size.width - 14,
+            mq.size.height - targetBottom,
+          );
+
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+
+          return AnimatedBuilder(
+            animation: curved,
+            builder: (context, child) {
+              final t = curved.value;
+              final rect = Rect.lerp(fabRect, targetRect, t)!;
+              final easeT = Curves.easeOut.transform(t);
+              final gradTop = Color.lerp(
+                AppColors.brandPrimary,
+                Colors.white.withValues(alpha: 0.46),
+                easeT,
+              )!;
+              final gradMid = Color.lerp(
+                AppColors.brandPrimary,
+                Colors.white.withValues(alpha: 0.24),
+                easeT,
+              )!;
+              final gradBottom = Color.lerp(
+                AppColors.brandPrimary,
+                const Color(0xFFF2F5F3).withValues(alpha: 0.36),
+                easeT,
+              )!;
+              final borderColor = Color.lerp(
+                Colors.white.withValues(alpha: 0.94),
+                Colors.white.withValues(alpha: 0.78),
+                easeT,
+              )!;
+              final fabLabelOpacity = (1.0 - t * 4.5).clamp(0.0, 1.0);
+              final formOpacity = ((t - 0.28) / 0.65).clamp(0.0, 1.0);
+
+              return Stack(
+                children: [
+                  Positioned.fromRect(
+                    rect: rect,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(28),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [gradTop, gradMid, gradBottom],
+                              ),
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(
+                                color: borderColor,
+                                width: 1.15,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.textPrimary
+                                      .withValues(alpha: 0.10),
+                                  blurRadius: 22,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              if (formOpacity > 0.01)
+                                Opacity(
+                                  opacity: formOpacity,
+                                  child: child,
+                                ),
+                              if (fabLabelOpacity > 0.01)
+                                IgnorePointer(
+                                  child: Opacity(
+                                    opacity: fabLabelOpacity,
+                                    child: const Center(
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.add,
+                                            color: AppColors.brandContrast,
+                                          ),
+                                          SizedBox(width: 8),
+                                          Text(
+                                            'Add Address',
+                                            style: TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              color: AppColors.brandContrast,
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                ],
+              );
+            },
+            child: _buildAddressForm(routeCtx),
+          );
+        },
+        transitionsBuilder: (_, __, ___, child) => child,
+      ),
+    )
+        .whenComplete(() {
+      if (mounted) {
+        setState(() => _isFabExpanded = false);
+      }
+    });
+  }
+
+  Widget _buildAddressForm(
+    BuildContext context, {
+    Map<String, dynamic>? existingAddress,
+  }) {
     final userState = ref.read(userProvider);
     final isEditing = existingAddress != null;
     String selectedType = existingAddress?['type'] ?? existingAddress?['label'] ?? 'Home';
@@ -64,16 +251,8 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
       text: existingAddress?['contact'] ?? userState.phoneNumber,
     );
 
-    showLiquidGlassBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setSheetState) {
+    return StatefulBuilder(
+      builder: (context, setSheetState) {
             return Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
               child: SingleChildScrollView(
@@ -359,8 +538,6 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                 ),
               ),
             );
-          },
-        );
       },
     );
   }
@@ -433,19 +610,13 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
-              onPressed: () => Navigator.pop(context),
-            ),
-        ),
+        leading: const CustomBackButton(),
         title: const Text(
           'Saved Addresses',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
         ),
@@ -460,23 +631,6 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                   const Text(
                     'No saved addresses yet.',
                     style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14, color: Colors.grey),
-                  ),
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    onPressed: () => _showAddressDialog(),
-                    icon: const Icon(Icons.add, color: AppColors.brandContrast, size: 18),
-                    label: const Text(
-                      'Add an Address',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        color: AppColors.textPrimary,
-                        fontSize: 12,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppColors.brandContrast),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    ),
                   ),
                 ],
               ),
@@ -514,19 +668,16 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                     item['address'],
                 ].join(', ');
 
-                return Card(
-                  elevation: 1.5,
-                  margin: const EdgeInsets.only(bottom: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                      color: isDefault ? AppColors.brandPrimary : Colors.grey.shade200,
-                      width: isDefault ? 1.5 : 1,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.all(16.0),
+                  decoration: isDefault
+                      ? AppColors.frostedDecoration(
+                          selected: true,
+                          borderRadius: 22,
+                        )
+                      : AppColors.claymorphicDecoration(borderRadius: 22),
+                  child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
@@ -535,13 +686,15 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: isDefault ? AppColors.brandPrimary : AppColors.border,
+                                color: isDefault
+                                    ? AppColors.brandPrimary
+                                    : Colors.white.withValues(alpha: 0.90),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
                                 icon,
                                 size: 18,
-                                color: isDefault ? AppColors.brandContrast : AppColors.brandPrimary,
+                                color: AppColors.brandContrast,
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -696,17 +849,28 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                         ),
                       ],
                     ),
-                  ),
                 );
               },
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.brandPrimary,
-        onPressed: () => _showAddressDialog(),
-        icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text(
-          'Add Address',
-          style: TextStyle(fontFamily: 'HelveticaNeue', color: Colors.white, fontSize: 12),
+      floatingActionButton: Visibility(
+        visible: !_isFabExpanded,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: FloatingActionButton.extended(
+          key: _addFabKey,
+          backgroundColor: AppColors.brandPrimary,
+          onPressed: () => _showAddressDialog(),
+          icon: const Icon(Icons.add, color: AppColors.brandContrast),
+          label: const Text(
+            'Add Address',
+            style: TextStyle(
+              fontFamily: 'HelveticaNeue',
+              color: AppColors.brandContrast,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
+          ),
         ),
       ),
     );

@@ -32,6 +32,7 @@ import '../../data/services/driver_booking_service.dart';
 import '../bookings/MyBookingsScreen.dart';
 import '../navigation/NavigationScreen.dart';
 import '../../services/store_location_mismatch_service.dart';
+import '../../services/deep_link_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/notification_socket_service.dart';
 import '../../data/services/api_client.dart';
@@ -330,6 +331,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
   ];
   static const int _infinitePageOffset = 4000;
   late PageController _pageController;
+  late PageController _tabPageController;
   late Timer _timer;
   int _currentPage = _infinitePageOffset;
 
@@ -361,11 +363,54 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
     }
   }
 
-  void _setSelectedIndex(int index) {
+  int _tabIndexToPage(int index) {
+    switch (index) {
+      case 0:
+        return 0;
+      case 1:
+        return 1;
+      case 3:
+        return 2;
+      case 4:
+        return 3;
+      default:
+        return 0;
+    }
+  }
+
+  int _pageToTabIndex(int page) {
+    switch (page) {
+      case 0:
+        return 0;
+      case 1:
+        return 1;
+      case 2:
+        return 3;
+      case 3:
+        return 4;
+      default:
+        return 0;
+    }
+  }
+
+  void _setSelectedIndex(int index, {bool fromPageView = false}) {
+    final prevIndex = _selectedIndex;
     setState(() {
       _selectedIndex = index;
       _loadedScreens[index] = true;
     });
+    if (!fromPageView && _tabPageController.hasClients) {
+      final targetPage = _tabIndexToPage(index);
+      if (index == 1 || prevIndex == 1) {
+        _tabPageController.jumpToPage(targetPage);
+      } else {
+        _tabPageController.animateToPage(
+          targetPage,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    }
     if (index == 3) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _storeScreenKey.currentState?.refreshStore();
@@ -377,7 +422,11 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(initialPage: _currentPage);
+    _tabPageController = PageController(initialPage: 0);
+    _pageController = PageController(
+      initialPage: _currentPage,
+      viewportFraction: 0.88,
+    );
     _timer = Timer.periodic(const Duration(seconds: 4), (Timer timer) {
       if (_pageController.hasClients) {
         _currentPage++;
@@ -413,8 +462,15 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
       // Pre-fetch store data in background to eliminate Store tab load delay
       ref.read(categoriesProvider);
       ref.read(featuredProductsProvider);
+      // Pre-warm Navigation tab after first frame so switching Home <-> Navigate is instant
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted && !_loadedScreens[1]) {
+          setState(() => _loadedScreens[1] = true);
+        }
+      });
       ref.read(productsProvider(const ProductFilter(limit: 100)));
       _restoreActiveDriverTripOnLaunch();
+      DeepLinkService.instance.onHomeMounted(context);
       // Check location mismatch on app launch
       StoreLocationMismatchService.checkLocationMismatch(context, ref);
       // Register FCM device token for authenticated user (deduplicated)
@@ -558,8 +614,10 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
 
   @override
   void dispose() {
+    DeepLinkService.instance.onHomeDisposed();
     _timer.cancel();
     _pageController.dispose();
+    _tabPageController.dispose();
     _notifHistorySub?.cancel();
     _notifAlertSub?.cancel();
     _speech.stop();
@@ -589,39 +647,30 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
           extendBody: true,
         body: Stack(
           children: [
-            TweenAnimationBuilder<double>(
-              key: ValueKey<int>(_selectedIndex),
-              tween: Tween<double>(begin: 0.0, end: 1.0),
-              duration: const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
-              builder: (context, t, child) {
-                final double scale = 0.97 + 0.03 * t;
-                final double offsetY = (1.0 - t) * 14.0;
-                return Opacity(
-                  opacity: (0.75 + 0.25 * t).clamp(0.0, 1.0),
-                  child: Transform.translate(
-                    offset: Offset(0, offsetY),
-                    child: Transform.scale(
-                      scale: scale,
-                      alignment: Alignment.center,
-                      child: child!,
-                    ),
-                  ),
-                );
+            PageView(
+              controller: _tabPageController,
+              physics: _selectedIndex == 1
+                  ? const NeverScrollableScrollPhysics()
+                  : const BouncingScrollPhysics(),
+              onPageChanged: (page) {
+                final tabIndex = _pageToTabIndex(page);
+                if (tabIndex != _selectedIndex) {
+                  _setSelectedIndex(tabIndex, fromPageView: true);
+                }
               },
-              child: IndexedStack(
-                index: _selectedIndex,
-                children: [
-                  RepaintBoundary(child: _buildHomeContent()),
-                  RepaintBoundary(
+              children: [
+                _KeepAliveTab(child: RepaintBoundary(child: _buildHomeContent())),
+                _KeepAliveTab(
+                  child: RepaintBoundary(
                     child: _loadedScreens[1]
                         ? NavigationScreen(onBackPressed: () {
                             _setSelectedIndex(0);
                           })
                         : const SizedBox.shrink(),
                   ),
-                  const SizedBox(), // QR Scanner (index 2) pushes a new screen
-                  RepaintBoundary(
+                ),
+                _KeepAliveTab(
+                  child: RepaintBoundary(
                     child: _loadedScreens[3]
                         ? StoreScreen(
                             key: _storeScreenKey,
@@ -631,15 +680,17 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                           )
                         : const SizedBox.shrink(),
                   ),
-                  RepaintBoundary(
+                ),
+                _KeepAliveTab(
+                  child: RepaintBoundary(
                     child: _loadedScreens[4]
                         ? MyBookingsScreen(onBackPressed: () {
                             _setSelectedIndex(0);
                           })
                         : const SizedBox.shrink(),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
             Positioned(
               left: 12,
@@ -709,35 +760,74 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
 
-                      // 4-Banner Auto-Scrolling Hero Carousel
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: AspectRatio(
-                          aspectRatio: 343 / 130,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: PageView.builder(
-                              controller: _pageController,
-                              onPageChanged: (int page) {
-                                setState(() {
-                                  _currentPage = page;
-                                });
-                              },
-                              itemBuilder: (context, index) {
-                                final bannerIndex =
-                                    (index % _heroBanners.length + _heroBanners.length) %
-                                        _heroBanners.length;
-                                return GestureDetector(
-                                  onTap: () => _onBannerTap(bannerIndex),
-                                  child: Image.asset(
-                                    _heroBanners[bannerIndex],
-                                    fit: BoxFit.cover,
-                                    cacheWidth: 960,
+                      // 4-Banner Auto-Scrolling Hero Carousel with 3D Depth
+                      SizedBox(
+                        height: 146,
+                        child: PageView.builder(
+                          controller: _pageController,
+                          clipBehavior: Clip.none,
+                          onPageChanged: (int page) {
+                            setState(() {
+                              _currentPage = page;
+                            });
+                          },
+                          itemBuilder: (context, index) {
+                            final bannerIndex =
+                                (index % _heroBanners.length + _heroBanners.length) %
+                                    _heroBanners.length;
+                            return AnimatedBuilder(
+                              animation: _pageController,
+                              builder: (context, child) {
+                                double distance = 0.0;
+                                if (_pageController.position.haveDimensions) {
+                                  final page = _pageController.page ??
+                                      _pageController.initialPage.toDouble();
+                                  distance = (page - index).abs().clamp(0.0, 1.0);
+                                } else {
+                                  distance = index == _currentPage ? 0.0 : 1.0;
+                                }
+                                final double scale = 1.0 - (distance * 0.09);
+                                final double opacity = 1.0 - (distance * 0.24);
+                                return Transform.scale(
+                                  scale: scale,
+                                  alignment: Alignment.center,
+                                  child: Opacity(
+                                    opacity: opacity,
+                                    child: Container(
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 5,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(16),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: AppColors.textPrimary.withValues(
+                                              alpha: 0.16 * (1.0 - distance * 0.6),
+                                            ),
+                                            blurRadius: 14 - (distance * 6),
+                                            offset: Offset(0, 6 - (distance * 3)),
+                                          ),
+                                        ],
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(16),
+                                        child: child,
+                                      ),
+                                    ),
                                   ),
                                 );
                               },
-                            ),
-                          ),
+                              child: GestureDetector(
+                                onTap: () => _onBannerTap(bannerIndex),
+                                child: Image.asset(
+                                  _heroBanners[bannerIndex],
+                                  fit: BoxFit.cover,
+                                  cacheWidth: 960,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
 
@@ -980,7 +1070,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                               child: _isServicesExpanded
                                   ? Padding(
                                       key: const ValueKey('expanded_row'),
-                                      padding: const EdgeInsets.only(top: 12.0),
+                                      padding: const EdgeInsets.only(top: 12.0, bottom: 14.0),
                                       child: Row(
                                         children: [
                                           Expanded(
@@ -1035,7 +1125,10 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                         ],
                                       ),
                                     )
-                                  : const SizedBox.shrink(key: ValueKey('collapsed_row')),
+                                  : const SizedBox(
+                                      key: ValueKey('collapsed_row'),
+                                      height: 14,
+                                    ),
                             ),
                           ],
                         ),
@@ -1059,20 +1152,8 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                         child: Container(
                           width: double.infinity,
                           height: 52,
-                          decoration: BoxDecoration(
-                            gradient: AppColors.primaryBannerGradient,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.72),
-                              width: 1.1,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.textPrimary.withValues(alpha: 0.08),
-                                blurRadius: 14,
-                                offset: const Offset(0, 5),
-                              ),
-                            ],
+                          decoration: AppColors.skeuomorphicCtaDecoration(
+                            borderRadius: 20,
                           ),
                           child: const Center(
                             child: Text(
@@ -1635,31 +1716,11 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(28),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                 child: Container(
                   height: 66,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.white.withValues(alpha: 0.80),
-                        Colors.white.withValues(alpha: 0.58),
-                        const Color(0xFFEAF2EF).withValues(alpha: 0.68),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.88),
-                      width: 1.3,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.textPrimary.withValues(alpha: 0.08),
-                        blurRadius: 18,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
+                  decoration: AppColors.liquidGlassDecoration(
+                    borderRadius: 28,
                   ),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
@@ -1812,7 +1873,9 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
 
   Widget _buildFlutterNavItem(IconData icon, String label, int index, {IconData? selectedIcon}) {
     final isSelected = _selectedIndex == index;
-    final color = isSelected ? AppColors.brandContrast : AppColors.textSecondary;
+    final color = isSelected
+        ? AppColors.brandContrast
+        : AppColors.textPrimary.withValues(alpha: 0.78);
     final displayIcon = (isSelected && selectedIcon != null) ? selectedIcon : icon;
 
     return GestureDetector(
@@ -1850,7 +1913,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
     return Pressable(
       onTap: onTap ?? () {},
       child: Container(
-        decoration: AppColors.frostedDecoration(borderRadius: 16),
+        decoration: AppColors.tactileTileDecoration(borderRadius: 18),
         child: label == null
             ? ClipRRect(
                 borderRadius: BorderRadius.circular(15),
@@ -1861,13 +1924,18 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                 ),
               )
             : Padding(
-                padding: const EdgeInsets.fromLTRB(6, 10, 6, 7),
+                padding: const EdgeInsets.fromLTRB(6, 7, 6, 7),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(7),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF2F6F3),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
                         child: Image.asset(
                           assetName,
                           fit: BoxFit.contain,
@@ -1875,7 +1943,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 6),
                     Text(
                       label,
                       maxLines: 1,
@@ -1893,5 +1961,25 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
               ),
       ),
     );
+  }
+}
+
+class _KeepAliveTab extends StatefulWidget {
+  final Widget child;
+  const _KeepAliveTab({required this.child});
+
+  @override
+  State<_KeepAliveTab> createState() => _KeepAliveTabState();
+}
+
+class _KeepAliveTabState extends State<_KeepAliveTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

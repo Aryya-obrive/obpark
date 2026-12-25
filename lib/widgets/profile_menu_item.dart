@@ -7,6 +7,7 @@ class ProfileMenuItem extends StatelessWidget {
   final String title;
   final bool isCustomIcon;
   final bool showTrailing;
+  final bool showDivider;
   final VoidCallback? onTap;
 
   const ProfileMenuItem({
@@ -15,6 +16,7 @@ class ProfileMenuItem extends StatelessWidget {
     required this.title,
     this.isCustomIcon = false,
     this.showTrailing = true,
+    this.showDivider = true,
     this.onTap,
   });
 
@@ -42,9 +44,10 @@ class ProfileMenuItem extends StatelessWidget {
                         ),
                       )
                     : Container(
-                        padding: const EdgeInsets.all(7),
-                        decoration: const BoxDecoration(
-                          color: AppColors.secondarySurfaceBadge,
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.85),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -75,7 +78,8 @@ class ProfileMenuItem extends StatelessWidget {
             ),
           ),
         ),
-        const Divider(color: AppColors.frostedDivider, height: 1),
+        if (showDivider)
+          const Divider(color: AppColors.frostedDivider, height: 1),
       ],
     );
   }

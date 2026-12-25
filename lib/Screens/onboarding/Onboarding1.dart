@@ -17,17 +17,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final List<OnboardingData> _pages = const [
     OnboardingData(
-      image: 'assets/images/onboarding1.png',
+      image: 'assets/images/Onboarding/onboarding1.png',
       title: 'FIND',
       subtitle: 'Your Smarter way to park in\nany indoor space.',
     ),
     OnboardingData(
-      image: 'assets/images/onboarding2.png',
+      image: 'assets/images/Onboarding/onboarding2.png',
       title: 'PARK',
       subtitle: 'Seamless parking,\nwhenever you go.',
     ),
     OnboardingData(
-      image: 'assets/images/onboarding3.png',
+      image: 'assets/images/Onboarding/onboarding3.png',
       title: 'NAVIGATE',
       subtitle: 'From entrance to parking\nspot, effortlessly.',
     ),
@@ -100,12 +100,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           const Spacer(flex: 2),
 
                           // Illustration Image
-                          Image.asset(
-                            data.image,
-                            height: imageHeight,
-                            fit: BoxFit.contain,
-                            cacheWidth: 960,
-                          ),
+                          if (data.image.isNotEmpty)
+                            Image.asset(
+                              data.image,
+                              height: imageHeight,
+                              fit: BoxFit.contain,
+                              cacheWidth: 960,
+                            )
+                          else
+                            Container(
+                              width: imageHeight * 0.72,
+                              height: imageHeight * 0.72,
+                              decoration: AppColors.frostedDecoration(borderRadius: 36),
+                              child: const Icon(
+                                Icons.navigation_rounded,
+                                size: 88,
+                                color: AppColors.brandContrast,
+                              ),
+                            ),
 
                           const Spacer(flex: 1),
 

@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'core/theme/app_theme.dart';
 import 'firebase_options.dart';
 import 'Screens/splash/SplashScreen.dart';
+import 'services/deep_link_service.dart';
 import 'services/notification_service.dart';
 
 void main() async {
@@ -24,6 +25,7 @@ void main() async {
     // Local development may intentionally omit the ignored .env file.
     debugPrint('Optional .env file was not loaded: $error');
   }
+  await DeepLinkService.instance.initialize();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,

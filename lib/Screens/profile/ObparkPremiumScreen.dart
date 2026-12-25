@@ -3,6 +3,7 @@ import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class ObparkPremiumScreen extends ConsumerWidget {
   const ObparkPremiumScreen({super.key});
@@ -386,18 +387,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 220),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: AppColors.claymorphicDecoration(borderRadius: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -444,7 +434,7 @@ class ObparkPremiumScreen extends ConsumerWidget {
           const SizedBox(height: 12),
 
           // Working "Know More" Button
-          InkWell(
+          Pressable(
             onTap: () => _showKnowMoreSheet(
               context,
               icon: icon,
@@ -452,22 +442,17 @@ class ObparkPremiumScreen extends ConsumerWidget {
               description: description,
               features: features,
             ),
-            borderRadius: BorderRadius.circular(20),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 7),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF4FAF7),
-                border: Border.all(color: primaryDark, width: 1),
-                borderRadius: BorderRadius.circular(20),
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: AppColors.frostedDecoration(borderRadius: 14),
               child: const Center(
                 child: Text(
-                  'know more',
+                  'Know More',
                   style: TextStyle(
                     fontFamily: 'HelveticaNeue',
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
                     color: primaryDark,
                   ),
                 ),
@@ -480,25 +465,20 @@ class ObparkPremiumScreen extends ConsumerWidget {
   }
 
   Widget _buildRequestButton(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: ElevatedButton(
-        onPressed: () => _showCallbackSuccessDialog(context),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF00A389),
-          elevation: 2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-        ),
+    return Pressable(
+      onTap: () => _showCallbackSuccessDialog(context),
+      child: Container(
+        width: double.infinity,
+        height: 54,
+        decoration: AppColors.skeuomorphicCtaDecoration(borderRadius: 20),
+        alignment: Alignment.center,
         child: const Text(
           'Request a Call Back',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
             fontSize: 15,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            color: AppColors.brandContrast,
           ),
         ),
       ),

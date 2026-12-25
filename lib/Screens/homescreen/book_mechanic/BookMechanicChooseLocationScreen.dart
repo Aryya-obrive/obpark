@@ -20,6 +20,9 @@ class BookMechanicChooseLocationScreen extends StatefulWidget {
   final String registrationNumber;
   final String vehicleName;
   final String kmDriven;
+  final String? initialAddress;
+  final double? initialLat;
+  final double? initialLng;
 
   const BookMechanicChooseLocationScreen({
     super.key,
@@ -27,6 +30,9 @@ class BookMechanicChooseLocationScreen extends StatefulWidget {
     this.registrationNumber = 'KA 05 AB 1234',
     this.vehicleName = 'Honda City',
     this.kmDriven = '45,000 km',
+    this.initialAddress,
+    this.initialLat,
+    this.initialLng,
   });
 
   @override
@@ -73,9 +79,26 @@ class _BookMechanicChooseLocationScreenState
         ? envKey
         : const String.fromEnvironment('MAPS_API_KEY');
     _mapsService = GoogleMapsService(apiKey);
-    _setupInitialMapElements(_defaultLocation);
-    _loadSavedAddresses();
-    _useCurrentLocation();
+    final hasPrefilledLocation =
+        (widget.initialAddress?.trim().isNotEmpty ?? false) ||
+        (widget.initialLat != null && widget.initialLng != null);
+
+    if (hasPrefilledLocation) {
+      if (widget.initialAddress != null &&
+          widget.initialAddress!.trim().isNotEmpty) {
+        _addressController.text = widget.initialAddress!.trim();
+      }
+      if (widget.initialLat != null && widget.initialLng != null) {
+        _selectedLatLng = LatLng(widget.initialLat!, widget.initialLng!);
+      }
+      _locationType = 'Other';
+      _setupInitialMapElements(_selectedLatLng);
+      _loadSavedAddresses();
+    } else {
+      _setupInitialMapElements(_defaultLocation);
+      _loadSavedAddresses();
+      _useCurrentLocation();
+    }
   }
 
   Future<void> _loadSavedAddresses() async {

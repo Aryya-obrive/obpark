@@ -27,12 +27,24 @@ class BookDriverChooseLocationScreen extends StatefulWidget {
   final bool isImmediate;
   final String? timeEstimate;
   final DateTime? scheduledDateTime;
+  final String? initialPickupAddress;
+  final double? initialPickupLat;
+  final double? initialPickupLng;
+  final String? initialDropoffAddress;
+  final double? initialDropoffLat;
+  final double? initialDropoffLng;
 
   const BookDriverChooseLocationScreen({
     super.key,
     this.isImmediate = true,
     this.timeEstimate = '~ 30 mins',
     this.scheduledDateTime,
+    this.initialPickupAddress,
+    this.initialPickupLat,
+    this.initialPickupLng,
+    this.initialDropoffAddress,
+    this.initialDropoffLat,
+    this.initialDropoffLng,
   });
 
   @override
@@ -150,7 +162,43 @@ class _BookDriverChooseLocationScreenState
         ? envKey
         : const String.fromEnvironment('MAPS_API_KEY');
     _mapsService = GoogleMapsService(apiKey);
-    _getCurrentUserLocation(moveCamera: true);
+    final hasPrefilledPickup =
+        (widget.initialPickupAddress?.trim().isNotEmpty ?? false) ||
+        (widget.initialPickupLat != null && widget.initialPickupLng != null);
+    final hasPrefilledDropoff =
+        (widget.initialDropoffAddress?.trim().isNotEmpty ?? false) ||
+        (widget.initialDropoffLat != null && widget.initialDropoffLng != null);
+
+    if (hasPrefilledPickup) {
+      if (widget.initialPickupAddress != null &&
+          widget.initialPickupAddress!.trim().isNotEmpty) {
+        _pickupController.text = widget.initialPickupAddress!.trim();
+      }
+      if (widget.initialPickupLat != null && widget.initialPickupLng != null) {
+        _pickupLatLng =
+            LatLng(widget.initialPickupLat!, widget.initialPickupLng!);
+      }
+      _hasPickupSelected = true;
+    }
+
+    if (hasPrefilledDropoff) {
+      if (widget.initialDropoffAddress != null &&
+          widget.initialDropoffAddress!.trim().isNotEmpty) {
+        _dropoffController.text = widget.initialDropoffAddress!.trim();
+      }
+      if (widget.initialDropoffLat != null && widget.initialDropoffLng != null) {
+        _dropoffLatLng =
+            LatLng(widget.initialDropoffLat!, widget.initialDropoffLng!);
+      }
+      _hasDropoffSelected = true;
+    }
+
+    if (hasPrefilledPickup || hasPrefilledDropoff) {
+      _updateMapRoutes();
+    }
+    if (!hasPrefilledPickup) {
+      _getCurrentUserLocation(moveCamera: true);
+    }
 
     _pickupFocusNode.addListener(() {
       if (!_pickupFocusNode.hasFocus) {

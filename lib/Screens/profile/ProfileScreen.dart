@@ -66,54 +66,66 @@ class ProfileScreen extends ConsumerWidget {
                   alignment: Alignment.bottomRight,
                 children: [
                   Container(
-                    width: 100,
-                    height: 100,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.secondarySurface,
-                    ),
-                    // Letter placeholder always renders underneath; the photo
-                    // (if any) paints on top of it. If the image file/URL fails
-                    // to load, the letter stays visible instead of a blank circle.
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Center(
-                          child: Text(
-                            userState.name.isNotEmpty ? userState.name[0].toUpperCase() : "?",
-                            style: const TextStyle(
-                              fontFamily: 'HelveticaNeue',
-                              fontSize: 40,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                    width: 108,
+                    height: 108,
+                    padding: const EdgeInsets.all(4),
+                    decoration: AppColors.claymorphicDecoration(isCircle: true),
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(0xFFF2F6F3),
+                      ),
+                      // Letter placeholder always renders underneath; the photo
+                      // (if any) paints on top of it. If the image file/URL fails
+                      // to load, the letter stays visible instead of a blank circle.
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Center(
+                            child: Text(
+                              userState.name.isNotEmpty ? userState.name[0].toUpperCase() : "?",
+                              style: const TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 40,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
-                        ),
-                        ClipOval(
-                          child: userState.profileImage != null
-                              ? Image(
-                                  image: FileImage(userState.profileImage!),
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                                )
-                              : (userState.user.profilePhoto.isNotEmpty
-                                  ? Image.network(
-                                      userState.user.profilePhoto,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                                    )
-                                  : const SizedBox.shrink()),
-                        ),
-                      ],
+                          ClipOval(
+                            child: userState.profileImage != null
+                                ? Image(
+                                    image: FileImage(userState.profileImage!),
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                  )
+                                : (userState.user.profilePhoto.isNotEmpty
+                                    ? Image.network(
+                                        userState.user.profilePhoto,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                      )
+                                    : const SizedBox.shrink()),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: AppColors.brandPrimary,
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      gradient: AppColors.primaryBannerGradient,
                       shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.textPrimary.withValues(alpha: 0.14),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
-                    child: const Icon(Icons.edit, size: 16, color: AppColors.brandContrast),
+                    child: const Icon(Icons.edit, size: 15, color: AppColors.brandContrast),
                   ),
                 ],
               ),
@@ -145,8 +157,8 @@ class ProfileScreen extends ConsumerWidget {
                         );
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        decoration: AppColors.frostedDecoration(borderRadius: 16),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        decoration: AppColors.claymorphicDecoration(borderRadius: 22),
                         alignment: Alignment.center,
                         child: const Text(
                           "Vehicle Info",
@@ -172,8 +184,8 @@ class ProfileScreen extends ConsumerWidget {
                         );
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        decoration: AppColors.frostedDecoration(borderRadius: 16),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        decoration: AppColors.claymorphicDecoration(borderRadius: 22),
                         alignment: Alignment.center,
                         child: const Text(
                           "Refer & Earn",
@@ -190,10 +202,10 @@ class ProfileScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              // Frosted Menu Card
+              // Claymorphic Menu Card
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                decoration: AppColors.frostedDecoration(borderRadius: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                decoration: AppColors.claymorphicDecoration(borderRadius: 28),
                 child: Column(
                   children: [
                     ProfileMenuItem(icon: Icons.workspace_premium_outlined, title: "Obpark Premium", isCustomIcon: true, onTap: () {
@@ -236,7 +248,7 @@ class ProfileScreen extends ConsumerWidget {
                     ProfileMenuItem(icon: Icons.info_outline_rounded, title: "About Us", showTrailing: false, onTap: () {
                       launchUrl(Uri.parse('https://obpark.in/about'), mode: LaunchMode.externalApplication);
                     }),
-                    ProfileMenuItem(icon: Icons.privacy_tip_outlined, title: "Privacy Policy", showTrailing: false, onTap: () {
+                    ProfileMenuItem(icon: Icons.privacy_tip_outlined, title: "Privacy Policy", showTrailing: false, showDivider: false, onTap: () {
                       launchUrl(Uri.parse('https://obpark.in/privacy-policy'), mode: LaunchMode.externalApplication);
                     }),
                   ],
@@ -249,16 +261,23 @@ class ProfileScreen extends ConsumerWidget {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 15),
-                  decoration: AppColors.frostedDecoration(borderRadius: 20),
+                  decoration: AppColors.claymorphicDecoration(borderRadius: 22),
                   alignment: Alignment.center,
-                  child: const Text(
-                    "Log Out",
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16,
-                      color: AppColors.textPrimary,
-                    ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.logout_rounded, size: 18, color: AppColors.error),
+                      SizedBox(width: 8),
+                      Text(
+                        "Log Out",
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          color: AppColors.error,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

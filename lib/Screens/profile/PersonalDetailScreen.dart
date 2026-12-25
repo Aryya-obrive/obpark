@@ -482,42 +482,46 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
                           alignment: Alignment.center,
                           children: [
                             Container(
-                              width: 100,
-                              height: 100,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: AppColors.secondarySurface,
-                              ),
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Center(
-                                    child: Text(
-                                      userState.name.isNotEmpty ? userState.name[0].toUpperCase() : "?",
-                                      style: const TextStyle(
-                                        fontFamily: 'HelveticaNeue',
-                                        fontSize: 40,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.textPrimary,
+                              width: 108,
+                              height: 108,
+                              padding: const EdgeInsets.all(4),
+                              decoration: AppColors.claymorphicDecoration(isCircle: true),
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(0xFFF2F6F3),
+                                ),
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Center(
+                                      child: Text(
+                                        userState.name.isNotEmpty ? userState.name[0].toUpperCase() : "?",
+                                        style: const TextStyle(
+                                          fontFamily: 'HelveticaNeue',
+                                          fontSize: 40,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.textPrimary,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  ClipOval(
-                                    child: profileImage != null
-                                        ? Image.file(
-                                            profileImage,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                                          )
-                                        : (hasNetworkPhoto
-                                            ? Image.network(
-                                                userState.user.profilePhoto,
-                                                fit: BoxFit.cover,
-                                                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                                              )
-                                            : const SizedBox.shrink()),
-                                  ),
-                                ],
+                                    ClipOval(
+                                      child: profileImage != null
+                                          ? Image.file(
+                                              profileImage,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                            )
+                                          : (hasNetworkPhoto
+                                              ? Image.network(
+                                                  userState.user.profilePhoto,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                                )
+                                              : const SizedBox.shrink()),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                             if (userState.isLoading)
@@ -538,19 +542,33 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
                     ),
                     Container(
                       padding: const EdgeInsets.all(6),
-                      decoration: const BoxDecoration(
-                        color: AppColors.brandPrimary,
+                      decoration: BoxDecoration(
+                        gradient: AppColors.primaryBannerGradient,
                         shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.textPrimary.withValues(alpha: 0.14),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
-                      child: const Icon(Icons.edit, size: 18, color: AppColors.brandContrast),
+                      child: const Icon(Icons.edit, size: 16, color: AppColors.brandContrast),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 32),
-            
-            _buildFieldLabel("Name"),
+            const SizedBox(height: 28),
+
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: AppColors.claymorphicDecoration(borderRadius: 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildFieldLabel("Name"),
             CustomTextField(
               hintText: "Enter your name",
               controller: _nameController,
@@ -626,9 +644,9 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
               onTap: () => _selectDate(context),
               child: Container(
                 decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
+                  color: AppColors.frostedFieldFill,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFE3EAE6)),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: Row(
@@ -652,24 +670,22 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
             const SizedBox(height: 16),
             _buildFieldLabel("Gender"),
             _buildGenderDropdown(),
-            
-            const SizedBox(height: 40),
-            
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 28),
+
             // Update Profile Button
             Container(
               width: double.infinity,
               height: 56,
-              decoration: BoxDecoration(
-                gradient: _isSaving
-                    ? null
-                    : const LinearGradient(
-                        colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
-                color: _isSaving ? Colors.grey.shade400 : null,
-                borderRadius: BorderRadius.circular(28),
-              ),
+              decoration: _isSaving
+                  ? BoxDecoration(
+                      color: Colors.grey.shade400,
+                      borderRadius: BorderRadius.circular(24),
+                    )
+                  : AppColors.skeuomorphicCtaDecoration(borderRadius: 24),
               child: ElevatedButton(
                 onPressed: _isSaving ? null : () async {
                   final newName = _nameController.text.trim();
@@ -771,9 +787,9 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        color: AppColors.frostedFieldFill,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE3EAE6)),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(

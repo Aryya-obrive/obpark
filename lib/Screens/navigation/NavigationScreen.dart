@@ -1,6 +1,7 @@
 // lib/Screens/navigation/NavigationScreen.dart
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -80,7 +81,8 @@ class _NavigationScreenState extends State<NavigationScreen>
     with SingleTickerProviderStateMixin {
   GoogleMapController? _mapController;
   Position? _currentPosition;
-  bool _isLoading = true;
+  bool _hasLocationPermission = false;
+  bool _isLoading = false;
   bool _isBusy = false;
 
   final Set<Marker> _markers = {};
@@ -136,10 +138,9 @@ class _NavigationScreenState extends State<NavigationScreen>
   // ─── Location ──────────────────────────────────────────────────────────────
 
   Future<void> _determinePosition() async {
-    setState(() => _isLoading = true);
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        setState(() => _isLoading = false);
+        if (mounted) setState(() => _isLoading = false);
         return;
       }
       var perm = await Geolocator.checkPermission();
@@ -148,9 +149,22 @@ class _NavigationScreenState extends State<NavigationScreen>
       }
       if (perm == LocationPermission.denied ||
           perm == LocationPermission.deniedForever) {
-        setState(() => _isLoading = false);
+        if (mounted) setState(() => _isLoading = false);
         return;
       }
+
+      if (mounted) setState(() => _hasLocationPermission = true);
+
+      // Show last known position immediately so map never blocks on GPS fix
+      final lastKnown = await Geolocator.getLastKnownPosition();
+      if (lastKnown != null && mounted) {
+        setState(() {
+          _currentPosition = lastKnown;
+          _isLoading = false;
+        });
+        _animateToUser();
+      }
+
       final pos = await Geolocator.getCurrentPosition(
         locationSettings:
             const LocationSettings(accuracy: LocationAccuracy.high),
@@ -591,7 +605,7 @@ class _NavigationScreenState extends State<NavigationScreen>
           // ── Google Map ──
           GoogleMap(
             initialCameraPosition: CameraPosition(target: _userLatLng, zoom: 14),
-            myLocationEnabled: true,
+            myLocationEnabled: _hasLocationPermission,
             myLocationButtonEnabled: false,
             zoomControlsEnabled: false,
             compassEnabled: true,
@@ -675,7 +689,7 @@ class _NavigationScreenState extends State<NavigationScreen>
           // ── My Location FAB ──
           Positioned(
             right: 16,
-            bottom: (_selectedPlace != null ? 314 : 96) + bottom,
+            bottom: (_selectedPlace != null ? 276 : 92) + bottom,
             child: _LocateFab(onTap: () {
               if (_currentPosition != null) {
                 _animateToUser();
@@ -688,7 +702,7 @@ class _NavigationScreenState extends State<NavigationScreen>
           // ── Route info banner ──
           if (_routeInfo != null)
             Positioned(
-              bottom: 308 + bottom,
+              bottom: 276 + bottom,
               left: 16,
               right: 64,
               child: _RouteBanner(
@@ -704,7 +718,7 @@ class _NavigationScreenState extends State<NavigationScreen>
           // ── Place detail card ──
           if (_selectedPlace != null)
             Positioned(
-              bottom: bottom + 86,
+              bottom: bottom + 80,
               left: 12,
               right: 12,
               child: SlideTransition(
@@ -1053,53 +1067,36 @@ class _PlaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: AppColors.liquidGlassDecoration(
+            borderRadius: 24,
           ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-
-          // Name + badges
-          Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(place.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.textPrimary,
-                        )),
+              // Name + badges
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(place.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            )),
                     const SizedBox(height: 4),
                     Row(
                       children: [
@@ -1184,11 +1181,13 @@ class _PlaceCard extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: 0.55),
                     padding: const EdgeInsets.symmetric(vertical: 13),
-                    side: const BorderSide(
-                        color: AppColors.brandContrast, width: 1.5),
+                    side: BorderSide(
+                        color: AppColors.textPrimary.withValues(alpha: 0.22),
+                        width: 1.1),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(14)),
                   ),
                   icon: isBusy && routeInfo == null
                       ? const SizedBox(
@@ -1221,7 +1220,7 @@ class _PlaceCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(14)),
                   ),
                   icon: const Icon(Icons.navigation_rounded,
                       size: 16, color: AppColors.brandContrast),
@@ -1240,6 +1239,8 @@ class _PlaceCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+      ),
       ),
     );
   }

@@ -374,10 +374,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
-      decoration: BoxDecoration(
-        color: AppColors.brandPrimary,
-        borderRadius: BorderRadius.circular(20),
-      ),
+      decoration: AppColors.skeuomorphicCtaDecoration(borderRadius: 24),
       child: Column(
         children: const [
           Text(
@@ -430,10 +427,7 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 4),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.background,
-          borderRadius: BorderRadius.circular(8),
-        ),
+        decoration: AppColors.claymorphicDecoration(borderRadius: 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

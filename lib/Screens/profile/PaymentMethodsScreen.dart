@@ -4,6 +4,7 @@ import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'WalletScreen.dart';
 import 'AddCardScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class PaymentMethodsScreen extends StatefulWidget {
   const PaymentMethodsScreen({super.key});
@@ -57,8 +58,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
           'Payment Methods',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
         ),
@@ -69,17 +70,13 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Wallet Card
-            GestureDetector(
+            Pressable(
               onTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => const WalletScreen()));
               },
               child: Container(
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.secondarySurface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.green.shade100),
-                ),
+                decoration: AppColors.claymorphicDecoration(borderRadius: 24),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -219,13 +216,9 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     VoidCallback? onSetDefault,
   }) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
+      decoration: AppColors.claymorphicDecoration(borderRadius: 20),
       child: Row(
         children: [
           Icon(icon, color: AppColors.brandContrast),
@@ -275,16 +268,12 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
   }
 
   Widget _buildAddOption(IconData icon, String title, VoidCallback onTap) {
-    return InkWell(
+    return Pressable(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.brandPrimary.withValues(alpha: 0.3)),
-        ),
+        decoration: AppColors.claymorphicDecoration(borderRadius: 20),
         child: Row(
           children: [
             Icon(icon, color: AppColors.brandContrast),

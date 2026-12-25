@@ -1,6 +1,7 @@
 // lib/Screens/navigation/ActiveNavigationScreen.dart
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
@@ -598,11 +599,11 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
               child: Container(
                 padding: const EdgeInsets.all(16.0),
                 decoration: BoxDecoration(
-                  color: AppColors.brandPrimary,
-                  borderRadius: BorderRadius.circular(16),
+                  gradient: AppColors.primaryBannerGradient,
+                  borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.25),
+                      color: AppColors.textPrimary.withValues(alpha: 0.16),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),
@@ -671,7 +672,9 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                     IconButton(
                       icon: Icon(
                         _isVoiceMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                        color: _isVoiceMuted ? Colors.white38 : AppColors.success,
+                        color: _isVoiceMuted
+                            ? AppColors.brandContrast.withValues(alpha: 0.45)
+                            : AppColors.success,
                         size: 24,
                       ),
                       onPressed: () {
@@ -753,44 +756,38 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
             ),
           ),
 
-          // 4. Bottom Trip Stats HUD & End Navigation Bar
+          // 4. Bottom Trip Stats HUD & End Navigation Bar (Floating Liquid Glass)
           Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.12),
-                    blurRadius: 20,
-                    offset: const Offset(0, -4),
+            left: 12,
+            right: 12,
+            bottom: MediaQuery.of(context).padding.bottom + 10,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                  decoration: AppColors.liquidGlassDecoration(
+                    borderRadius: 24,
                   ),
-                ],
-              ),
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Destination header
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: AppColors.secondarySurface,
-                            borderRadius: BorderRadius.circular(8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Destination header
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: AppColors.secondarySurfaceBadge,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(
+                              Icons.location_on_rounded,
+                              color: AppColors.brandContrast,
+                              size: 18,
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.location_on_rounded,
-                            color: AppColors.brandPrimary,
-                            size: 18,
-                          ),
-                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -904,8 +901,8 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                           backgroundColor: Colors.red.shade50,
                           foregroundColor: Colors.red.shade700,
                           elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
                             side: BorderSide(color: Colors.red.shade200),
                           ),
                         ),
@@ -922,6 +919,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                     ),
                   ],
                 ),
+              ),
               ),
             ),
           ),

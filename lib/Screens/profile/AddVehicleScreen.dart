@@ -214,15 +214,14 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                       )
                     else
                       ..._savedVehicles.map((v) => Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                            decoration: BoxDecoration(
-                              color: v.isDefault ? AppColors.secondarySurface : AppColors.background,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: v.isDefault ? AppColors.brandPrimary : Colors.grey.shade200,
-                              ),
-                            ),
+                            margin: const EdgeInsets.only(bottom: 12),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            decoration: v.isDefault
+                                ? AppColors.frostedDecoration(
+                                    selected: true,
+                                    borderRadius: 20,
+                                  )
+                                : AppColors.claymorphicDecoration(borderRadius: 20),
                             child: Row(
                               children: [
                                 const Icon(Icons.directions_car, color: AppColors.brandContrast),
@@ -299,17 +298,12 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                 width: double.infinity,
                 height: 56,
                 child: Container(
-                  decoration: BoxDecoration(
-                    gradient: _saving
-                        ? null
-                        : const LinearGradient(
-                            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                          ),
-                    color: _saving ? Colors.grey.shade400 : null,
-                    borderRadius: BorderRadius.circular(28),
-                  ),
+                  decoration: _saving
+                      ? BoxDecoration(
+                          color: Colors.grey.shade400,
+                          borderRadius: BorderRadius.circular(24),
+                        )
+                      : AppColors.skeuomorphicCtaDecoration(borderRadius: 24),
                   child: ElevatedButton(
                     onPressed: _saving ? null : _saveVehicle,
                     style: ElevatedButton.styleFrom(
@@ -513,18 +507,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
         ),
         const SizedBox(height: 10),
         Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey.shade200),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
+          decoration: AppColors.claymorphicDecoration(borderRadius: 18),
           child: TextField(
             controller: controller,
             textCapitalization: label == 'Car Number Plate' ? TextCapitalization.characters : TextCapitalization.none,

@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 
 /// Global progress (0.0 -> 1.0) synced with active Liquid Glass modal sheets
 /// when launched from inside [ObparkNavScope].
@@ -77,7 +78,7 @@ class _LiquidGlassSheetRoute<T> extends PopupRoute<T> {
 
   @override
   Color get barrierColor =>
-      customBarrierColor ?? const Color(0xFF263431).withValues(alpha: 0.14);
+      customBarrierColor ?? const Color(0xFF263431).withValues(alpha: 0.10);
 
   @override
   bool get barrierDismissible => isDismissible;
@@ -187,32 +188,11 @@ class _LiquidGlassSheetRoute<T> extends PopupRoute<T> {
                       radius: 28.0,
                     ),
                     child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                       child: Container(
                         width: double.infinity,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Colors.white.withValues(alpha: 0.86),
-                              Colors.white.withValues(alpha: 0.72),
-                              const Color(0xFFEAF2EF).withValues(alpha: 0.80),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(28),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.88),
-                            width: 1.3,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF263431)
-                                  .withValues(alpha: 0.10),
-                              blurRadius: 24,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
+                        decoration: AppColors.liquidGlassDecoration(
+                          borderRadius: 28,
                         ),
                         child: RepaintBoundary(
                           child: Opacity(

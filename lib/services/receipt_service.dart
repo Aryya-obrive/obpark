@@ -264,7 +264,7 @@ class ReceiptService {
               RepaintBoundary(
                 key: receiptKey,
                 child: Container(
-                  color: AppColors.surface,
+                  decoration: AppColors.frostedDecoration(borderRadius: 20),
                   padding: const EdgeInsets.all(6),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

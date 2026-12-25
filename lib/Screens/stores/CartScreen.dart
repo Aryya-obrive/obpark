@@ -18,8 +18,6 @@ class CartScreen extends ConsumerStatefulWidget {
 }
 
 class _CartScreenState extends ConsumerState<CartScreen> {
-  bool _isPaymentSummaryExpanded = true;
-
   @override
   void initState() {
     super.initState();
@@ -983,46 +981,30 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         ],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                _isPaymentSummaryExpanded = !_isPaymentSummaryExpanded;
-              });
-            },
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Payment Summary',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  Icon(
-                    _isPaymentSummaryExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                    color: AppColors.brandPrimary,
-                  ),
-                ],
+          const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Text(
+              'Payment Summary',
+              style: TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textPrimary,
               ),
             ),
           ),
-          if (_isPaymentSummaryExpanded) ...[
-            const Divider(color: AppColors.border, height: 1),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  _buildSummaryRow('Total MRP', '₹${cartNotifier.totalMRP.toStringAsFixed(0)}', true),
-                  const SizedBox(height: 12),
-                  _buildSummaryRow('Discount On MRP', '-₹${cartNotifier.totalDiscount.toStringAsFixed(2)}', false),
-                  const SizedBox(height: 12),
-                  _buildSummaryRow('GST (Tax)', '₹${cartNotifier.gstAmount.toStringAsFixed(2)}', false),
+          const Divider(color: AppColors.border, height: 1),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              children: [
+                _buildSummaryRow('Total MRP', '₹${cartNotifier.totalMRP.toStringAsFixed(0)}', true),
+                const SizedBox(height: 12),
+                _buildSummaryRow('Discount On MRP', '-₹${cartNotifier.totalDiscount.toStringAsFixed(2)}', false),
+                const SizedBox(height: 12),
+                _buildSummaryRow('GST (Tax)', '₹${cartNotifier.gstAmount.toStringAsFixed(2)}', false),
                   const SizedBox(height: 12),
                   _buildSummaryRow('Shipping Charges', '₹${cartNotifier.deliveryCharges.toStringAsFixed(2)}', false),
                   const SizedBox(height: 12),
@@ -1060,7 +1042,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 ],
               ),
             ),
-          ]
         ],
       ),
     );

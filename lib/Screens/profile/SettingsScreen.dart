@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import '../../services/notification_service.dart';
@@ -81,18 +82,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           // --- Preferences ---
           _sectionHeader('Preferences'),
           Container(
-            decoration: AppColors.frostedDecoration(borderRadius: 20),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            decoration: AppColors.claymorphicDecoration(borderRadius: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             child: Column(
               children: [
                 _settingsTile(
                   icon: Icons.notifications_outlined,
                   title: 'Push Notifications',
-                  trailing: Switch(
+                  trailing: _ClayToggleSwitch(
                     value: _notificationsEnabled,
-                    activeThumbColor: AppColors.brandContrast,
-                    activeTrackColor: AppColors.brandPrimary,
-                    onChanged: _isUpdatingPref ? null : _toggleNotifications,
+                    disabled: _isUpdatingPref,
+                    onChanged: _toggleNotifications,
                   ),
                 ),
                 const Divider(height: 1, color: AppColors.frostedDivider),
@@ -139,8 +139,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 24),
           _sectionHeader('Account'),
           Container(
-            decoration: AppColors.frostedDecoration(borderRadius: 20),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            decoration: AppColors.claymorphicDecoration(borderRadius: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             child: _settingsTile(
               icon: Icons.delete_outline,
               title: 'Delete Account',
@@ -181,7 +181,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }) {
     final badgeColor = iconColor == AppColors.error
         ? AppColors.error.withValues(alpha: 0.12)
-        : AppColors.secondarySurfaceBadge;
+        : Colors.white.withValues(alpha: 0.90);
     return Pressable(
       onTap: onTap,
       enabled: onTap != null,
@@ -190,13 +190,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
                 color: badgeColor,
-                borderRadius: BorderRadius.circular(10),
+                shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: iconColor, size: 20),
+              child: Icon(icon, color: iconColor, size: 18),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -218,6 +218,84 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 size: 14,
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ClayToggleSwitch extends StatelessWidget {
+  final bool value;
+  final bool disabled;
+  final ValueChanged<bool> onChanged;
+
+  const _ClayToggleSwitch({
+    required this.value,
+    required this.disabled,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: disabled
+          ? null
+          : () {
+              HapticFeedback.lightImpact();
+              onChanged(!value);
+            },
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 180),
+        opacity: disabled ? 0.55 : 1.0,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          width: 54,
+          height: 30,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            gradient: value
+                ? AppColors.primaryBannerGradient
+                : const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFE0E6E2), Color(0xFFEAEEEC)],
+                  ),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.9),
+              width: 1.3,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: value
+                    ? AppColors.brandPrimary.withValues(alpha: 0.35)
+                    : AppColors.textPrimary.withValues(alpha: 0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: AnimatedAlign(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.textPrimary.withValues(alpha: 0.16),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

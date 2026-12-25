@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../homescreen/parking/ETicketScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class MyOrdersScreen extends StatelessWidget {
   const MyOrdersScreen({super.key});
@@ -26,35 +28,27 @@ class MyOrdersScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
-              onPressed: () => Navigator.pop(context),
-            ),
-        ),
+        leading: const CustomBackButton(),
         title: const Text(
           'My Orders',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
         ),
       ),
       body: ListView.builder(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(20.0),
         itemCount: dummyOrders.length,
         itemBuilder: (context, index) {
           final order = dummyOrders[index];
-          return Card(
-            elevation: 2,
-            margin: const EdgeInsets.only(bottom: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
+          return Container(
+            margin: const EdgeInsets.only(bottom: 18),
+            padding: const EdgeInsets.all(18.0),
+            decoration: AppColors.claymorphicDecoration(borderRadius: 24),
+            child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
@@ -99,45 +93,43 @@ class MyOrdersScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ETicketScreen(
-                              totalAmount: order['amount'],
-                              selectedSpot: order['spot'],
-                              floorLocation: order['floor'],
-                              startTime: order['startTime'],
-                              currentDate: order['date'],
-                              selectedHours: order['hours'],
-                              isPreviousBooking: true,
-                            ),
+                  Pressable(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ETicketScreen(
+                            totalAmount: order['amount'],
+                            selectedSpot: order['spot'],
+                            floorLocation: order['floor'],
+                            startTime: order['startTime'],
+                            currentDate: order['date'],
+                            selectedHours: order['hours'],
+                            isPreviousBooking: true,
                           ),
-                        );
-                      },
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.brandContrast),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
                         ),
+                      );
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      decoration: AppColors.skeuomorphicCtaDecoration(
+                        borderRadius: 16,
                       ),
+                      alignment: Alignment.center,
                       child: const Text(
                         'View Receipt',
                         style: TextStyle(
                           fontFamily: 'HelveticaNeue',
                           fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.brandContrast,
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
-            ),
           );
         },
       ),
