@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
-import '../../data/models/store_models.dart';
+import '../../data/services/customer_garage_service.dart';
 import '../../providers/cart_provider.dart';
-import '../../providers/store_provider.dart';
 import '../../providers/user_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
@@ -346,22 +345,23 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                               );
                               return;
                             }
-                            if (contact.isEmpty) {
+                            final rawDigits = contact.replaceAll(RegExp(r'\D'), '');
+                            if (rawDigits.length < 10) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('Please enter a valid contact phone number.'),
+                                  content: Text('Please enter a valid 10-digit contact phone number.'),
                                 ),
                               );
                               return;
                             }
+                            final phone10 = rawDigits.substring(rawDigits.length - 10);
 
-                            setState(() => _isSaving = true);
                             final nameParts = (rawName.isNotEmpty ? rawName : 'Customer User')
                                 .split(RegExp(r'\s+'));
                             final firstName = nameParts.first;
                             final lastName = nameParts.length > 1
                                 ? nameParts.sublist(1).join(' ')
-                                : firstName;
+                                : '-';
 
                             final fullAddr = '$house $street'.trim();
                             final cityState = _cityStateController.text.trim();
@@ -403,49 +403,39 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                               return;
                             }
                             final resolvedEmail = userEmail;
+                            final apiLabel = _saveAs.toUpperCase() == 'OFFICE'
+                                ? 'WORK'
+                                : (_saveAs.toUpperCase() == 'OTHER'
+                                    ? 'OTHER'
+                                    : 'HOME');
 
-                            final dto = CreateBillingDetailsDto(
-                              firstName: firstName,
-                              lastName: lastName,
-                              phoneNumber: contact,
-                              email: resolvedEmail,
-                              addressLine1: fullAddr,
-                              addressLine2: _landmarkController.text.trim().isNotEmpty
-                                  ? _landmarkController.text.trim()
-                                  : null,
-                              city: city,
-                              state: stateVal,
-                              zipCode: zipCode,
-                              country: 'India',
-                              isDefault: true,
-                              updates: false,
-                            );
+                            setState(() => _isSaving = true);
 
                             try {
-                              final savedBilling = await ref
-                                  .read(billingAddressesProvider.notifier)
-                                  .addAddress(dto);
+                              final savedAddress =
+                                  await CustomerGarageService().addAddress(
+                                firstName: firstName,
+                                lastName: lastName,
+                                streetAddress: street.isNotEmpty ? street : fullAddr,
+                                apartmentSuite: house.isNotEmpty ? house : null,
+                                city: city,
+                                zipCode: zipCode,
+                                phoneNumber: phone10,
+                                email: resolvedEmail,
+                                label: apiLabel,
+                                type: apiLabel,
+                                latitude: _currentPosition?.latitude ??
+                                    widget.initialLatitude,
+                                longitude: _currentPosition?.longitude ??
+                                    widget.initialLongitude,
+                                isDefault: true,
+                              );
 
                               final addressData = {
-                                if (savedBilling != null && savedBilling.id.isNotEmpty)
-                                  'id': savedBilling.id,
-                                'firstName': firstName,
-                                'lastName': lastName,
-                                'houseNo': house,
-                                'streetAddress': street,
+                                ...savedAddress.toUiMap(),
                                 'landmark': _landmarkController.text.trim(),
-                                'name': rawName.isNotEmpty ? rawName : '$firstName $lastName',
-                                'contact': contact,
-                                'phoneNumber': contact,
-                                'email': resolvedEmail,
-                                'type': _saveAs,
                                 'fullAddress': '$fullAddr, $cityState'.trim(),
-                                'city': city,
                                 'state': stateVal,
-                                'zipCode': zipCode,
-                                'label': _saveAs,
-                                'latitude': _currentPosition?.latitude ?? widget.initialLatitude,
-                                'longitude': _currentPosition?.longitude ?? widget.initialLongitude,
                               };
 
                               ref.read(cartProvider.notifier).setAddress(addressData);

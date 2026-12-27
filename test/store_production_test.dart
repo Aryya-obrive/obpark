@@ -1,12 +1,16 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:ob_park/Screens/stores/StoreScreen.dart';
+import 'package:ob_park/Screens/stores/store_taxonomy.dart';
 import 'package:ob_park/data/models/store_models.dart';
 import 'package:ob_park/data/repositories/store_repository_impl.dart';
 import 'package:ob_park/data/services/api_client.dart';
 import 'package:ob_park/providers/cart_provider.dart';
+import 'package:ob_park/providers/store_provider.dart';
 import 'package:ob_park/providers/wishlist_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -227,6 +231,314 @@ void main() {
       );
       expect(created?.id, 'bill_2');
       expect(created?.zipCode, '560001');
+    });
+
+    test('resolveStoreImageUrl routes /Images to obpark.in and /uploads to api.obpark.in cleanly', () {
+      expect(
+        resolveStoreImageUrl('/Images/products/car-interior/detachi/1.webp'),
+        'https://obpark.in/Images/products/car-interior/detachi/1.webp',
+      );
+      expect(
+        resolveStoreImageUrl('/Images/home-products/groommm/1.webp'),
+        'https://obpark.in/Images/home-products/groommm/1.webp',
+      );
+      expect(
+        resolveStoreImageUrl('https://api.obpark.in/Images/products/detachi/1.webp'),
+        'https://obpark.in/Images/products/detachi/1.webp',
+      );
+      expect(
+        resolveStoreImageUrl('/uploads/products/sounce-hydrodock/p (1).jpg'),
+        'https://api.obpark.in/uploads/products/sounce-hydrodock/p%20(1).jpg',
+      );
+      expect(
+        resolveStoreImageUrl('https://api.obpark.in/uploads/products/sounce/p%20(1).jpg'),
+        'https://api.obpark.in/uploads/products/sounce/p%20(1).jpg',
+      );
+    });
+
+    test('CreatePaymentOrderDto includes shippingAddress for /payment/create', () {
+      final dto = CreatePaymentOrderDto(
+        items: const [
+          {'productId': 'prod_1', 'quantity': 2},
+        ],
+        expectedAmount: 999,
+        shippingAddress: const {
+          'firstName': 'ABX',
+          'lastName': 'Lab',
+          'email': 'test@obpark.in',
+          'phone': '9864567599',
+          'address': 'Main Rd',
+          'city': 'Dibrugarh',
+          'state': 'Assam',
+          'country': 'IN',
+          'postalCode': '786001',
+        },
+      );
+      final json = dto.toJson();
+      expect(json['shippingAddress']?['postalCode'], '786001');
+      expect(json['shippingAddress']?['city'], 'Dibrugarh');
+    });
+  });
+
+  group('Store category hierarchy & sub-list filtering', () {
+    test('storeConsumerMenuSections matches all 8 categories and sub-lists', () {
+      expect(storeConsumerMenuSections.length, 9);
+      expect(storeConsumerMenuSections.first.label, 'LATEST PRODUCTS');
+      expect(storeConsumerMenuSections.first.isExpandable, isFalse);
+
+      final countsByLabel = {
+        for (final s in storeConsumerMenuSections.skip(1)) s.label: s.children.length,
+      };
+      expect(countsByLabel, {
+        'CAR GEAR': 9,
+        'CAR CARE': 11,
+        'AUTO TECH': 11,
+        'ROAD SAFETY': 11,
+        'EV STORE': 10,
+        'PARTS & TYRES': 13,
+        'TRAVEL GEAR': 11,
+        'BIKE GEAR': 9,
+      });
+    });
+
+    test('matchesStoreCategoryAndType filters by backend category slug, productIds, keywords, and subCategorySlug', () {
+      final dashboardToy = StoreProductDto.fromJson({
+        'id': 1,
+        'productId': 'detachi-sleeping-tj-car-dashboard-figurine',
+        'productName': 'DETACHI Cute Sleeping T&J Car Dashboard Figurine',
+        'productCost': 258,
+        'category': {'id': 'c1', 'name': 'Car Accessories', 'slug': 'car-accessories'},
+      });
+      final trunkOrg = StoreProductDto.fromJson({
+        'id': 2,
+        'productId': 'wapaw-collapsible-multi-compartment-trunk-organizer',
+        'productName': 'WapaW Collapsible Multi-Compartment Trunk Organizer',
+        'productCost': 899,
+        'category': {'id': 'c1', 'name': 'Car Accessories', 'slug': 'car-accessories'},
+      });
+      final shampoo = StoreProductDto.fromJson({
+        'id': 3,
+        'productId': 'shinexpro-foam-wash-shampoo-concentrate',
+        'productName': 'ShineXPro Foam Wash Shampoo Concentrate',
+        'productCost': 499,
+        'category': {'id': 'c2', 'name': 'Car Care Detailing', 'slug': 'car-care-detailing'},
+      });
+      final helmet = StoreProductDto.fromJson({
+        'id': 4,
+        'productId': 'vega-motorcycle-helmet',
+        'productName': 'Vega Motorcycle Helmet',
+        'productCost': 1499,
+        'category': {'id': 'c8', 'name': 'Bike Shop', 'slug': 'bike-shop'},
+      });
+      final babySeat = StoreProductDto.fromJson({
+        'id': 5,
+        'productId': 'luvlap-galaxy-convertible-car-seat',
+        'productName': 'LuvLap Galaxy Convertible Car Seat',
+        'productCost': 5999,
+        'category': {
+          'id': 'c7',
+          'name': 'Family & Pet Care Products',
+          'slug': 'family-and-pet-care-products',
+        },
+      });
+      final travelPillow = StoreProductDto.fromJson({
+        'id': 6,
+        'productId': 'ptron-ergova-travel-pillow',
+        'productName': 'pTron Ergova Travel Pillow',
+        'productCost': 699,
+        'category': {
+          'id': 'c6',
+          'name': 'Travel & Road Safety',
+          'slug': 'travel-and-road-safety',
+        },
+      });
+      final cam360 = StoreProductDto.fromJson({
+        'id': 7,
+        'productId': 'custom-vision-pod',
+        'productName': 'OB Vision Surround Pod',
+        'productCost': 4999,
+        'subCategorySlug': '360-cameras',
+        'category': {
+          'id': 'c3',
+          'name': 'Electronics & Smart Gadgets',
+          'slug': 'electronics-and-smart-gadgets',
+        },
+      });
+
+      // Top-level "ALL CAR ACCESSORIES" matches both car-accessories items
+      expect(
+        matchesStoreCategoryAndType(
+          dashboardToy,
+          categorySlugs: ['car-accessories'],
+        ),
+        isTrue,
+      );
+      expect(
+        matchesStoreCategoryAndType(
+          trunkOrg,
+          categorySlugs: ['car-accessories'],
+        ),
+        isTrue,
+      );
+
+      // Sub-list: "INTERIOR ACCESSORIES" includes dashboardToy via productId, excludes trunkOrg
+      expect(
+        matchesStoreCategoryAndType(
+          dashboardToy,
+          categorySlugs: ['car-accessories'],
+          typeSlug: 'interior-accessories',
+        ),
+        isTrue,
+      );
+      expect(
+        matchesStoreCategoryAndType(
+          trunkOrg,
+          categorySlugs: ['car-accessories'],
+          typeSlug: 'interior-accessories',
+        ),
+        isFalse,
+      );
+
+      // Sub-list: "CAR SHAMPOO & FOAM WASH" keyword match inside car-care-detailing
+      expect(
+        matchesStoreCategoryAndType(
+          shampoo,
+          categorySlugs: ['car-care-detailing'],
+          typeSlug: 'car-shampoo-foam-wash',
+        ),
+        isTrue,
+      );
+
+      // Sub-list: "HELMETS" inside bike-shop excludes car items
+      expect(
+        matchesStoreCategoryAndType(
+          helmet,
+          categorySlugs: ['bike-shop'],
+          typeSlug: 'helmets',
+        ),
+        isTrue,
+      );
+      expect(
+        matchesStoreCategoryAndType(
+          dashboardToy,
+          categorySlugs: ['bike-shop'],
+          typeSlug: 'helmets',
+        ),
+        isFalse,
+      );
+
+      // "ALL TRAVEL, FAMILY & PET ESSENTIALS" covers both travel & family/pet slugs
+      expect(
+        matchesStoreCategoryAndType(
+          babySeat,
+          categorySlugs: [
+            'travel-and-road-safety',
+            'family-and-pet-care-products',
+          ],
+        ),
+        isTrue,
+      );
+      expect(
+        matchesStoreCategoryAndType(
+          travelPillow,
+          categorySlugs: [
+            'travel-and-road-safety',
+            'family-and-pet-care-products',
+          ],
+        ),
+        isTrue,
+      );
+      expect(
+        matchesStoreCategoryAndType(
+          babySeat,
+          categorySlugs: ['family-and-pet-care-products'],
+          typeSlug: 'baby-car-seats',
+        ),
+        isTrue,
+      );
+
+      // Explicit backend subCategorySlug support
+      expect(
+        matchesStoreCategoryAndType(
+          cam360,
+          categorySlugs: ['electronics-and-smart-gadgets'],
+          typeSlug: '360-cameras',
+        ),
+        isTrue,
+      );
+    });
+
+    test('StoreCategoryDto parses subCategories and StoreProductDto preserves subCategorySlug', () {
+      final cat = StoreCategoryDto.fromJson({
+        'id': 'cat_custom',
+        'categoryName': 'Custom Gear',
+        'slug': 'custom-gear',
+        'subCategories': [
+          {'id': 'sub_1', 'name': 'Sub One', 'slug': 'sub-one'},
+        ],
+      });
+      expect(cat.name, 'Custom Gear');
+      expect(cat.children.length, 1);
+      expect(cat.children.first.slug, 'sub-one');
+      expect(coveredBackendCategorySlugs.contains('guest-gifting'), isFalse);
+      expect(coveredBackendCategorySlugs.contains('car-accessories'), isTrue);
+    });
+
+    testWidgets('MENU sheet expands CAR GEAR sub-list and filters products on sub-item tap', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            categoriesProvider.overrideWith((ref) async => [
+              StoreCategoryDto(
+                id: 'cat_car',
+                name: 'Car Accessories',
+                slug: 'car-accessories',
+              ),
+              StoreCategoryDto(
+                id: 'cat_gift',
+                name: 'Guest Gifting',
+                slug: 'guest-gifting',
+              ),
+            ]),
+            productsProvider.overrideWith((ref, filter) async => [
+              StoreProductDto.fromJson({
+                'id': 1,
+                'productId': 'detachi-sleeping-tj-car-dashboard-figurine',
+                'productName': 'DETACHI Dashboard Figurine',
+                'productCost': 258,
+                'category': {'id': 'cat_car', 'name': 'Car Accessories', 'slug': 'car-accessories'},
+              }),
+              StoreProductDto.fromJson({
+                'id': 2,
+                'productId': 'wapaw-collapsible-multi-compartment-trunk-organizer',
+                'productName': 'WapaW Trunk Organizer',
+                'productCost': 899,
+                'category': {'id': 'cat_car', 'name': 'Car Accessories', 'slug': 'car-accessories'},
+              }),
+            ]),
+          ],
+          child: const MaterialApp(home: StoreScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('MENU'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('CAR GEAR'), findsOneWidget);
+      expect(find.text('GUEST GIFTING'), findsOneWidget);
+
+      await tester.tap(find.text('CAR GEAR'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ALL CAR ACCESSORIES'), findsOneWidget);
+      expect(find.text('INTERIOR ACCESSORIES'), findsOneWidget);
+
+      await tester.tap(find.text('INTERIOR ACCESSORIES'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('INTERIOR ACCESSORIES'), findsOneWidget);
+      expect(find.text('1 products'), findsOneWidget);
     });
   });
 }

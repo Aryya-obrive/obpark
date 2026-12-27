@@ -5,6 +5,7 @@ import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/widgets/pressable.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../../data/models/store_models.dart';
+import '../../data/services/customer_garage_service.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/store_provider.dart';
 import '../../providers/user_provider.dart';
@@ -91,24 +92,27 @@ class _CartPaymentGatewayScreenState
     super.dispose();
   }
 
-  Future<void> _ensureBillingAddressSynced() async {
-    final repo = ref.read(storeRepositoryProvider);
+  Future<Map<String, dynamic>> _resolveShippingAddress() async {
     final cartState = ref.read(cartProvider);
     final userState = ref.read(userProvider);
-    final selected = cartState.selectedAddress;
-
-    final existing = await repo.getBillingAddresses();
-    final hasCompleteRemote = existing.any((b) =>
-        b.addressLine1.trim().isNotEmpty &&
-        b.city.trim().isNotEmpty &&
-        b.zipCode.trim().isNotEmpty &&
-        b.phoneNumber.trim().isNotEmpty);
+    Map<String, dynamic>? selected = cartState.selectedAddress;
 
     if (selected == null) {
-      if (!hasCompleteRemote) {
-        throw Exception('Please add a complete delivery address in your cart first.');
-      }
-      return;
+      try {
+        final remote = await CustomerGarageService().getAddresses();
+        if (remote.isNotEmpty) {
+          final def = remote.firstWhere(
+            (a) => a.isDefault,
+            orElse: () => remote.first,
+          );
+          selected = def.toUiMap();
+          ref.read(cartProvider.notifier).setAddress(selected);
+        }
+      } catch (_) {}
+    }
+
+    if (selected == null) {
+      throw Exception('Please select or add a delivery address in your cart first.');
     }
 
     final house = selected['houseNo']?.toString().trim() ?? '';
@@ -116,10 +120,7 @@ class _CartPaymentGatewayScreenState
         selected['fullAddress']?.toString().trim() ??
         selected['address']?.toString().trim() ??
         '';
-    final line1 = [house, street]
-        .where((s) => s.isNotEmpty)
-        .join(' ')
-        .trim();
+    final line1 = [house, street].where((s) => s.isNotEmpty).join(', ').trim();
 
     final city = selected['city']?.toString().trim() ?? '';
     final pinMatch = RegExp(r'\b\d{6}\b').firstMatch(
@@ -131,14 +132,6 @@ class _CartPaymentGatewayScreenState
     if (city.isEmpty || zipCode.isEmpty) {
       throw Exception('Please select or add a delivery address with a valid city and 6-digit PIN code.');
     }
-
-    final alreadySynced = hasCompleteRemote &&
-        existing.any((b) =>
-            b.addressLine1.trim().toLowerCase() == line1.toLowerCase() ||
-            (city.isNotEmpty &&
-                b.city.trim().toLowerCase() == city.toLowerCase() &&
-                b.zipCode.trim() == zipCode));
-    if (alreadySynced) return;
 
     final fullName = (selected['name']?.toString().trim().isNotEmpty == true)
         ? selected['name'].toString().trim()
@@ -175,23 +168,18 @@ class _CartPaymentGatewayScreenState
         ? selected['state'].toString().trim()
         : city;
 
-    await repo.createBillingAddress(
-      CreateBillingDetailsDto(
-        firstName: firstName,
-        lastName: lastName,
-        phoneNumber: phone,
-        email: email,
-        addressLine1: line1.isNotEmpty ? line1 : city,
-        addressLine2: (landmark != null && landmark.isNotEmpty) ? landmark : null,
-        city: city,
-        state: stateName,
-        zipCode: zipCode,
-        country: 'India',
-        isDefault: true,
-        updates: false,
-      ),
-    );
-    ref.invalidate(billingAddressesProvider);
+    return {
+      'firstName': firstName,
+      'lastName': lastName,
+      'email': email,
+      'phone': phone,
+      'address': line1.isNotEmpty ? line1 : city,
+      if (landmark != null && landmark.isNotEmpty) 'apartment': landmark,
+      'city': city,
+      'state': stateName,
+      'country': 'IN',
+      'postalCode': zipCode,
+    };
   }
 
   Future<void> _fetchOrder() async {
@@ -204,7 +192,7 @@ class _CartPaymentGatewayScreenState
     final cartState = ref.read(cartProvider);
 
     try {
-      await _ensureBillingAddressSynced();
+      final shippingAddress = await _resolveShippingAddress();
       final orderItems = cartState.items
           .map((i) => {
                 'productId': i.productId ?? i.id,
@@ -217,6 +205,7 @@ class _CartPaymentGatewayScreenState
           expectedAmount: widget.amount,
           gateway: 'RAZORPAY',
           couponCode: cartState.appliedCoupon,
+          shippingAddress: shippingAddress,
         ),
       );
       if (mounted) {
@@ -348,7 +337,7 @@ class _CartPaymentGatewayScreenState
     try {
       PaymentOrderResponseDto? order = _orderResponse;
       if (order == null || order.orderId.isEmpty) {
-        await _ensureBillingAddressSynced();
+        final shippingAddress = await _resolveShippingAddress();
         final orderItems = cartState.items
             .map((i) => {
                   'productId': i.productId ?? i.id,
@@ -361,6 +350,7 @@ class _CartPaymentGatewayScreenState
             expectedAmount: widget.amount,
             gateway: 'RAZORPAY',
             couponCode: cartState.appliedCoupon,
+            shippingAddress: shippingAddress,
           ),
         );
         _orderResponse = order;

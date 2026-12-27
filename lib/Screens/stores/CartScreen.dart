@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/widgets/pressable.dart';
+import '../../data/models/store_models.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/store_provider.dart';
 import '../../services/store_location_mismatch_service.dart';
@@ -366,9 +367,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   width: 68,
                   height: 68,
                   color: Colors.white,
-                  child: (item.imageUrl != null && item.imageUrl!.isNotEmpty)
+                  child: (resolveStoreImageUrl(item.imageUrl).isNotEmpty)
                       ? Image.network(
-                          item.imageUrl!,
+                          resolveStoreImageUrl(item.imageUrl),
                           fit: BoxFit.contain,
                           errorBuilder: (_, __, ___) => const Icon(
                             Icons.directions_car_outlined,

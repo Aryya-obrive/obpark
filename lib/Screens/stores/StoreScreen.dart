@@ -15,6 +15,7 @@ import '../../services/store_location_mismatch_service.dart';
 import 'CartLocationMapScreen.dart';
 import 'CartScreen.dart';
 import 'ProductDetailScreen.dart';
+import 'store_taxonomy.dart';
 
 class StoreScreen extends ConsumerStatefulWidget {
   final VoidCallback? onBackPressed;
@@ -34,23 +35,13 @@ enum _StoreSortOption {
   const _StoreSortOption(this.label);
 }
 
-class _StoreCategoryMenuItem {
-  final String label;
-  final String? slug;
-  final bool expandable;
-
-  const _StoreCategoryMenuItem({
-    required this.label,
-    this.slug,
-    this.expandable = true,
-  });
-}
-
 class StoreScreenState extends ConsumerState<StoreScreen> {
   String _searchQuery = '';
-  String? _selectedCategoryId;
-  String? _selectedCategorySlug;
+  List<String> _selectedCategorySlugs = const [];
+  Set<String> _selectedCategoryIds = const {};
+  String? _selectedTypeSlug;
   String? _selectedCategoryLabel;
+  String? _selectedParentLabel;
   _StoreSortOption _sortOption = _StoreSortOption.featured;
   final TextEditingController _searchController = TextEditingController();
 
@@ -61,21 +52,10 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
   Timer? _flashTimer;
   Duration _flashRemaining = const Duration(hours: 5, minutes: 59, seconds: 59);
 
-  static const List<_StoreCategoryMenuItem> _consumerCategories = [
-    _StoreCategoryMenuItem(label: 'LATEST PRODUCTS', expandable: false),
-    _StoreCategoryMenuItem(label: 'CAR GEAR', slug: 'car-gear'),
-    _StoreCategoryMenuItem(label: 'CAR CARE', slug: 'car-care'),
-    _StoreCategoryMenuItem(label: 'AUTO TECH', slug: 'auto-tech'),
-    _StoreCategoryMenuItem(label: 'ROAD SAFETY', slug: 'road-safety'),
-    _StoreCategoryMenuItem(label: 'EV STORE', slug: 'ev-store'),
-    _StoreCategoryMenuItem(label: 'PARTS & TYRES', slug: 'parts-tyres'),
-    _StoreCategoryMenuItem(label: 'TRAVEL GEAR', slug: 'travel-gear'),
-    _StoreCategoryMenuItem(label: 'BIKE GEAR', slug: 'bike-gear'),
-  ];
-
   bool get isFilterActive =>
-      _selectedCategoryId != null ||
-      _selectedCategorySlug != null ||
+      _selectedCategorySlugs.isNotEmpty ||
+      _selectedCategoryIds.isNotEmpty ||
+      _selectedTypeSlug != null ||
       _selectedCategoryLabel != null ||
       _searchQuery.isNotEmpty ||
       _sortOption != _StoreSortOption.featured;
@@ -83,9 +63,11 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
   void clearFilters() {
     if (isFilterActive) {
       setState(() {
-        _selectedCategoryId = null;
-        _selectedCategorySlug = null;
+        _selectedCategorySlugs = const [];
+        _selectedCategoryIds = const {};
+        _selectedTypeSlug = null;
         _selectedCategoryLabel = null;
+        _selectedParentLabel = null;
         _searchQuery = '';
         _searchController.clear();
         _sortOption = _StoreSortOption.featured;
@@ -101,15 +83,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
     });
     ref.invalidate(categoriesProvider);
     ref.invalidate(featuredProductsProvider);
-    ref.invalidate(productsProvider(const ProductFilter(limit: 100)));
-  }
-
-  void _handleBackPress() {
-    if (isFilterActive) {
-      clearFilters();
-    } else {
-      widget.onBackPressed?.call();
-    }
+    ref.invalidate(productsProvider(const ProductFilter(limit: 250)));
   }
 
   @override
@@ -159,39 +133,14 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
     });
   }
 
-  String _normalizeToken(String value) =>
-      value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
-
   bool _matchesSelectedCategory(StoreProductDto p) {
-    if (_selectedCategoryLabel == null &&
-        _selectedCategorySlug == null &&
-        _selectedCategoryId == null) {
-      return true;
-    }
-
-    if (_selectedCategoryId != null &&
-        _selectedCategoryId!.isNotEmpty &&
-        p.categoryId == _selectedCategoryId) {
-      return true;
-    }
-
-    final pSlug = p.categorySlug != null ? _normalizeToken(p.categorySlug!) : '';
-    final pName = p.categoryName != null ? _normalizeToken(p.categoryName!) : '';
-    final selSlug =
-        _selectedCategorySlug != null ? _normalizeToken(_selectedCategorySlug!) : '';
-    final selLabel =
-        _selectedCategoryLabel != null ? _normalizeToken(_selectedCategoryLabel!) : '';
-
-    if (selSlug.isNotEmpty && (pSlug == selSlug || pName == selSlug)) {
-      return true;
-    }
-    if (selLabel.isNotEmpty &&
-        (pName == selLabel ||
-            pSlug == selLabel ||
-            (pName.isNotEmpty && (pName.contains(selLabel) || selLabel.contains(pName))))) {
-      return true;
-    }
-    return false;
+    return matchesStoreCategoryAndType(
+      p,
+      categorySlugs: _selectedCategorySlugs,
+      categoryIds: _selectedCategoryIds,
+      categoryLabel: _selectedCategoryLabel,
+      typeSlug: _selectedTypeSlug,
+    );
   }
 
   List<StoreProductDto> _applyLocalFilterAndSort(List<StoreProductDto> input) {
@@ -237,201 +186,539 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
     return list;
   }
 
-  StoreCategoryDto? _matchBackendCategory(
-    String targetLabel,
-    String? fallbackSlug,
+  Set<String> _resolveBackendCategoryIds(
+    List<String> targetSlugs,
     List<StoreCategoryDto> backendCategories,
   ) {
-    final normTarget = _normalizeToken(targetLabel);
-    final normFallback =
-        fallbackSlug != null ? _normalizeToken(fallbackSlug) : '';
+    final normTargets = targetSlugs.map(normalizeStoreToken).toSet();
+    final ids = <String>{};
     for (final cat in backendCategories) {
       if (cat.isB2bCategory) continue;
-      final cName = _normalizeToken(cat.name);
-      final cSlug = _normalizeToken(cat.slug);
-      if (cName == normTarget ||
-          cSlug == normTarget ||
-          (normFallback.isNotEmpty && cSlug == normFallback) ||
-          (cName.isNotEmpty &&
-              (cName.contains(normTarget) || normTarget.contains(cName)))) {
-        return cat;
+      final cSlug = normalizeStoreToken(cat.slug);
+      final cName = normalizeStoreToken(cat.name);
+      if (normTargets.contains(cSlug) || normTargets.contains(cName)) {
+        if (cat.id.trim().isNotEmpty) {
+          ids.add(cat.id.trim());
+        }
       }
     }
-    return null;
+    return ids;
+  }
+
+  bool _isSubCategorySelected(StoreSubCategoryItem sub) {
+    if (_selectedCategoryLabel == sub.label) return true;
+    if (_selectedCategorySlugs.length != sub.categorySlugs.length) return false;
+    final currentSet = _selectedCategorySlugs.map(normalizeStoreToken).toSet();
+    final subSet = sub.categorySlugs.map(normalizeStoreToken).toSet();
+    return currentSet.containsAll(subSet) &&
+        (_selectedTypeSlug ?? '') == (sub.typeSlug ?? '');
+  }
+
+  void _selectSubCategory(
+    StoreSubCategoryItem sub,
+    String parentLabel,
+    List<StoreCategoryDto> consumerBackendCats,
+  ) {
+    final matchedIds =
+        _resolveBackendCategoryIds(sub.categorySlugs, consumerBackendCats);
+    setState(() {
+      _selectedCategorySlugs = sub.categorySlugs;
+      _selectedCategoryIds = matchedIds;
+      _selectedTypeSlug = sub.typeSlug;
+      _selectedCategoryLabel = sub.label;
+      _selectedParentLabel = parentLabel;
+      _visibleCount = _pageSize;
+    });
   }
 
   void _openCategoriesSheet(List<StoreCategoryDto> backendCategories) {
     final consumerBackendCats =
         backendCategories.where((c) => !c.isB2bCategory).toList();
+    final normalizedCovered =
+        coveredBackendCategorySlugs.map(normalizeStoreToken).toSet();
+    final extraBackendCats = consumerBackendCats.where((cat) {
+      final normSlug = normalizeStoreToken(cat.slug);
+      final normName = normalizeStoreToken(cat.name);
+      return !normalizedCovered.contains(normSlug) &&
+          !normalizedCovered.contains(normName);
+    }).toList();
+
+    final expandedSections = <String>{};
+    if (_selectedParentLabel != null) {
+      expandedSections.add(_selectedParentLabel!);
+    }
 
     showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       builder: (sheetCtx) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'CATEGORIES',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(sheetCtx),
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      color: AppColors.brandContrast,
-                      size: 20,
-                    ),
-                  ),
-                ],
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            return ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.78,
               ),
-              const SizedBox(height: 4),
-              ..._consumerCategories.map((item) {
-                final bool isSelected = item.slug == null
-                    ? _selectedCategorySlug == null &&
-                        _selectedCategoryLabel == null
-                    : _selectedCategoryLabel == item.label;
-                return InkWell(
-                  onTap: () {
-                    Navigator.pop(sheetCtx);
-                    if (item.slug == null) {
-                      clearFilters();
-                      return;
-                    }
-                    final matchedCat = _matchBackendCategory(
-                      item.label,
-                      item.slug,
-                      consumerBackendCats,
-                    );
-                    setState(() {
-                      _selectedCategoryId = matchedCat?.id;
-                      _selectedCategorySlug = matchedCat?.slug ?? item.slug;
-                      _selectedCategoryLabel = item.label;
-                    });
-                  },
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 12,
-                      horizontal: 4,
-                    ),
-                    decoration: const BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          color: AppColors.frostedDivider,
-                          width: 0.8,
-                        ),
-                      ),
-                    ),
-                    child: Row(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Expanded(
-                          child: Text(
-                            item.label,
-                            style: TextStyle(
-                              fontFamily: 'HelveticaNeue',
-                              fontSize: 14,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              letterSpacing: 0.3,
-                              color: isSelected
-                                  ? AppColors.brandContrast
-                                  : AppColors.textPrimary,
-                            ),
+                        const Text(
+                          'CATEGORIES',
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                            color: AppColors.textPrimary,
                           ),
                         ),
-                        if (isSelected)
-                          Container(
-                            width: 8,
-                            height: 8,
-                            margin: const EdgeInsets.only(right: 8),
-                            decoration: BoxDecoration(
-                              color: AppColors.brandPrimary,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(sheetCtx),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: AppColors.brandContrast,
+                            size: 20,
                           ),
-                        if (item.expandable)
-                          Icon(
-                            isSelected ? Icons.remove : Icons.add,
-                            size: 18,
-                            color: AppColors.textSecondary,
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              }),
-              // Any new consumer categories added from backend automatically show up here
-              ...consumerBackendCats
-                  .where((c) => !_consumerCategories.any((m) =>
-                      _normalizeToken(m.label) == _normalizeToken(c.name) ||
-                      (m.slug != null &&
-                          _normalizeToken(m.slug!) == _normalizeToken(c.slug))))
-                  .map((cat) {
-                final isSelected = _selectedCategorySlug == cat.slug ||
-                    _selectedCategoryId == cat.id;
-                return InkWell(
-                  onTap: () {
-                    Navigator.pop(sheetCtx);
-                    setState(() {
-                      _selectedCategoryId = cat.id;
-                      _selectedCategorySlug = cat.slug;
-                      _selectedCategoryLabel = cat.name.toUpperCase();
-                    });
-                  },
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-                    decoration: const BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          color: AppColors.frostedDivider,
-                          width: 0.8,
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            cat.name.toUpperCase(),
-                            style: TextStyle(
-                              fontFamily: 'HelveticaNeue',
-                              fontSize: 14,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: isSelected
-                                  ? AppColors.brandContrast
-                                  : AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          isSelected ? Icons.remove : Icons.add,
-                          size: 18,
-                          color: AppColors.textSecondary,
                         ),
                       ],
                     ),
-                  ),
-                );
-              }),
-            ],
-          ),
+                    const SizedBox(height: 4),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ...storeConsumerMenuSections.map((section) {
+                              if (section.isAllProducts) {
+                                final isLatestSelected =
+                                    _selectedCategorySlugs.isEmpty &&
+                                        _selectedCategoryIds.isEmpty &&
+                                        _selectedCategoryLabel == null &&
+                                        _selectedTypeSlug == null;
+                                return InkWell(
+                                  onTap: () {
+                                    Navigator.pop(sheetCtx);
+                                    clearFilters();
+                                  },
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                      horizontal: 4,
+                                    ),
+                                    decoration: const BoxDecoration(
+                                      border: Border(
+                                        bottom: BorderSide(
+                                          color: AppColors.frostedDivider,
+                                          width: 0.8,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            section.label,
+                                            style: TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 14,
+                                              fontWeight: isLatestSelected
+                                                  ? FontWeight.w700
+                                                  : FontWeight.w600,
+                                              letterSpacing: 0.3,
+                                              color: isLatestSelected
+                                                  ? AppColors.brandContrast
+                                                  : AppColors.textPrimary,
+                                            ),
+                                          ),
+                                        ),
+                                        if (isLatestSelected)
+                                          Container(
+                                            width: 8,
+                                            height: 8,
+                                            decoration: BoxDecoration(
+                                              color: AppColors.brandPrimary,
+                                              borderRadius:
+                                                  BorderRadius.circular(2),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
+
+                              final isExpanded =
+                                  expandedSections.contains(section.label);
+                              final hasSelectedChild = section.children
+                                  .any(_isSubCategorySelected);
+
+                              return Container(
+                                decoration: const BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: AppColors.frostedDivider,
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        setSheetState(() {
+                                          if (isExpanded) {
+                                            expandedSections
+                                                .remove(section.label);
+                                          } else {
+                                            expandedSections.add(section.label);
+                                          }
+                                        });
+                                      },
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12,
+                                          horizontal: 4,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                section.label,
+                                                style: TextStyle(
+                                                  fontFamily: 'HelveticaNeue',
+                                                  fontSize: 14,
+                                                  fontWeight: (isExpanded ||
+                                                          hasSelectedChild)
+                                                      ? FontWeight.w700
+                                                      : FontWeight.w500,
+                                                  letterSpacing: 0.3,
+                                                  color: (isExpanded ||
+                                                          hasSelectedChild)
+                                                      ? AppColors.brandContrast
+                                                      : AppColors.textPrimary,
+                                                ),
+                                              ),
+                                            ),
+                                            if (hasSelectedChild && !isExpanded)
+                                              Container(
+                                                width: 7,
+                                                height: 7,
+                                                margin: const EdgeInsets.only(
+                                                  right: 8,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.brandPrimary,
+                                                  borderRadius:
+                                                      BorderRadius.circular(2),
+                                                ),
+                                              ),
+                                            Icon(
+                                              isExpanded
+                                                  ? Icons.remove
+                                                  : Icons.add,
+                                              size: 18,
+                                              color: isExpanded
+                                                  ? AppColors.brandContrast
+                                                  : AppColors.textSecondary,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    AnimatedCrossFade(
+                                      firstChild: const SizedBox.shrink(),
+                                      secondChild: Padding(
+                                        padding: const EdgeInsets.only(
+                                          left: 16,
+                                          right: 4,
+                                          bottom: 10,
+                                          top: 2,
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children:
+                                              section.children.map((sub) {
+                                            final isSubSelected =
+                                                _isSubCategorySelected(sub);
+                                            return InkWell(
+                                              onTap: () {
+                                                Navigator.pop(sheetCtx);
+                                                _selectSubCategory(
+                                                  sub,
+                                                  section.label,
+                                                  consumerBackendCats,
+                                                );
+                                              },
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                              child: Container(
+                                                width: double.infinity,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  vertical: 7.5,
+                                                  horizontal: 8,
+                                                ),
+                                                decoration: isSubSelected
+                                                    ? BoxDecoration(
+                                                        color: AppColors
+                                                            .brandPrimary
+                                                            .withValues(
+                                                          alpha: 0.22,
+                                                        ),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(6),
+                                                        border: Border.all(
+                                                          color: AppColors
+                                                              .brandPrimary,
+                                                          width: 0.9,
+                                                        ),
+                                                      )
+                                                    : null,
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: Text(
+                                                        sub.label,
+                                                        style: TextStyle(
+                                                          fontFamily:
+                                                              'HelveticaNeue',
+                                                          fontSize: 12.5,
+                                                          fontWeight:
+                                                              isSubSelected
+                                                                  ? FontWeight
+                                                                      .w700
+                                                                  : FontWeight
+                                                                      .w500,
+                                                          letterSpacing: 0.35,
+                                                          color: isSubSelected
+                                                              ? AppColors
+                                                                  .brandContrast
+                                                              : const Color(
+                                                                  0xFF426E86,
+                                                                ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    if (isSubSelected)
+                                                      Container(
+                                                        width: 7,
+                                                        height: 7,
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: AppColors
+                                                              .brandContrast,
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(2),
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                        ),
+                                      ),
+                                      crossFadeState: isExpanded
+                                          ? CrossFadeState.showSecond
+                                          : CrossFadeState.showFirst,
+                                      duration:
+                                          const Duration(milliseconds: 180),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
+                            // Any additional consumer categories from backend (e.g., Guest Gifting)
+                            ...extraBackendCats.map((cat) {
+                              final catLabel = cat.name.toUpperCase();
+                              final hasChildren = cat.children.isNotEmpty;
+                              final isCatExpanded =
+                                  expandedSections.contains(catLabel);
+                              final isSelected = _selectedTypeSlug == null &&
+                                  (_selectedCategorySlugs.contains(cat.slug) ||
+                                      _selectedCategoryIds.contains(cat.id));
+
+                              return Container(
+                                decoration: const BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: AppColors.frostedDivider,
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        if (hasChildren) {
+                                          setSheetState(() {
+                                            if (isCatExpanded) {
+                                              expandedSections.remove(catLabel);
+                                            } else {
+                                              expandedSections.add(catLabel);
+                                            }
+                                          });
+                                          return;
+                                        }
+                                        Navigator.pop(sheetCtx);
+                                        setState(() {
+                                          _selectedCategorySlugs = [cat.slug];
+                                          _selectedCategoryIds = {
+                                            if (cat.id.isNotEmpty) cat.id,
+                                          };
+                                          _selectedTypeSlug = null;
+                                          _selectedCategoryLabel = catLabel;
+                                          _selectedParentLabel = null;
+                                          _visibleCount = _pageSize;
+                                        });
+                                      },
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12,
+                                          horizontal: 4,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                catLabel,
+                                                style: TextStyle(
+                                                  fontFamily: 'HelveticaNeue',
+                                                  fontSize: 14,
+                                                  fontWeight: isSelected
+                                                      ? FontWeight.w700
+                                                      : FontWeight.w500,
+                                                  letterSpacing: 0.3,
+                                                  color: isSelected
+                                                      ? AppColors.brandContrast
+                                                      : AppColors.textPrimary,
+                                                ),
+                                              ),
+                                            ),
+                                            if (isSelected)
+                                              Container(
+                                                width: 8,
+                                                height: 8,
+                                                margin: const EdgeInsets.only(
+                                                  right: 8,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.brandPrimary,
+                                                  borderRadius:
+                                                      BorderRadius.circular(2),
+                                                ),
+                                              ),
+                                            if (hasChildren)
+                                              Icon(
+                                                isCatExpanded
+                                                    ? Icons.remove
+                                                    : Icons.add,
+                                                size: 18,
+                                                color: AppColors.textSecondary,
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    if (hasChildren)
+                                      AnimatedCrossFade(
+                                        firstChild: const SizedBox.shrink(),
+                                        secondChild: Padding(
+                                          padding: const EdgeInsets.only(
+                                            left: 16,
+                                            right: 4,
+                                            bottom: 10,
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: cat.children.map((child) {
+                                              final childSelected =
+                                                  _selectedTypeSlug ==
+                                                      child.slug;
+                                              return InkWell(
+                                                onTap: () {
+                                                  Navigator.pop(sheetCtx);
+                                                  setState(() {
+                                                    _selectedCategorySlugs = [
+                                                      cat.slug,
+                                                    ];
+                                                    _selectedCategoryIds = {
+                                                      if (cat.id.isNotEmpty)
+                                                        cat.id,
+                                                    };
+                                                    _selectedTypeSlug =
+                                                        child.slug;
+                                                    _selectedCategoryLabel =
+                                                        child.name
+                                                            .toUpperCase();
+                                                    _selectedParentLabel =
+                                                        catLabel;
+                                                    _visibleCount = _pageSize;
+                                                  });
+                                                },
+                                                child: Padding(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    vertical: 7.5,
+                                                    horizontal: 8,
+                                                  ),
+                                                  child: Text(
+                                                    child.name.toUpperCase(),
+                                                    style: TextStyle(
+                                                      fontFamily:
+                                                          'HelveticaNeue',
+                                                      fontSize: 12.5,
+                                                      fontWeight: childSelected
+                                                          ? FontWeight.w700
+                                                          : FontWeight.w500,
+                                                      color: childSelected
+                                                          ? AppColors
+                                                              .brandContrast
+                                                          : const Color(
+                                                              0xFF426E86,
+                                                            ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }).toList(),
+                                          ),
+                                        ),
+                                        crossFadeState: isCatExpanded
+                                            ? CrossFadeState.showSecond
+                                            : CrossFadeState.showFirst,
+                                        duration:
+                                            const Duration(milliseconds: 180),
+                                      ),
+                                  ],
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );
@@ -742,7 +1029,7 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
 
     // Fetch live store catalog from backend so newly added items appear immediately
     final productsAsync =
-        ref.watch(productsProvider(const ProductFilter(limit: 100)));
+        ref.watch(productsProvider(const ProductFilter(limit: 250)));
 
     final bottomClearance = MediaQuery.viewPaddingOf(context).bottom + 104;
 
@@ -1020,185 +1307,217 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(8, 6, 16, 6),
+      child: Column(
         children: [
-          if (isFilterActive)
-            CustomBackButton(onPressed: _handleBackPress)
-          else
-            Pressable(
-              onTap: () => _openCategoriesSheet(backendCategories),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: AppColors.neumorphicDecoration(borderRadius: 10),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.menu_rounded,
-                      size: 16,
-                      color: AppColors.brandContrast,
-                    ),
-                    SizedBox(width: 5),
-                    Text(
-                      'MENU',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
+          Row(
+            children: [
+              CustomBackButton(
+                onPressed: () {
+                  if (isFilterActive) {
+                    clearFilters();
+                  } else if (widget.onBackPressed != null) {
+                    widget.onBackPressed!();
+                  } else if (Navigator.canPop(context)) {
+                    Navigator.pop(context);
+                  }
+                },
+              ),
+              const Expanded(
+                child: Text(
+                  'Store',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              // Wishlist Menu Button
+              Pressable(
+                onTap: _openWishlistSheet,
+                child: Container(
+                  width: 38,
+                  height: 36,
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 10),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: [
+                      Icon(
+                        wishlistCount > 0
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        size: 18,
+                        color: wishlistCount > 0
+                            ? AppColors.error
+                            : AppColors.brandContrast,
+                      ),
+                      if (wishlistCount > 0)
+                        Positioned(
+                          top: -4,
+                          right: -4,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 1.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.brandPrimary,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.white, width: 1),
+                            ),
+                            child: Text(
+                              '$wishlistCount',
+                              style: const TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.brandContrast,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              // Cart / Bag Button
+              Pressable(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const CartScreen()),
+                  );
+                },
+                child: Container(
+                  width: 38,
+                  height: 36,
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 10),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: [
+                      const Icon(
+                        Icons.shopping_bag_outlined,
+                        size: 18,
                         color: AppColors.brandContrast,
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          const SizedBox(width: 10),
-          // Location selector button (replaces app logo in header)
-          Expanded(
-            child: Pressable(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const CartLocationMapScreen(),
-                  ),
-                );
-              },
-              child: Container(
-                height: 36,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: AppColors.neumorphicDecoration(borderRadius: 10),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      size: 15,
-                      color: AppColors.brandContrast,
-                    ),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        addressLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 17,
-                      color: AppColors.textSecondary,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          // Wishlist Menu Button
-          Pressable(
-            onTap: _openWishlistSheet,
-            child: Container(
-              width: 38,
-              height: 36,
-              decoration: AppColors.neumorphicDecoration(borderRadius: 10),
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: [
-                  Icon(
-                    wishlistCount > 0
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    size: 18,
-                    color: wishlistCount > 0
-                        ? AppColors.error
-                        : AppColors.brandContrast,
-                  ),
-                  if (wishlistCount > 0)
-                    Positioned(
-                      top: -4,
-                      right: -4,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 1.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.brandPrimary,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.white, width: 1),
-                        ),
-                        child: Text(
-                          '$wishlistCount',
-                          style: const TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.brandContrast,
+                      Positioned(
+                        top: -4,
+                        right: -4,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 1.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.brandPrimary,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.white, width: 1),
+                          ),
+                          child: Text(
+                            '${cartState.itemCount}',
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.brandContrast,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Cart / Bag Button
-          Pressable(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const CartScreen()),
-              );
-            },
-            child: Container(
-              width: 38,
-              height: 36,
-              decoration: AppColors.neumorphicDecoration(borderRadius: 10),
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: [
-                  const Icon(
-                    Icons.shopping_bag_outlined,
-                    size: 18,
-                    color: AppColors.brandContrast,
+                    ],
                   ),
-                  Positioned(
-                    top: -4,
-                    right: -4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 1.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.brandPrimary,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.white, width: 1),
-                      ),
-                      child: Text(
-                        '${cartState.itemCount}',
-                        style: const TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: Row(
+              children: [
+                Pressable(
+                  onTap: () => _openCategoriesSheet(backendCategories),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: AppColors.neumorphicDecoration(borderRadius: 10),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.menu_rounded,
+                          size: 16,
                           color: AppColors.brandContrast,
                         ),
+                        SizedBox(width: 5),
+                        Text(
+                          'MENU',
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5,
+                            color: AppColors.brandContrast,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Pressable(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const CartLocationMapScreen(),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration:
+                          AppColors.neumorphicDecoration(borderRadius: 10),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.location_on_outlined,
+                            size: 15,
+                            color: AppColors.brandContrast,
+                          ),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              addressLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                          const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 17,
+                            color: AppColors.textSecondary,
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],
@@ -1413,6 +1732,20 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (_selectedParentLabel != null &&
+              _selectedParentLabel != _selectedCategoryLabel) ...[
+            Text(
+              _selectedParentLabel!,
+              style: const TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.8,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 2),
+          ],
           Row(
             children: [
               Expanded(

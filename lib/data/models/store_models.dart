@@ -1,3 +1,33 @@
+/// Resolves store image paths from both the backend (`https://api.obpark.in`
+/// for `/uploads/...`) and the live OBPARK website (`https://obpark.in` for
+/// `/Images/...`), encoding unencoded spaces safely.
+String resolveStoreImageUrl(String? rawPath) {
+  if (rawPath == null || rawPath.trim().isEmpty) return '';
+  final raw = rawPath.trim().replaceAll('\\', '/');
+  String encodeIfNeeded(String url) =>
+      url.contains(' ') ? Uri.encodeFull(url) : url;
+
+  if (raw.startsWith('http://') || raw.startsWith('https://')) {
+    final uri = Uri.tryParse(raw);
+    if (uri != null &&
+        uri.host.toLowerCase() == 'api.obpark.in' &&
+        uri.path.toLowerCase().startsWith('/images/')) {
+      final query = uri.hasQuery ? '?${uri.query}' : '';
+      return encodeIfNeeded('https://obpark.in${uri.path}$query');
+    }
+    return encodeIfNeeded(raw);
+  }
+
+  final normalized = raw.startsWith('/') ? raw : '/$raw';
+  final lower = normalized.toLowerCase();
+  final String host = (lower.startsWith('/images/') ||
+          lower.startsWith('/_next/') ||
+          lower.startsWith('/assets/'))
+      ? 'https://obpark.in'
+      : 'https://api.obpark.in';
+  return encodeIfNeeded('$host$normalized');
+}
+
 class StoreCategoryDto {
   final String id;
   final String name;
@@ -5,6 +35,7 @@ class StoreCategoryDto {
   final String? imagePath;
   final String? shortDescription;
   final bool isB2b;
+  final List<StoreCategoryDto> children;
 
   StoreCategoryDto({
     required this.id,
@@ -13,6 +44,7 @@ class StoreCategoryDto {
     this.imagePath,
     this.shortDescription,
     this.isB2b = false,
+    this.children = const [],
   });
 
   bool get isB2bCategory {
@@ -28,15 +60,28 @@ class StoreCategoryDto {
   }
 
   factory StoreCategoryDto.fromJson(Map<String, dynamic> json) {
+    final rawChildren = json['children'] ?? json['subCategories'] ?? json['subcategories'];
+    final parsedChildren = <StoreCategoryDto>[];
+    if (rawChildren is List) {
+      for (final item in rawChildren) {
+        if (item is Map) {
+          parsedChildren.add(
+            StoreCategoryDto.fromJson(Map<String, dynamic>.from(item)),
+          );
+        }
+      }
+    }
+
     return StoreCategoryDto(
       id: json['id']?.toString() ?? json['slug']?.toString() ?? '',
-      name: json['name']?.toString() ?? '',
+      name: (json['name'] ?? json['categoryName'])?.toString() ?? '',
       slug: json['slug']?.toString() ?? '',
       imagePath: json['imagePath']?.toString(),
       shortDescription: json['shortDescription']?.toString(),
       isB2b: json['isB2b'] == true ||
           json['b2bOnly'] == true ||
           (json['audience']?.toString().toUpperCase() == 'B2B'),
+      children: parsedChildren,
     );
   }
 
@@ -48,6 +93,8 @@ class StoreCategoryDto {
       'imagePath': imagePath,
       'shortDescription': shortDescription,
       'isB2b': isB2b,
+      if (children.isNotEmpty)
+        'children': children.map((c) => c.toJson()).toList(),
     };
   }
 }
@@ -100,16 +147,7 @@ class StoreProductEditionDto {
         if (imagePath != null) 'imagePath': imagePath,
       };
 
-  String get fullImageUrl {
-    if (imagePath == null || imagePath!.trim().isEmpty) return '';
-    final raw = imagePath!.trim();
-    if (raw.startsWith('http://') || raw.startsWith('https://')) {
-      return raw;
-    }
-    const baseUrl = 'https://api.obpark.in';
-    final normalized = raw.startsWith('/') ? raw : '/$raw';
-    return '$baseUrl$normalized';
-  }
+  String get fullImageUrl => resolveStoreImageUrl(imagePath);
 }
 
 class StoreProductDto {
@@ -129,6 +167,7 @@ class StoreProductDto {
   final String? categoryId;
   final String? categorySlug;
   final String? categoryName;
+  final String? subCategorySlug;
   final String? imagePath;
   final List<String> galleryImages;
   final List<StoreProductEditionDto> editions;
@@ -152,6 +191,7 @@ class StoreProductDto {
     this.categoryId,
     this.categorySlug,
     this.categoryName,
+    this.subCategorySlug,
     this.imagePath,
     this.galleryImages = const [],
     this.editions = const [],
@@ -167,10 +207,22 @@ class StoreProductDto {
     if (cat is Map<String, dynamic>) {
       cId ??= cat['id']?.toString();
       cSlug ??= cat['slug']?.toString();
-      cName ??= cat['name']?.toString();
+      cName ??= (cat['name'] ?? cat['categoryName'])?.toString();
     } else if (cat is String && cat.trim().isNotEmpty) {
       cSlug ??= cat.trim();
       cName ??= cat.trim();
+    }
+
+    String? subSlug = (json['subCategorySlug'] ??
+            json['subcategorySlug'] ??
+            json['productType'] ??
+            json['type'])
+        ?.toString();
+    final rawSub = json['subCategory'] ?? json['subcategory'];
+    if (rawSub is Map) {
+      subSlug ??= (rawSub['slug'] ?? rawSub['id'])?.toString();
+    } else if (rawSub is String && rawSub.trim().isNotEmpty) {
+      subSlug ??= rawSub.trim();
     }
 
     final rawFeatures = json['productFeatures'] ?? json['specifications'];
@@ -244,6 +296,7 @@ class StoreProductDto {
       categoryId: cId,
       categorySlug: cSlug,
       categoryName: cName,
+      subCategorySlug: subSlug,
       imagePath: (json['imagePath'] ??
               json['imageUrl'] ??
               json['image'] ??
@@ -280,6 +333,7 @@ class StoreProductDto {
       if (categoryId != null) 'categoryId': categoryId,
       if (categorySlug != null) 'categorySlug': categorySlug,
       if (categoryName != null) 'categoryName': categoryName,
+      if (subCategorySlug != null) 'subCategorySlug': subCategorySlug,
       if (imagePath != null) 'imagePath': imagePath,
       'galleryImages': galleryImages,
       if (editions.isNotEmpty)
@@ -289,16 +343,7 @@ class StoreProductDto {
     };
   }
 
-  String get fullImageUrl {
-    if (imagePath == null || imagePath!.trim().isEmpty) return '';
-    final raw = imagePath!.trim();
-    if (raw.startsWith('http://') || raw.startsWith('https://')) {
-      return raw;
-    }
-    const baseUrl = 'https://api.obpark.in';
-    final normalized = raw.startsWith('/') ? raw : '/$raw';
-    return '$baseUrl$normalized';
-  }
+  String get fullImageUrl => resolveStoreImageUrl(imagePath);
 }
 
 class StoreCartItemDto {
@@ -523,6 +568,7 @@ class CreatePaymentOrderDto {
   final double? expectedAmount;
   final String gateway;
   final String? couponCode;
+  final Map<String, dynamic>? shippingAddress;
 
   CreatePaymentOrderDto({
     this.productId,
@@ -531,6 +577,7 @@ class CreatePaymentOrderDto {
     this.expectedAmount,
     this.gateway = 'RAZORPAY',
     this.couponCode,
+    this.shippingAddress,
   });
 
   Map<String, dynamic> toJson() {
@@ -542,6 +589,8 @@ class CreatePaymentOrderDto {
         'expectedAmount': expectedAmount,
       'gateway': gateway,
       if (couponCode != null && couponCode!.isNotEmpty) 'couponCode': couponCode,
+      if (shippingAddress != null && shippingAddress!.isNotEmpty)
+        'shippingAddress': shippingAddress,
     };
   }
 }

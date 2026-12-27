@@ -56,14 +56,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       list.add(widget.product.fullImageUrl);
     }
     for (final img in widget.product.galleryImages) {
-      final raw = img.trim();
-      if (raw.isEmpty) continue;
-      String full = raw;
-      if (!raw.startsWith('http://') && !raw.startsWith('https://')) {
-        final normalized = raw.startsWith('/') ? raw : '/$raw';
-        full = 'https://api.obpark.in$normalized';
-      }
-      if (!list.contains(full)) {
+      final full = resolveStoreImageUrl(img);
+      if (full.isNotEmpty && !list.contains(full)) {
         list.add(full);
       }
     }
