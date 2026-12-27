@@ -199,7 +199,7 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
               Expanded(
                 child: Container(
                   width: double.infinity,
-                  decoration: AppColors.frostedDecoration(borderRadius: 20),
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                   padding: const EdgeInsets.all(20),
                   child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,14 +262,32 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: isSelected ? primaryDark : borderColor,
-                                  width: isSelected ? 1.2 : 1.0,
-                                ),
-                              ),
+                              decoration: isSelected
+                                  ? BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: AppColors.brandContrast,
+                                        width: 1.4,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColors.brandPrimary
+                                              .withValues(alpha: 0.20),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
+                                    )
+                                  : BoxDecoration(
+                                      color: const Color(0xFFE9EEEC),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.8),
+                                        width: 1.0,
+                                      ),
+                                    ),
                               child: Row(
                                 children: [
                                   // Radio Circle
@@ -315,16 +333,8 @@ class _BookDriverPaymentScreenState extends State<BookDriverPaymentScreen> {
                       child: Container(
                         width: double.infinity,
                         height: 54,
-                        decoration: BoxDecoration(
-                          gradient: AppColors.primaryBannerGradient,
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.brandPrimary.withValues(alpha: 0.35),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                        decoration: AppColors.skeuomorphicCtaDecoration(
+                          borderRadius: 10,
                         ),
                         child: Center(
                           child: Text(

@@ -61,6 +61,8 @@ class _BookDriverBookingSummaryScreenState
   static const Color accentGreen = AppColors.secondarySurface;
   static const Color borderColor = AppColors.border;
 
+  final GlobalKey _fareDetailsKey = GlobalKey();
+
   String get _formattedDateTime {
     final months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -80,15 +82,14 @@ class _BookDriverBookingSummaryScreenState
   }
 
   void _showFareDetailsSheet() {
-    showLiquidGlassBottomSheet(
+    showAnchoredGlassMenu(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      anchorKey: _fareDetailsKey,
+      minWidth: 280,
+      maxHeight: 280,
       builder: (context) {
         return Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(18),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,26 +101,25 @@ class _BookDriverBookingSummaryScreenState
                     'Fare Breakdown',
                     style: TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
                       color: primaryDark,
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close, color: primaryDark),
-                    onPressed: () => Navigator.pop(context),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: const Icon(Icons.close, color: primaryDark, size: 18),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               _buildFareRow('Base Fare (${widget.driverPreference.title})', widget.driverPreference.priceText),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               _buildFareRow('Platform Service Fee', '₹30'),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               _buildFareRow('Taxes & GST (18%)', 'Included'),
-              const Divider(height: 24, color: borderColor),
+              const Divider(height: 20, color: borderColor),
               _buildFareRow('Total Amount', widget.driverPreference.priceText, isTotal: true),
-              const SizedBox(height: 20),
             ],
           ),
         );
@@ -218,7 +218,7 @@ class _BookDriverBookingSummaryScreenState
               const SizedBox(height: 18),
               Container(
                 width: double.infinity,
-                decoration: AppColors.frostedDecoration(borderRadius: 20),
+                decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -391,14 +391,26 @@ class _BookDriverBookingSummaryScreenState
 
                           // "View Fare Details" Button
                           InkWell(
+                            key: _fareDetailsKey,
                             onTap: _showFareDetailsSheet,
-                            child: const Text(
-                              'View Fare Details',
-                              style: TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: primaryDark,
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE9EEEC),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text(
+                                'View Fare Details',
+                                style: TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: primaryDark,
+                                ),
                               ),
                             ),
                           ),
@@ -417,16 +429,8 @@ class _BookDriverBookingSummaryScreenState
                   child: Container(
                     width: double.infinity,
                     height: 54,
-                    decoration: BoxDecoration(
-                      gradient: AppColors.primaryBannerGradient,
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.brandPrimary.withValues(alpha: 0.35),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                    decoration: AppColors.skeuomorphicCtaDecoration(
+                      borderRadius: 10,
                     ),
                     child: const Center(
                       child: Text(

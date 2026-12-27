@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/providers/vehicle_provider.dart';
+import 'package:ob_park/widgets/obpark_loader.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
 import 'ChallanInfo.dart';
 import 'widgets/ChallanCard.dart';
-import '../../../providers/vehicle_provider.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
-import 'package:ob_park/core/theme/app_colors.dart';
 
 class ChallanHistoryScreen extends ConsumerStatefulWidget {
   final String vehicleNumber;
@@ -12,11 +14,13 @@ class ChallanHistoryScreen extends ConsumerStatefulWidget {
   const ChallanHistoryScreen({super.key, required this.vehicleNumber});
 
   @override
-  ConsumerState<ChallanHistoryScreen> createState() => _ChallanHistoryScreenState();
+  ConsumerState<ChallanHistoryScreen> createState() =>
+      _ChallanHistoryScreenState();
 }
 
 class _ChallanHistoryScreenState extends ConsumerState<ChallanHistoryScreen> {
   String _selectedTab = 'All';
+  final GlobalKey _filterKey = GlobalKey();
 
   @override
   void initState() {
@@ -28,7 +32,9 @@ class _ChallanHistoryScreenState extends ConsumerState<ChallanHistoryScreen> {
   }
 
   void _fetch() {
-    ref.read(vehicleProvider.notifier).fetchChallansAdvanced(widget.vehicleNumber);
+    ref
+        .read(vehicleProvider.notifier)
+        .fetchChallansAdvanced(widget.vehicleNumber);
   }
 
   @override
@@ -44,212 +50,113 @@ class _ChallanHistoryScreenState extends ConsumerState<ChallanHistoryScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.brandPrimary,
+      backgroundColor: AppColors.background,
       body: SafeArea(
-        bottom: false,
         child: Column(
           children: [
+            UtilityAppBar(
+              title: 'Challan History',
+              badgeLabel: 'E-CHALLAN • LIVE RECORDS',
+              trailingWidget: Pressable(
+                onTap: () async {
+                  final chosen = await showAnchoredOptionMenu<String>(
+                    context: context,
+                    anchorKey: _filterKey,
+                    title: 'Filter Records',
+                    selectedValue: _selectedTab,
+                    options: const [
+                      (
+                        value: 'All',
+                        label: 'All Challans',
+                        subtitle: null,
+                        icon: Icons.list_alt_rounded
+                      ),
+                      (
+                        value: 'Unpaid',
+                        label: 'Unpaid Only',
+                        subtitle: null,
+                        icon: Icons.warning_amber_rounded
+                      ),
+                      (
+                        value: 'Paid',
+                        label: 'Paid Only',
+                        subtitle: null,
+                        icon: Icons.check_circle_outline_rounded
+                      ),
+                    ],
+                  );
+                  if (chosen != null) setState(() => _selectedTab = chosen);
+                },
+                child: Container(
+                  key: _filterKey,
+                  width: 40,
+                  height: 40,
+                  decoration: AppColors.neumorphicDecoration(isCircle: true),
+                  child: const Icon(
+                    Icons.filter_list_rounded,
+                    size: 19,
+                    color: AppColors.brandContrast,
+                  ),
+                ),
+              ),
+            ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  CircleAvatar(
-                    backgroundColor: Colors.white,
-                    radius: 20,
-                    child: CustomBackButton(),
-                  ),
-                  const Text(
-                    'E-challan',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      color: AppColors.brandContrast,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                children: ['All', 'Unpaid', 'Paid'].map((tab) {
+                  final selected = _selectedTab == tab;
+                  return Expanded(
+                    child: Pressable(
+                      onTap: () => setState(() => _selectedTab = tab),
+                      child: Container(
+                        margin: EdgeInsets.only(right: tab == 'Paid' ? 0 : 8),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        alignment: Alignment.center,
+                        decoration: selected
+                            ? AppColors.frostedDecoration(
+                                selected: true, borderRadius: 10)
+                            : AppColors.tactileTileDecoration(borderRadius: 10),
+                        child: Text(
+                          tab,
+                          style: const TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                  CircleAvatar(
-                    backgroundColor: Colors.white,
-                    radius: 20,
-                    child: IconButton(
-                      icon: const Icon(Icons.headset_mic_outlined, color: Colors.black, size: 20),
-                      onPressed: () {},
-                    ),
-                  ),
-                ],
+                  );
+                }).toList(),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                  SizedBox(width: 8),
-                  Text(
-                    'CAR INSURANCE  •  DONE RIGHT',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      color: AppColors.brandContrast,
-                      fontSize: 10,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                  Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
             Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(32),
-                    topRight: Radius.circular(32),
-                  ),
-                ),
-                child: vs.isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : vs.error != null
-                        ? _buildError(vs.error!)
-                        : challans.isEmpty
-                            ? _buildEmpty()
-                            : Column(
-                                children: [
-                                  const SizedBox(height: 24),
-                                  const Text(
-                                    'Challan History',
-                                    style: TextStyle(
-                                      fontFamily: 'HelveticaNeue',
-                                      color: AppColors.textPrimary,
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 24),
-                                  _buildTabs(),
-                                  const SizedBox(height: 24),
-                                  Expanded(
-                                    child: filtered.isEmpty
-                                        ? _buildEmpty()
-                                        : ListView.builder(
-                                            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                                            itemCount: filtered.length,
-                                            itemBuilder: (context, index) => _buildCard(filtered[index]),
-                                          ),
-                                  ),
-                                ],
-                              ),
-              ),
+              child: vs.isLoading
+                  ? const Center(child: ObparkLoader(size: 36))
+                  : filtered.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Center(
+                            child: UtilityEmptyStateCard(
+                              icon: Icons.receipt_long_outlined,
+                              title: 'No $_selectedTab Challans',
+                              message:
+                                  'No challan records match "$_selectedTab" for ${widget.vehicleNumber.toUpperCase()}.',
+                              actionLabel: 'Refresh',
+                              onAction: _fetch,
+                            ),
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: filtered.length,
+                          itemBuilder: (_, index) =>
+                              ChallanCard(challan: filtered[index]),
+                        ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildTabs() {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: ['All', 'Paid', 'Unpaid'].map(_buildTabItem).toList(),
-      ),
-    );
-  }
-
-  Widget _buildTabItem(String title) {
-    bool isSelected = _selectedTab == title;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          setState(() {
-            _selectedTab = title;
-          });
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.brandPrimary : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Center(
-            child: Text(
-              title,
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                fontSize: 14,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCard(ChallanInfo c) {
-    return ChallanCard(challan: c);
-  }
-
-  Widget _buildError(String message) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.error_outline, color: Colors.red, size: 48),
-            const SizedBox(height: 12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontFamily: 'HelveticaNeue', color: Colors.grey, fontSize: 14),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: ElevatedButton(
-                onPressed: _fetch,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                ),
-                child: const Text('Retry', style: TextStyle(color: AppColors.brandContrast)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmpty() {
-    return const Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.receipt_long_outlined, color: Colors.grey, size: 48),
-          SizedBox(height: 12),
-          Text(
-            'No challans found',
-            style: TextStyle(fontFamily: 'HelveticaNeue', color: Colors.grey, fontSize: 14),
-          ),
-        ],
       ),
     );
   }

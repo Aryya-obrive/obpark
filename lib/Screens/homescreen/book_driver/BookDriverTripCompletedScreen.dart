@@ -251,13 +251,13 @@ class _BookDriverTripCompletedScreenState
               ),
             ),
 
-            // Sage Rounded Summary & Rating Sheet
+            // Neumorphic Rounded Summary & Rating Sheet
             Expanded(
               child: Container(
                 width: double.infinity,
                 decoration: const BoxDecoration(
                   color: AppColors.background,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                 ),
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                 child: SingleChildScrollView(
@@ -268,11 +268,7 @@ class _BookDriverTripCompletedScreenState
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppColors.background,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: borderColor, width: 1.2),
-                        ),
+                        decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -295,7 +291,7 @@ class _BookDriverTripCompletedScreenState
                                   ),
                                   decoration: BoxDecoration(
                                     color: accentGreen,
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
                                     _displayFare,
@@ -384,7 +380,7 @@ class _BookDriverTripCompletedScreenState
                         decoration: InputDecoration(
                           hintText: 'Optional feedback comment...',
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(10),
                             borderSide: const BorderSide(color: borderColor),
                           ),
                         ),
@@ -428,7 +424,7 @@ class _BookDriverTripCompletedScreenState
                                 width: 1.2,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(10),
                               ),
                             ),
                           ),
@@ -492,7 +488,7 @@ class _BookDriverTripCompletedScreenState
                               width: 1.2,
                             ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
                         ),
@@ -509,7 +505,7 @@ class _BookDriverTripCompletedScreenState
                             backgroundColor: AppColors.brandPrimary,
                             foregroundColor: AppColors.brandContrast,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
                           child: _isSubmitting
@@ -541,7 +537,7 @@ class _BookDriverTripCompletedScreenState
                             side: const BorderSide(
                                 color: borderColor, width: 1.2),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
                           child: const Text(

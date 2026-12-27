@@ -29,7 +29,7 @@ class BookMechanicFindingScreen extends StatefulWidget {
   const BookMechanicFindingScreen({
     super.key,
     this.serviceTitle = 'Mechanic Service',
-    this.registrationNumber = 'KA 05 AB 1234',
+    this.registrationNumber = '',
     this.locationType = 'Home',
     this.pickupAddress,
     this.pickupLat,
@@ -67,6 +67,7 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen> {
   String? _activeBookingId;
   String? _bookingCode;
   String? _startOtp;
+  String? _errorMessage;
   bool _isCancelling = false;
   bool _isScheduledConfirmed = false;
 
@@ -167,9 +168,9 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen> {
       _startPollingBooking(created.id, fallbackOtp: created.startOtp);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      setState(() {
+        _errorMessage = e.toString().replaceFirst('Exception: ', '').trim();
+      });
     }
   }
 
@@ -219,6 +220,15 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen> {
         }
       } catch (_) {}
     });
+  }
+
+  void _goHomePreservingSearch() {
+    _pollTimer?.cancel();
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const ObparkHomeScreen()),
+      (route) => false,
+    );
   }
 
   Future<void> _cancelSearch() async {
@@ -290,89 +300,104 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen> {
           ? '${dt.day}/${dt.month} at ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}'
           : '';
       return Scaffold(
-        backgroundColor: AppColors.brandPrimary,
+        backgroundColor: AppColors.background,
         body: SafeArea(
-        bottom: false,
-        child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
             child: Column(
               children: [
                 const Spacer(),
                 Container(
-                  width: 88,
-                  height: 88,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.success,
-                  ),
-                  child: const Icon(Icons.event_available, color: AppColors.brandContrast, size: 46),
-                ),
-                const SizedBox(height: 22),
-                const Text(
-                  'Mechanic Scheduled!',
-                  style: TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.brandContrast,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'Your mechanic service is confirmed${dateLabel.isNotEmpty ? ' for $dateLabel' : ''}.\nA nearby mechanic will be matched ~25 minutes before your slot.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 12,
-                    color: AppColors.brandContrast,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                if (_bookingCode != null && _bookingCode!.isNotEmpty)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: AppColors.brandContrast.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.white24),
-                    ),
-                    child: Text(
-                      'Booking $_bookingCode${_startOtp != null ? ' • Start OTP: $_startOtp' : ''}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.success,
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 14),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 76,
+                        height: 76,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.brandPrimary.withValues(alpha: 0.25),
+                        ),
+                        child: const Icon(
+                          Icons.event_available,
+                          color: AppColors.brandContrast,
+                          size: 40,
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 18),
+                      const Text(
+                        'Mechanic Scheduled!',
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Your mechanic service is confirmed${dateLabel.isNotEmpty ? ' for $dateLabel' : ''}.\nA nearby mechanic will be matched ~25 minutes before your slot.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
+                          height: 1.5,
+                        ),
+                      ),
+                      if (_bookingCode != null && _bookingCode!.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE9EEEC),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            'Booking $_bookingCode${_startOtp != null ? ' • Start OTP: $_startOtp' : ''}',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.brandContrast,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
+                ),
                 const Spacer(),
                 SizedBox(
                   width: double.infinity,
                   height: 52,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(builder: (context) => const ObparkHomeScreen()),
-                        (route) => false,
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.brandContrast,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+                  child: DecoratedBox(
+                    decoration: AppColors.skeuomorphicCtaDecoration(
+                      borderRadius: 10,
                     ),
-                    child: const Text(
-                      'Back to Home',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                    child: ElevatedButton(
+                      onPressed: _goHomePreservingSearch,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        foregroundColor: AppColors.brandContrast,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: const Text(
+                        'Back to Home',
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -384,7 +409,93 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen> {
                     'Cancel Scheduled Booking',
                     style: TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      fontSize: 12,
+                      fontSize: 12.5,
+                      color: AppColors.error,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_errorMessage != null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.error_outline_rounded,
+                  size: 56,
+                  color: AppColors.error,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Could not submit request',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _errorMessage!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      setState(() {
+                        _errorMessage = null;
+                        _step1Done = false;
+                        _step2Done = false;
+                      });
+                      _dispatchRealMechanicRequest();
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.brandPrimary,
+                      foregroundColor: AppColors.brandContrast,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text(
+                      'Retry',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    }
+                  },
+                  child: const Text(
+                    'Go Back',
+                    style: TextStyle(
+                      fontFamily: 'HelveticaNeue',
                       color: AppColors.brandContrast,
                     ),
                   ),
@@ -417,18 +528,11 @@ class _BookMechanicFindingScreenState extends State<BookMechanicFindingScreen> {
       locationLabel: widget.pickupAddress ?? widget.locationType,
       bookingCode: _bookingCode,
       startOtp: _startOtp,
+      errorMessage: _errorMessage,
       isCancelling: _isCancelling,
-      onBack: () {
-        if (Navigator.canPop(context)) {
-          Navigator.pop(context);
-        }
-      },
+      onBack: _isCancelling ? null : _goHomePreservingSearch,
       onCancel: _cancelSearch,
-      onGoHome: () {
-        if (Navigator.canPop(context)) {
-          Navigator.pop(context);
-        }
-      },
+      onGoHome: _isCancelling ? null : _goHomePreservingSearch,
     );
   }
 }

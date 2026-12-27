@@ -184,15 +184,15 @@ class _LiquidGlassSheetRoute<T> extends PopupRoute<T> {
                   child: ClipRRect(
                     clipper: _NavbarMorphRRectClipper(
                       progress: t,
-                      startHeight: 66.0,
-                      radius: 28.0,
+                      startHeight: 64.0,
+                      radius: 16.0,
                     ),
                     child: BackdropFilter(
                       filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                       child: Container(
                         width: double.infinity,
                         decoration: AppColors.liquidGlassDecoration(
-                          borderRadius: 28,
+                          borderRadius: 16,
                         ),
                         child: RepaintBoundary(
                           child: Opacity(
@@ -282,4 +282,128 @@ class _NavbarMorphRRectClipper extends CustomClipper<RRect> {
         oldDelegate.startHeight != startHeight ||
         oldDelegate.radius != radius;
   }
+}
+
+/// Anchored Liquid Glass dropdown/menu that blooms directly out of a tapped
+/// control ([anchorKey]) on screens that have no floating bottom navbar.
+/// Automatically opens downward or upward based on available viewport space.
+Future<T?> showAnchoredGlassMenu<T>({
+  required BuildContext context,
+  required GlobalKey anchorKey,
+  required WidgetBuilder builder,
+  double maxHeight = 420.0,
+  double minWidth = 220.0,
+  double horizontalInset = 16.0,
+}) {
+  final screenSize = MediaQuery.of(context).size;
+  final mqPadding = MediaQuery.of(context).padding;
+  Rect sourceRect = Rect.fromLTWH(
+    horizontalInset,
+    mqPadding.top + 80,
+    screenSize.width - horizontalInset * 2,
+    56,
+  );
+
+  final renderObj = anchorKey.currentContext?.findRenderObject();
+  if (renderObj is RenderBox && renderObj.hasSize) {
+    final topLeft = renderObj.localToGlobal(Offset.zero);
+    sourceRect = topLeft & renderObj.size;
+  }
+
+  return Navigator.of(context).push<T>(
+    PageRouteBuilder<T>(
+      opaque: false,
+      barrierDismissible: true,
+      barrierColor: const Color(0xFF263431).withValues(alpha: 0.10),
+      transitionDuration: const Duration(milliseconds: 300),
+      reverseTransitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (routeCtx, animation, _) {
+        final mq = MediaQuery.of(routeCtx);
+        final bottomInset = mq.viewInsets.bottom;
+        final safeBottom =
+            bottomInset > 0 ? bottomInset + 12.0 : mq.padding.bottom + 14.0;
+        final safeTop = mq.padding.top + 12.0;
+
+        final double spaceBelow =
+            mq.size.height - safeBottom - sourceRect.top;
+        final double spaceAbove = sourceRect.bottom - safeTop;
+        final bool openDownward = spaceBelow >= 230.0 || spaceBelow >= spaceAbove;
+
+        final double availableHeight = openDownward ? spaceBelow : spaceAbove;
+        final double resolvedHeight =
+            availableHeight.clamp(160.0, maxHeight);
+
+        final double resolvedLeft =
+            sourceRect.left.clamp(horizontalInset, mq.size.width - minWidth - horizontalInset);
+        final double resolvedRight = (mq.size.width - sourceRect.right)
+            .clamp(horizontalInset, mq.size.width - resolvedLeft - minWidth);
+        final double targetLeft = horizontalInset < resolvedLeft ? resolvedLeft : horizontalInset;
+        final double targetWidth =
+            (mq.size.width - targetLeft - resolvedRight).clamp(minWidth, mq.size.width - horizontalInset * 2);
+
+        final Rect targetRect = openDownward
+            ? Rect.fromLTWH(
+                targetLeft,
+                sourceRect.top,
+                targetWidth,
+                resolvedHeight,
+              )
+            : Rect.fromLTWH(
+                targetLeft,
+                (sourceRect.bottom - resolvedHeight).clamp(safeTop, mq.size.height - resolvedHeight - safeBottom),
+                targetWidth,
+                resolvedHeight,
+              );
+
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+
+        return AnimatedBuilder(
+          animation: curved,
+          builder: (context, child) {
+            final double t = curved.value;
+            final Rect rect = Rect.lerp(sourceRect, targetRect, t)!;
+            final double contentOpacity = ((t - 0.18) / 0.82).clamp(0.0, 1.0);
+            final double glassOpacity = (t * 2.8).clamp(0.0, 1.0);
+
+            return Stack(
+              children: [
+                Positioned.fromRect(
+                  rect: rect,
+                  child: RepaintBoundary(
+                    child: Opacity(
+                      opacity: glassOpacity,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                            child: Container(
+                              decoration: AppColors.liquidGlassDecoration(
+                                borderRadius: 14,
+                              ),
+                              child: Opacity(
+                                opacity: contentOpacity,
+                                child: child,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+          child: builder(routeCtx),
+        );
+      },
+      transitionsBuilder: (_, __, ___, child) => child,
+    ),
+  );
 }

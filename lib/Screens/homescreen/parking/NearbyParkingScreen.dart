@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'ParkingLotScreen.dart';
 import '../../navigation/NavigationScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/widgets/pressable.dart';
 import 'package:ob_park/widgets/obpark_loader.dart';
 
@@ -13,6 +14,13 @@ class NearbyParkingScreen extends StatefulWidget {
 }
 
 class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
+  final Set<String> _favoriteSpots = {};
+
+  int _parseHourlyRate(String priceText) {
+    final digits = priceText.replaceAll(RegExp(r'[^0-9]'), '');
+    return int.tryParse(digits) ?? 50;
+  }
+
   // 6 Best Malls / Places in Bengaluru with realistic ratings, prices, and photos
   final List<Map<String, dynamic>> _parkingSpots = [
     {
@@ -85,13 +93,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
-              onPressed: () => Navigator.pop(context),
-            ),
-        ),
+        leading: const CustomBackButton(),
         title: const Text(
           'Nearby Parking',
           style: TextStyle(
@@ -103,7 +105,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.only(right: 14.0),
             child: Pressable(
               onTap: () {
                 Navigator.push(
@@ -116,24 +118,17 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                 );
               },
               child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.secondarySurfaceBadge,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.72),
-                    width: 1.0,
-                  ),
-                ),
+                width: 40,
+                height: 40,
+                decoration: AppColors.neumorphicDecoration(isCircle: true),
                 child: const Icon(
-                  Icons.search,
-                  size: 18,
+                  Icons.search_rounded,
+                  size: 19,
                   color: AppColors.brandContrast,
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
         ],
       ),
       body: ListView.builder(
@@ -148,18 +143,27 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
   }
 
   Widget _buildParkingCard(Map<String, dynamic> spot) {
-    return Pressable(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => const ParkingLotScreen(),
+    final name = spot['name']?.toString() ?? 'OBPARK Hub';
+    final rate = _parseHourlyRate(spot['price']?.toString() ?? '50');
+    final isFav = _favoriteSpots.contains(name);
+
+    void openLot() {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ParkingLotScreen(
+            parkingName: name,
+            ratePerHour: rate,
           ),
-        );
-      },
+        ),
+      );
+    }
+
+    return Pressable(
+      onTap: openLot,
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
-        decoration: AppColors.frostedDecoration(borderRadius: 20),
+        decoration: AppColors.neumorphicDecoration(borderRadius: 12),
         child: Column(
           children: [
             Padding(
@@ -184,7 +188,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                               width: 100,
                               height: 100,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE6F5F2),
+                                color: AppColors.secondarySurface,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
@@ -211,16 +215,29 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                       Positioned(
                         top: 6,
                         right: 6,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.favorite_border,
-                            size: 14,
-                            color: AppColors.brandContrast,
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              if (isFav) {
+                                _favoriteSpots.remove(name);
+                              } else {
+                                _favoriteSpots.add(name);
+                              }
+                            });
+                          },
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: AppColors.neumorphicDecoration(
+                              isCircle: true,
+                            ),
+                            child: Icon(
+                              isFav ? Icons.favorite : Icons.favorite_border,
+                              size: 14,
+                              color: isFav
+                                  ? AppColors.error
+                                  : AppColors.brandContrast,
+                            ),
                           ),
                         ),
                       ),
@@ -241,8 +258,8 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE6F5F2),
-                                borderRadius: BorderRadius.circular(12),
+                                color: AppColors.secondarySurface,
+                                borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(
                                 children: [
@@ -303,7 +320,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                             const Icon(
                               Icons.location_on,
                               size: 14,
-                              color: Colors.grey,
+                              color: AppColors.textSecondary,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -311,7 +328,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                               style: const TextStyle(
                                 fontFamily: 'HelveticaNeue',
                                 fontSize: 12,
-                                color: Colors.grey,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -334,7 +351,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                               style: TextStyle(
                                 fontFamily: 'HelveticaNeue',
                                 fontSize: 12,
-                                color: Colors.grey,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -345,7 +362,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                 ],
               ),
             ),
-            Divider(height: 1, color: Colors.grey.shade200),
+            const Divider(height: 1, color: AppColors.frostedDivider),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
               child: Row(
@@ -357,7 +374,7 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                         const Icon(
                           Icons.access_time_filled,
                           size: 14,
-                          color: AppColors.brandPrimary,
+                          color: AppColors.brandContrast,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -365,14 +382,14 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                           style: const TextStyle(
                             fontFamily: 'HelveticaNeue',
                             fontSize: 12,
-                            color: Colors.grey,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                         const SizedBox(width: 12),
                         const Icon(
                           Icons.directions_car,
                           size: 14,
-                          color: AppColors.brandPrimary,
+                          color: AppColors.brandContrast,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -380,49 +397,28 @@ class _NearbyParkingScreenState extends State<NearbyParkingScreen> {
                           style: const TextStyle(
                             fontFamily: 'HelveticaNeue',
                             fontSize: 12,
-                            color: Colors.grey,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
+                  Pressable(
+                    onTap: openLot,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 9,
                       ),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const ParkingLotScreen(),
-                          ),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        minimumSize: const Size(0, 32),
+                      decoration: AppColors.skeuomorphicCtaDecoration(
+                        borderRadius: 10,
                       ),
                       child: const Text(
                         'Book Slot',
                         style: TextStyle(
                           fontFamily: 'HelveticaNeue',
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.brandContrast,
                         ),
                       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'LiveTrackingScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'LiveTrackingScreen.dart';
 
 class PaymentSuccessScreen extends StatelessWidget {
   final String shopTitle;
@@ -16,109 +17,65 @@ class PaymentSuccessScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Center(
+      body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: const EdgeInsets.all(20),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              const Spacer(),
               Container(
-                width: 120,
-                height: 120,
-                decoration: const BoxDecoration(
-                  color: AppColors.secondarySurface,
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.check_circle,
-                    color: AppColors.success,
-                    size: 80,
-                  ),
+                width: double.infinity,
+                padding: const EdgeInsets.all(26),
+                decoration: AppColors.neumorphicDecoration(borderRadius: 14),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 84,
+                      height: 84,
+                      decoration: AppColors.claymorphicDecoration(isCircle: true),
+                      child: const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.success,
+                        size: 48,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      'Booking Confirmed',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '$shopTitle • ${selectedServices.length} service(s)',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 32),
-              const Text(
-                'Payment Successful!',
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Your car service booking is confirmed.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 48),
-              GestureDetector(
-                onTap: () {
-                  Navigator.push(
+              const Spacer(),
+              UtilityPrimaryButton(
+                label: 'Track Service Status',
+                onPressed: () {
+                  Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => LiveTrackingScreen(
+                      builder: (_) => LiveTrackingScreen(
                         shopTitle: shopTitle,
                         selectedServices: selectedServices,
                       ),
                     ),
                   );
                 },
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'Track Live',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.brandContrast,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              GestureDetector(
-                onTap: () {
-                  Navigator.popUntil(context, (route) => route.isFirst);
-                },
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: AppColors.brandPrimary),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'Go to Home',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ),
               ),
             ],
           ),

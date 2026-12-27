@@ -8,6 +8,53 @@ import '../data/services/api_client.dart';
 
 // ─── Models ──────────────────────────────────────────────────────────────────
 
+class EvConnectorInfo {
+  final String type;
+  final double? maxChargeRateKw;
+  final int? count;
+  final int? availableCount;
+
+  const EvConnectorInfo({
+    required this.type,
+    this.maxChargeRateKw,
+    this.count,
+    this.availableCount,
+  });
+
+  String get displayType {
+    switch (type.toUpperCase()) {
+      case 'EV_CONNECTOR_TYPE_CCS_COMBO_2':
+        return 'CCS 2';
+      case 'EV_CONNECTOR_TYPE_CCS_COMBO_1':
+        return 'CCS 1';
+      case 'EV_CONNECTOR_TYPE_TYPE_2':
+        return 'Type 2';
+      case 'EV_CONNECTOR_TYPE_CHADEMO':
+        return 'CHAdeMO';
+      case 'EV_CONNECTOR_TYPE_J1772':
+        return 'Type 1 (J1772)';
+      case 'EV_CONNECTOR_TYPE_TESLA':
+        return 'Tesla';
+      case 'EV_CONNECTOR_TYPE_WALL_OUTLET':
+        return 'Wall Socket';
+      default:
+        return type
+            .replaceFirst('EV_CONNECTOR_TYPE_', '')
+            .replaceAll('_', ' ')
+            .trim();
+    }
+  }
+
+  factory EvConnectorInfo.fromJson(Map<String, dynamic> json) {
+    return EvConnectorInfo(
+      type: json['type']?.toString() ?? 'EV_CONNECTOR_TYPE_OTHER',
+      maxChargeRateKw: (json['maxChargeRateKw'] as num?)?.toDouble(),
+      count: (json['count'] as num?)?.toInt(),
+      availableCount: (json['availableCount'] as num?)?.toInt(),
+    );
+  }
+}
+
 class NearbyPlace {
   final String placeId;
   final String name;
@@ -16,6 +63,8 @@ class NearbyPlace {
   final double? rating;
   final bool isOpen;
   final List<String> types;
+  final int? connectorCount;
+  final List<EvConnectorInfo> evConnectors;
 
   const NearbyPlace({
     required this.placeId,
@@ -25,10 +74,18 @@ class NearbyPlace {
     this.rating,
     required this.isOpen,
     required this.types,
+    this.connectorCount,
+    this.evConnectors = const [],
   });
 
   factory NearbyPlace.fromNewApi(Map<String, dynamic> json) {
     final loc = json['location'];
+    final evOpts = json['evChargeOptions'] as Map<String, dynamic>?;
+    final rawAgg = evOpts?['connectorAggregation'] as List? ?? const [];
+    final connectors = rawAgg
+        .whereType<Map<String, dynamic>>()
+        .map(EvConnectorInfo.fromJson)
+        .toList();
     return NearbyPlace(
       placeId: json['id'] ?? '',
       name: json['displayName']?['text'] ?? 'Unknown',
@@ -40,6 +97,8 @@ class NearbyPlace {
       rating: (json['rating'] as num?)?.toDouble(),
       isOpen: json['regularOpeningHours']?['openNow'] ?? true,
       types: List<String>.from(json['types'] ?? []),
+      connectorCount: (evOpts?['connectorCount'] as num?)?.toInt(),
+      evConnectors: connectors,
     );
   }
 }
@@ -192,7 +251,7 @@ class GoogleMapsService {
           'X-Goog-Api-Key': apiKey,
           'Accept-Language': 'en-US,en;q=0.9',
           'X-Goog-FieldMask':
-              'places.id,places.displayName,places.formattedAddress,places.shortFormattedAddress,places.location,places.rating,places.regularOpeningHours,places.types',
+              'places.id,places.displayName,places.formattedAddress,places.shortFormattedAddress,places.location,places.rating,places.regularOpeningHours,places.types,places.evChargeOptions',
         },
         body: body,
       ).timeout(_requestTimeout);
@@ -244,7 +303,7 @@ class GoogleMapsService {
           'X-Goog-Api-Key': apiKey,
           'Accept-Language': 'en-US,en;q=0.9',
           'X-Goog-FieldMask':
-              'places.id,places.displayName,places.formattedAddress,places.shortFormattedAddress,places.location,places.rating,places.regularOpeningHours,places.types',
+              'places.id,places.displayName,places.formattedAddress,places.shortFormattedAddress,places.location,places.rating,places.regularOpeningHours,places.types,places.evChargeOptions',
         },
         body: json.encode(bodyMap),
       ).timeout(_requestTimeout);
@@ -261,6 +320,37 @@ class GoogleMapsService {
       debugPrint('textSearch error: $e');
       return [];
     }
+  }
+
+  /// Fetches live EV charging stations around [location] using Google Places
+  /// API (New), supporting both type-based nearby lookup and keyword search.
+  Future<List<NearbyPlace>> searchEvStations({
+    required LatLng location,
+    double radius = 10000,
+    String? keyword,
+  }) async {
+    final cleanKeyword = keyword?.trim() ?? '';
+    if (cleanKeyword.isNotEmpty) {
+      return textSearch(
+        query: 'EV charging station $cleanKeyword',
+        location: location,
+        radius: radius,
+        maxResults: 20,
+      );
+    }
+    final nearby = await searchNearby(
+      location: location,
+      includedTypes: const ['electric_vehicle_charging_station'],
+      radius: radius,
+      maxResults: 20,
+    );
+    if (nearby.isNotEmpty) return nearby;
+    return textSearch(
+      query: 'EV charging station',
+      location: location,
+      radius: radius,
+      maxResults: 20,
+    );
   }
 
   // ─── Places Autocomplete (New API) ─────────────────────────────────────

@@ -88,70 +88,6 @@ class _BookDriverChooseLocationScreenState
   String? _pickupSessionToken;
   String? _dropoffSessionToken;
 
-  // Mock Indian city places database for real-time instant dynamic autosuggest
-  final List<LocationSuggestion> _placesDatabase = [
-    LocationSuggestion(
-      title: 'Koramangala',
-      subtitle: 'Koramangala 4th Block, Bengaluru, Karnataka',
-      coordinates: const LatLng(12.9352, 77.6245),
-    ),
-    LocationSuggestion(
-      title: 'MG Road',
-      subtitle: 'Mahatma Gandhi Road, Bengaluru, Karnataka',
-      coordinates: const LatLng(12.9756, 77.6094),
-    ),
-    LocationSuggestion(
-      title: 'Indiranagar',
-      subtitle: '100ft Road, Indiranagar, Bengaluru, Karnataka',
-      coordinates: const LatLng(12.9784, 77.6408),
-    ),
-    LocationSuggestion(
-      title: 'Whitefield',
-      subtitle: 'ITPL Main Rd, Whitefield, Bengaluru, Karnataka',
-      coordinates: const LatLng(12.9698, 77.7499),
-    ),
-    LocationSuggestion(
-      title: 'Kempegowda International Airport (BLR)',
-      subtitle: 'KIAL Rd, Devanahalli, Bengaluru, Karnataka',
-      coordinates: const LatLng(13.1986, 77.7066),
-    ),
-    LocationSuggestion(
-      title: 'HSR Layout',
-      subtitle: 'Sector 1, HSR Layout, Bengaluru, Karnataka',
-      coordinates: const LatLng(12.9121, 77.6446),
-    ),
-    LocationSuggestion(
-      title: 'Electronic City',
-      subtitle: 'Phase 1, Electronic City, Bengaluru, Karnataka',
-      coordinates: const LatLng(12.8452, 77.6602),
-    ),
-    LocationSuggestion(
-      title: 'Jayanagar',
-      subtitle: '4th Block, Jayanagar, Bengaluru, Karnataka',
-      coordinates: const LatLng(12.9308, 77.5838),
-    ),
-    LocationSuggestion(
-      title: 'Malleshwaram',
-      subtitle: 'Sampige Road, Malleshwaram, Bengaluru, Karnataka',
-      coordinates: const LatLng(13.0031, 77.5643),
-    ),
-    LocationSuggestion(
-      title: 'Bellandur',
-      subtitle: 'Outer Ring Road, Bellandur, Bengaluru, Karnataka',
-      coordinates: const LatLng(12.9298, 77.6748),
-    ),
-    LocationSuggestion(
-      title: 'Phoenix Marketcity',
-      subtitle: 'Mahadevapura, Bengaluru, Karnataka',
-      coordinates: const LatLng(12.9959, 77.6964),
-    ),
-    LocationSuggestion(
-      title: 'Bangalore City Railway Station',
-      subtitle: 'Majestic, Bengaluru, Karnataka',
-      coordinates: const LatLng(12.9781, 77.5696),
-    ),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -255,12 +191,8 @@ class _BookDriverChooseLocationScreenState
               .toList();
         });
       } else {
-        final q = query.toLowerCase();
         setState(() {
-          _pickupSuggestions = _placesDatabase.where((place) {
-            return place.title.toLowerCase().contains(q) ||
-                place.subtitle.toLowerCase().contains(q);
-          }).toList();
+          _pickupSuggestions = [];
         });
       }
     });
@@ -297,12 +229,8 @@ class _BookDriverChooseLocationScreenState
               .toList();
         });
       } else {
-        final q = query.toLowerCase();
         setState(() {
-          _dropoffSuggestions = _placesDatabase.where((place) {
-            return place.title.toLowerCase().contains(q) ||
-                place.subtitle.toLowerCase().contains(q);
-          }).toList();
+          _dropoffSuggestions = [];
         });
       }
     });
@@ -468,24 +396,74 @@ class _BookDriverChooseLocationScreenState
   Future<void> _getCurrentUserLocation({bool moveCamera = true}) async {
     setState(() => _isFetchingCurrentLocation = true);
     try {
-      final status = await Permission.location.request();
-      if (status.isGranted) {
-        final pos = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
-        );
-        final userLatLng = LatLng(pos.latitude, pos.longitude);
-        final resolvedAddress = await _mapsService.reverseGeocode(userLatLng);
-        if (!mounted) return;
-        setState(() {
-          _pickupLatLng = userLatLng;
-          _hasPickupSelected = true;
-          _pickupController.text = resolvedAddress ??
-              'Current Location (${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)})';
-        });
-        await _updateMapRoutes();
-        if (moveCamera) {
-          _fitMapBounds();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Please turn on GPS / Location Services or search your pickup address.'),
+              backgroundColor: AppColors.darkBackground,
+            ),
+          );
         }
+        return;
+      }
+
+      var status = await Permission.location.status;
+      if (status.isDenied) {
+        status = await Permission.location.request();
+      }
+      if (!status.isGranted) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                status.isPermanentlyDenied
+                    ? 'Location permission is disabled. Enable it in Settings or search your pickup address.'
+                    : 'Allow location access or search your pickup address to continue.',
+              ),
+              backgroundColor: AppColors.darkBackground,
+            ),
+          );
+        }
+        return;
+      }
+
+      Position? pos;
+      try {
+        pos = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            timeLimit: Duration(seconds: 10),
+          ),
+        );
+      } catch (_) {
+        pos = await Geolocator.getLastKnownPosition();
+      }
+      if (pos == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Could not get your GPS location yet. Please search and select your pickup address.'),
+              backgroundColor: AppColors.darkBackground,
+            ),
+          );
+        }
+        return;
+      }
+
+      final userLatLng = LatLng(pos.latitude, pos.longitude);
+      final resolvedAddress = await _mapsService.reverseGeocode(userLatLng);
+      if (!mounted) return;
+      setState(() {
+        _pickupLatLng = userLatLng;
+        _hasPickupSelected = true;
+        _pickupController.text = resolvedAddress ??
+            'Current Location (${pos!.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)})';
+      });
+      await _updateMapRoutes();
+      if (moveCamera) {
+        _fitMapBounds();
       }
     } catch (_) {
     } finally {
@@ -511,7 +489,7 @@ class _BookDriverChooseLocationScreenState
                   // Time Badge
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: AppColors.frostedDecoration(borderRadius: 20),
+                    decoration: AppColors.neumorphicDecoration(borderRadius: 10),
                     child: Row(
                       children: [
                         const Icon(Icons.access_time, size: 14, color: AppColors.brandContrast),
@@ -574,21 +552,19 @@ class _BookDriverChooseLocationScreenState
               ),
             ),
 
-            // Bottom Half: Frosted Rounded Location & Trip Selection Sheet
+            // Bottom Half: Neumorphic Rounded Location & Trip Selection Sheet
             Expanded(
               flex: 5,
               child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xE8FFFFFF), Color(0xECEAF2EF)],
-                  ),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.88),
-                    width: 1.2,
+                  color: AppColors.background,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  border: Border(
+                    top: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      width: 1.5,
+                    ),
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -631,17 +607,13 @@ class _BookDriverChooseLocationScreenState
                             onTap: _isFetchingCurrentLocation
                                 ? null
                                 : () => _getCurrentUserLocation(moveCamera: true),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                                 vertical: 13,
                               ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: borderColor, width: 1.2),
-                              ),
+                              decoration: AppColors.neumorphicDecoration(borderRadius: 10),
                               child: _isFetchingCurrentLocation
                                   ? const SizedBox(
                                       width: 14,
@@ -704,15 +676,11 @@ class _BookDriverChooseLocationScreenState
                                 ),
                               );
                             },
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
                             child: Container(
                               width: 44,
                               height: 44,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: borderColor, width: 1.2),
-                              ),
+                              decoration: AppColors.neumorphicDecoration(borderRadius: 10),
                               child: const Icon(Icons.add, color: primaryDark, size: 20),
                             ),
                           ),
@@ -766,6 +734,17 @@ class _BookDriverChooseLocationScreenState
                               );
                               return;
                             }
+                            if (!_hasPickupSelected || !_hasDropoffSelected) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Please select pickup and drop-off from the suggestions or use GPS.',
+                                  ),
+                                  backgroundColor: AppColors.darkBackground,
+                                ),
+                              );
+                              return;
+                            }
                             Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -788,7 +767,7 @@ class _BookDriverChooseLocationScreenState
                             backgroundColor: AppColors.brandPrimary,
                             elevation: 2,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
                           child: const Text(
@@ -821,9 +800,9 @@ class _BookDriverChooseLocationScreenState
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.frostedFieldFill,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.84), width: 1.1),
+        color: const Color(0xFFE9EEEC),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.8), width: 1.0),
       ),
       child: TextField(
         controller: controller,
@@ -877,18 +856,7 @@ class _BookDriverChooseLocationScreenState
     return Container(
       margin: const EdgeInsets.only(top: 6),
       constraints: const BoxConstraints(maxHeight: 180),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: AppColors.neumorphicDecoration(borderRadius: 10),
       child: ListView.separated(
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: 6),
@@ -943,14 +911,26 @@ class _BookDriverChooseLocationScreenState
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.secondarySurface : Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? primaryDark : borderColor,
-              width: 1.2,
-            ),
-          ),
+          decoration: isSelected
+              ? AppColors.neumorphicDecoration(borderRadius: 10).copyWith(
+                  border: Border.all(color: AppColors.brandContrast, width: 1.4),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppColors.brandPrimary.withValues(alpha: 0.24),
+                      const Color(0xFFF3F6F4),
+                    ],
+                  ),
+                )
+              : BoxDecoration(
+                  color: const Color(0xFFE9EEEC),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.8),
+                    width: 1.0,
+                  ),
+                ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../providers/challan_provider.dart';
-import 'ChallanSuccessScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'ChallanSuccessScreen.dart';
 
-class ChallanPaymentScreen extends ConsumerStatefulWidget {
+class ChallanPaymentScreen extends StatefulWidget {
   final int challanAmount;
   final String vehicleNumber;
   final String challanNo;
@@ -18,317 +17,192 @@ class ChallanPaymentScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<ChallanPaymentScreen> createState() => _ChallanPaymentScreenState();
+  State<ChallanPaymentScreen> createState() => _ChallanPaymentScreenState();
 }
 
-class _ChallanPaymentScreenState extends ConsumerState<ChallanPaymentScreen> {
+class _ChallanPaymentScreenState extends State<ChallanPaymentScreen> {
   String _selectedPaymentMethod = 'UPI';
+  final GlobalKey _breakdownKey = GlobalKey();
+
+  static const List<({String id, String subtitle, IconData icon})> _methods = [
+    (id: 'UPI', subtitle: 'GPay, PhonePe, Paytm, BHIM', icon: Icons.qr_code_scanner_rounded),
+    (id: 'Card', subtitle: 'Credit / Debit Card', icon: Icons.credit_card_rounded),
+    (id: 'Net Banking', subtitle: 'All major Indian banks', icon: Icons.account_balance_rounded),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    int convenienceFee = 20;
-    int totalAmount = widget.challanAmount + convenienceFee;
+    final totalAmount = widget.challanAmount;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Dark Green Header Background
-          Container(
-            height: 250,
-            decoration: const BoxDecoration(
-              color: AppColors.brandPrimary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(30),
-                bottomRight: Radius.circular(30),
-              ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            const UtilityAppBar(
+              title: 'Challan Payment',
+              badgeLabel: 'E-CHALLAN CHECKOUT',
             ),
-          ),
-          SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  // App Bar
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        CustomBackButton(),
-                        const Text(
-                          'Payment',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            color: AppColors.brandContrast,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        CircleAvatar(
-                          backgroundColor: Colors.white,
-                          radius: 20,
-                          child: const Icon(Icons.headset_mic_outlined, color: Colors.black, size: 20),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  // Subtitle
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'SECURE PAYMENT  •  OBPARK',
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          color: AppColors.brandContrast,
-                          fontSize: 10,
-                          letterSpacing: 1.2,
-                        ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Pressable(
+                      onTap: () => showAnchoredSupportMenu(
+                        context: context,
+                        anchorKey: _breakdownKey,
+                        title: 'Challan Summary',
+                        body: 'Vehicle: ${widget.vehicleNumber.toUpperCase()}',
+                        points: [
+                          'Challan No.: ${widget.challanNo}',
+                          'Challan Fine: ₹${widget.challanAmount}',
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                    ],
-                  ),
-                  const SizedBox(height: 30),
-                  
-                  // Main Card
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 20),
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Payment Summary',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        
-                        // Summary Details
-                        Row(
+                      child: Container(
+                        key: _breakdownKey,
+                        padding: const EdgeInsets.all(18),
+                        decoration:
+                            AppColors.neumorphicDecoration(borderRadius: 12),
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Challan Amount',
-                              style: TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                color: Colors.grey,
-                                fontSize: 14,
-                              ),
-                            ),
-                            Text(
-                              '₹${widget.challanAmount}',
-                              style: const TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Convenience Fee',
-                              style: TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                color: Colors.grey,
-                                fontSize: 14,
-                              ),
-                            ),
-                            Text(
-                              '₹$convenienceFee',
-                              style: const TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        const Divider(color: Colors.grey),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Total Amount',
-                              style: TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Challan ${widget.challanNo}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  const Text(
+                                    'Tap to view breakdown',
+                                    style: TextStyle(
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.brandContrast,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             Text(
                               '₹$totalAmount',
                               style: const TextStyle(
                                 fontFamily: 'HelveticaNeue',
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w900,
                                 color: AppColors.textPrimary,
                               ),
                             ),
                           ],
                         ),
-                        
-                        const SizedBox(height: 30),
-                        
-                        const Text(
-                          'Payment Method',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 15),
-                        
-                        // Payment Methods
-                        _buildPaymentMethodOption('UPI', Icons.account_balance_wallet),
-                        const SizedBox(height: 10),
-                        _buildPaymentMethodOption('Credit / Debit Card', Icons.credit_card),
-                        const SizedBox(height: 10),
-                        _buildPaymentMethodOption('Net Banking', Icons.account_balance),
-                        
-                        const SizedBox(height: 30),
-                        
-                        // Confirm Button
-                        SizedBox(
-                          width: double.infinity,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                              ),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: ElevatedButton(
-                              onPressed: () {
-                                // Mark as paid in provider
-                                ref.read(challanHistoryProvider.notifier).markAsPaid(widget.challanNo);
-                                
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Payment Successful!'),
-                                    backgroundColor: Colors.green,
-                                  ),
-                                );
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => ChallanSuccessScreen(
-                                      challanNo: widget.challanNo,
-                                      vehicleNumber: widget.vehicleNumber,
-                                      amountPaid: totalAmount,
-                                    ),
-                                  ),
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: Text(
-                                'Pay ₹$totalAmount',
-                                style: const TextStyle(
-                                  fontFamily: 'HelveticaNeue',
-                                  color: AppColors.brandContrast,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 30),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPaymentMethodOption(String method, IconData icon) {
-    bool isSelected = _selectedPaymentMethod == method;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedPaymentMethod = method;
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.secondarySurface : Colors.white,
-          border: Border.all(
-            color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
-            width: 1.5,
-          ),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? AppColors.brandPrimary : Colors.grey,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                method,
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  color: isSelected ? AppColors.brandPrimary : Colors.black87,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  fontSize: 14,
+                    const SizedBox(height: 22),
+                    const Text(
+                      'Select Payment Method',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ..._methods.map((m) {
+                      final selected = _selectedPaymentMethod == m.id;
+                      return Pressable(
+                        onTap: () =>
+                            setState(() => _selectedPaymentMethod = m.id),
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(14),
+                          decoration: selected
+                              ? AppColors.frostedDecoration(
+                                  selected: true, borderRadius: 12)
+                              : AppColors.neumorphicDecoration(
+                                  borderRadius: 12),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: AppColors.claymorphicDecoration(
+                                    borderRadius: 10),
+                                child: Icon(m.icon,
+                                    color: AppColors.brandContrast, size: 20),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      m.id,
+                                      style: const TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    Text(
+                                      m.subtitle,
+                                      style: const TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 11.5,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                selected
+                                    ? Icons.check_circle_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                                color: selected
+                                    ? AppColors.brandContrast
+                                    : AppColors.textSecondary,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
                 ),
               ),
             ),
-            if (isSelected)
-              const Icon(
-                Icons.check_circle,
-                color: AppColors.brandPrimary,
-              )
-            else
-              const Icon(
-                Icons.circle_outlined,
-                color: Colors.grey,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: UtilityPrimaryButton(
+                label: 'Confirm Payment (₹$totalAmount)',
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ChallanSuccessScreen(
+                        challanNo: widget.challanNo,
+                        vehicleNumber: widget.vehicleNumber,
+                        amountPaid: totalAmount,
+                      ),
+                    ),
+                  );
+                },
               ),
+            ),
           ],
         ),
       ),

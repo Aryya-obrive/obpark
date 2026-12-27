@@ -28,7 +28,7 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
   @override
   void initState() {
     super.initState();
-    _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) => _syncTrip());
+    _pollTimer = Timer.periodic(const Duration(seconds: 3), (_) => _syncTrip());
   }
 
   @override
@@ -253,7 +253,7 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
           onTap: () => _openTrip(trip),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: AppColors.frostedDecoration(borderRadius: 18),
+            decoration: AppColors.neumorphicDecoration(borderRadius: 12),
               child: Row(
                 children: [
                   (trip.driverPhotoUrl != null &&
@@ -335,9 +335,8 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
                       horizontal: 11,
                       vertical: 7,
                     ),
-                    decoration: BoxDecoration(
-                      gradient: AppColors.primaryBannerGradient,
-                      borderRadius: BorderRadius.circular(12),
+                    decoration: AppColors.skeuomorphicCtaDecoration(
+                      borderRadius: 10,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -345,7 +344,9 @@ class _ActiveDriverTripBannerState extends State<ActiveDriverTripBanner> {
                         Text(
                           trip.status.toUpperCase() == 'COMPLETED'
                               ? 'Rate'
-                              : 'Track',
+                              : (trip.status.toUpperCase() == 'PENDING'
+                                  ? 'Search'
+                                  : 'Track'),
                           style: const TextStyle(
                             fontFamily: 'HelveticaNeue',
                             fontSize: 11.5,

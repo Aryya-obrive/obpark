@@ -1,450 +1,364 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'FilteredEvStationsScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/models/EvStationModel.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'FilteredEvStationsScreen.dart';
 
 class EvFiltersScreen extends StatefulWidget {
-  const EvFiltersScreen({super.key});
+  final List<EvStationModel> initialStations;
+  final LatLng? centerLocation;
+
+  const EvFiltersScreen({
+    super.key,
+    this.initialStations = const [],
+    this.centerLocation,
+  });
 
   @override
   State<EvFiltersScreen> createState() => _EvFiltersScreenState();
 }
 
 class _EvFiltersScreenState extends State<EvFiltersScreen> {
-  // State for selections
+  final TextEditingController _queryController = TextEditingController();
   String? selectedQuickPlace;
   String? selectedConnectorType;
   String? selectedChargingSpeed;
-  String? selectedAvailability;
-  double priceRangeValue = 10; // Slider value up to 50
+  bool onlyOpenNow = false;
+
+  final GlobalKey _connectorKey = GlobalKey();
+  final GlobalKey _speedKey = GlobalKey();
+
+  static const List<({String name, IconData icon})> _quickPlaces = [
+    (name: 'Malls', icon: Icons.local_mall_outlined),
+    (name: 'Commercial', icon: Icons.business_outlined),
+    (name: 'Airports', icon: Icons.flight_takeoff_rounded),
+    (name: 'Hospitals', icon: Icons.local_hospital_outlined),
+    (name: 'Hotels', icon: Icons.hotel_outlined),
+    (name: 'Highways', icon: Icons.add_road_rounded),
+  ];
+
+  @override
+  void dispose() {
+    _queryController.dispose();
+    super.dispose();
+  }
 
   void _clearAll() {
     setState(() {
+      _queryController.clear();
       selectedQuickPlace = null;
       selectedConnectorType = null;
       selectedChargingSpeed = null;
-      selectedAvailability = null;
-      priceRangeValue = 10;
+      onlyOpenNow = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-      ),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: Column(
-        children: [
-          // Header section
-          Container(
-            decoration: const BoxDecoration(
-              color: AppColors.brandPrimary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(30),
-                bottomRight: Radius.circular(30),
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const UtilityAppBar(
+              title: 'Filter EV Stations',
+              badgeLabel: 'REAL-TIME FILTERS',
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration:
+                          AppColors.neumorphicDecoration(borderRadius: 10),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.search_rounded,
+                            size: 20,
+                            color: AppColors.textSecondary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              controller: _queryController,
+                              decoration: const InputDecoration(
+                                hintText: 'Filter by area, hub, or station...',
+                                hintStyle: TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 12.5,
+                                  color: AppColors.textSecondary,
+                                ),
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    const Text(
+                      'Quick Places',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        childAspectRatio: 1.25,
+                      ),
+                      itemCount: _quickPlaces.length,
+                      itemBuilder: (_, index) {
+                        final p = _quickPlaces[index];
+                        final selected = selectedQuickPlace == p.name;
+                        return Pressable(
+                          onTap: () => setState(() {
+                            selectedQuickPlace =
+                                selected ? null : p.name;
+                          }),
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: selected
+                                ? AppColors.frostedDecoration(
+                                    selected: true, borderRadius: 10)
+                                : AppColors.tactileTileDecoration(
+                                    borderRadius: 10),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(p.icon,
+                                    size: 22, color: AppColors.brandContrast),
+                                const SizedBox(height: 6),
+                                Text(
+                                  p.name,
+                                  style: const TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 22),
+                    const Text(
+                      'Charger Specifications',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration:
+                          AppColors.neumorphicDecoration(borderRadius: 12),
+                      child: Column(
+                        children: [
+                          _glassDropdownRow(
+                            keyRef: _connectorKey,
+                            title: 'Connector Type',
+                            value: selectedConnectorType ?? 'Any',
+                            options: const [
+                              'Any',
+                              'CCS 2',
+                              'Type 2',
+                              'CHAdeMO',
+                              'Tesla',
+                            ],
+                            onPicked: (v) => setState(
+                              () => selectedConnectorType =
+                                  v == 'Any' ? null : v,
+                            ),
+                          ),
+                          const Divider(color: AppColors.frostedDivider),
+                          _glassDropdownRow(
+                            keyRef: _speedKey,
+                            title: 'Charging Speed',
+                            value: selectedChargingSpeed ?? 'Any',
+                            options: const [
+                              'Any',
+                              'AC (3-22 kW)',
+                              'DC Fast (23-99 kW)',
+                              'Ultra Fast (100+ kW)',
+                            ],
+                            onPicked: (v) => setState(
+                              () => selectedChargingSpeed =
+                                  v == 'Any' ? null : v,
+                            ),
+                          ),
+                          const Divider(color: AppColors.frostedDivider),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Open Now Only',
+                                style: TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              Switch.adaptive(
+                                value: onlyOpenNow,
+                                onChanged: (v) =>
+                                    setState(() => onlyOpenNow = v),
+                                activeThumbColor: AppColors.brandContrast,
+                                activeTrackColor: AppColors.brandPrimary,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            child: SafeArea(
-              bottom: false,
-              child: Column(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Row(
                 children: [
-                  _buildAppBar(context),
-                  const SizedBox(height: 12),
-                  _buildSearchBar(),
-                  const SizedBox(height: 24),
+                  Expanded(
+                    child: Pressable(
+                      onTap: _clearAll,
+                      child: Container(
+                        height: 50,
+                        decoration:
+                            AppColors.neumorphicDecoration(borderRadius: 10),
+                        alignment: Alignment.center,
+                        child: const Text(
+                          'Reset',
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: UtilityPrimaryButton(
+                      label: 'Apply Filters',
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => FilteredEvStationsScreen(
+                              initialStations: widget.initialStations,
+                              centerLocation: widget.centerLocation,
+                              selectedQuickPlace: selectedQuickPlace,
+                              selectedConnectorType: selectedConnectorType,
+                              selectedChargingSpeed: selectedChargingSpeed,
+                              selectedAvailability:
+                                  onlyOpenNow ? 'Available Now' : null,
+                              searchKeyword: _queryController.text.trim(),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ],
               ),
-            ),
-          ),
-          
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Quick Places',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildQuickPlacesGrid(),
-                  
-                  const SizedBox(height: 30),
-                  const Text(
-                    'Filters',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  
-                  _buildFilterSection(
-                    title: 'Connector Type',
-                    options: ['CCS 2', 'CHAdeMO', 'Type 2'],
-                    selectedValue: selectedConnectorType,
-                    onSelect: (val) => setState(() => selectedConnectorType = val),
-                  ),
-                  
-                  const SizedBox(height: 20),
-                  _buildFilterSection(
-                    title: 'Charging Speed',
-                    options: ['AC (3-22 kW)', 'DC Fast (23-99 kW)', 'Ultra Fast (100+ kW)'],
-                    selectedValue: selectedChargingSpeed,
-                    onSelect: (val) => setState(() => selectedChargingSpeed = val),
-                  ),
-                  
-                  const SizedBox(height: 20),
-                  _buildFilterSection(
-                    title: 'Availability',
-                    options: ['Available Now', 'Bookable'],
-                    selectedValue: selectedAvailability,
-                    onSelect: (val) => setState(() => selectedAvailability = val),
-                  ),
-                  
-                  const SizedBox(height: 24),
-                  const Text(
-                    'Price Range (per kWh)',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildPriceSlider(),
-                  
-                  const SizedBox(height: 40),
-                ],
-              ),
-            ),
-          ),
-          
-          // Bottom Buttons
-          _buildBottomActions(context),
-        ],
-      ),
-    ),
-    );
-  }
-
-  Widget _buildAppBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          CustomBackButton(),
-          const Text(
-            'Search & Filters',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.brandContrast,
-            ),
-          ),
-          const Icon(Icons.notifications_none, color: AppColors.brandContrast, size: 28),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSearchBar() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Container(
-        height: 50,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(25),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
             ),
           ],
         ),
-        child: const TextField(
-          style: TextStyle(fontSize: 12, color: Colors.black87),
-          textAlignVertical: TextAlignVertical.center,
-          decoration: InputDecoration(
-            hintText: 'Search location, mall, office, airport...',
-            hintStyle: TextStyle(color: Colors.grey, fontSize: 12),
-            prefixIcon: Padding(
-              padding: EdgeInsets.only(top: 4.0),
-              child: Icon(Icons.search, color: Colors.grey, size: 20),
-            ),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            disabledBorder: InputBorder.none,
-            filled: false,
-            contentPadding: EdgeInsets.symmetric(horizontal: 16),
-          ),
-        ),
       ),
     );
   }
 
-  Widget _buildQuickPlacesGrid() {
-    final places = [
-      {'icon': Icons.storefront, 'label': 'Malls'},
-      {'icon': Icons.business, 'label': 'Corporate Offices'},
-      {'icon': Icons.flight_takeoff, 'label': 'Airports'},
-      {'icon': Icons.local_hospital, 'label': 'Hospitals'},
-      {'icon': Icons.hotel, 'label': 'Hotels'},
-      {'icon': Icons.more_horiz, 'label': 'More'},
-    ];
-
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      children: places.map((place) {
-        final isSelected = selectedQuickPlace == place['label'];
-        return GestureDetector(
-          onTap: () {
-            setState(() {
-              selectedQuickPlace = isSelected ? null : place['label'] as String;
-            });
-          },
-          child: Container(
-            width: (MediaQuery.of(context).size.width - 64) / 3, // 3 columns
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            decoration: BoxDecoration(
-              color: isSelected ? AppColors.secondarySurface : Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isSelected ? AppColors.brandPrimary : Colors.grey.shade200,
-              ),
-            ),
-            child: Column(
-              children: [
-                Icon(
-                  place['icon'] as IconData,
-                  color: AppColors.brandPrimary,
-                  size: 24,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  place['label'] as String,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? AppColors.brandPrimary : Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-
-  Widget _buildFilterSection({
+  Widget _glassDropdownRow({
+    required GlobalKey keyRef,
     required String title,
+    required String value,
     required List<String> options,
-    required String? selectedValue,
-    required Function(String) onSelect,
+    required ValueChanged<String> onPicked,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: options.map((option) {
-            final isSelected = selectedValue == option;
-            return GestureDetector(
-              onTap: () => onSelect(isSelected ? '' : option), // Empty string if deselecting
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isSelected ? AppColors.secondarySurface : Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
-                  ),
-                ),
-                child: Text(
-                  option,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? AppColors.brandPrimary : Colors.black87,
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPriceSlider() {
-    return Column(
-      children: [
-        SliderTheme(
-          data: SliderThemeData(
-            trackHeight: 4,
-            activeTrackColor: AppColors.brandPrimary,
-            inactiveTrackColor: AppColors.secondarySurface,
-            thumbColor: Colors.white,
-            overlayColor: AppColors.brandPrimary.withValues(alpha: 0.2),
-            valueIndicatorColor: AppColors.brandPrimary,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10, elevation: 4),
-          ),
-          child: Slider(
-            value: priceRangeValue,
-            min: 10,
-            max: 50,
-            divisions: 8, // Gap of 5 (40 / 5 = 8)
-            label: '₹${priceRangeValue.toInt()}', // Show current price
-            onChanged: (value) {
-              setState(() {
-                priceRangeValue = value;
-              });
-            },
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                '₹10',
-                style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-              ),
-              Text(
-                'Current: ₹${priceRangeValue.toInt()}',
-                style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-              ),
-              const Text(
-                '₹50+',
-                style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBottomActions(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Colors.grey.shade200)),
-      ),
-      child: SafeArea(
-        top: false,
+    return Pressable(
+      onTap: () async {
+        final chosen = await showAnchoredOptionMenu<String>(
+          context: context,
+          anchorKey: keyRef,
+          title: title,
+          selectedValue: value,
+          options: options
+              .map((o) => (value: o, label: o, subtitle: null, icon: null))
+              .toList(),
+        );
+        if (chosen != null) onPicked(chosen);
+      },
+      child: Padding(
+        key: keyRef,
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-          Expanded(
-            child: SizedBox(
-              height: 50,
-              child: OutlinedButton(
-                onPressed: _clearAll,
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: Colors.grey.shade300),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                child: const Text(
-                  'Clear All',
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
+            Text(
+              title,
+              style: const TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
               ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: SizedBox(
-              height: 50,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: ElevatedButton(
-                  onPressed: () {
-                    // Apply filters and go to results screen
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => FilteredEvStationsScreen(
-                          selectedQuickPlace: selectedQuickPlace,
-                          selectedConnectorType: selectedConnectorType,
-                          selectedChargingSpeed: selectedChargingSpeed,
-                          selectedAvailability: selectedAvailability,
-                          priceRangeValue: priceRangeValue,
-                        ),
-                      ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Text(
-                    'Apply Filters',
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.secondarySurface,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    value,
+                    style: const TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.brandContrast,
                     ),
                   ),
-                ),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 16,
+                    color: AppColors.brandContrast,
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }

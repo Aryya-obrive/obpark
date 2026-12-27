@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'BookingDurationScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class FloorLayout {
   final List<String?> leftBlock;
@@ -17,13 +20,21 @@ class FloorLayout {
 }
 
 class ParkingLotScreen extends StatefulWidget {
-  const ParkingLotScreen({super.key});
+  final String parkingName;
+  final int ratePerHour;
+
+  const ParkingLotScreen({
+    super.key,
+    this.parkingName = 'Phoenix Marketcity',
+    this.ratePerHour = 50,
+  });
 
   @override
   State<ParkingLotScreen> createState() => _ParkingLotScreenState();
 }
 
 class _ParkingLotScreenState extends State<ParkingLotScreen> {
+  final GlobalKey _floorBtnKey = GlobalKey();
   String _selectedFloor = 'Ground';
   final List<String> _floors = [
     'Ground',
@@ -65,10 +76,25 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
   FloorLayout get _currentLayout => _floorLayouts[_selectedFloor] ?? _floorLayouts['Ground']!;
 
   Future<void> _selectTimeRange(BuildContext context) async {
+    Widget themedPicker(BuildContext ctx, Widget? child) {
+      return Theme(
+        data: Theme.of(ctx).copyWith(
+          colorScheme: const ColorScheme.light(
+            primary: AppColors.textPrimary,
+            onPrimary: Colors.white,
+            secondary: AppColors.brandPrimary,
+            onSurface: AppColors.textPrimary,
+          ),
+        ),
+        child: child!,
+      );
+    }
+
     final TimeOfDay? startTime = await showTimePicker(
       context: context,
       initialTime: const TimeOfDay(hour: 10, minute: 0),
       helpText: 'Select Start Time',
+      builder: themedPicker,
     );
     if (startTime == null) return;
 
@@ -76,8 +102,9 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
 
     final TimeOfDay? endTime = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(hour: startTime.hour + 4, minute: startTime.minute),
+      initialTime: TimeOfDay(hour: (startTime.hour + 4) % 24, minute: startTime.minute),
       helpText: 'Select End Time',
+      builder: themedPicker,
     );
     if (endTime == null) return;
 
@@ -88,31 +115,121 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
     });
   }
 
+  void _showFloorDropdown() {
+    showAnchoredGlassMenu(
+      context: context,
+      anchorKey: _floorBtnKey,
+      minWidth: 190,
+      maxHeight: 260,
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                child: Text(
+                  'Select Floor',
+                  style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              ..._floors.map((floor) {
+                final isSelected = _selectedFloor == floor;
+                return InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () {
+                    setState(() {
+                      _selectedFloor = floor;
+                      _selectedSpot = null;
+                    });
+                    Navigator.pop(ctx);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.brandPrimary.withValues(alpha: 0.25)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            floor,
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13.5,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        if (isSelected)
+                          const Icon(
+                            Icons.check_circle,
+                            size: 16,
+                            color: AppColors.brandContrast,
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final layout = _currentLayout;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
-              onPressed: () => Navigator.pop(context),
+        leading: const CustomBackButton(),
+        title: Column(
+          children: [
+            const Text(
+              'Parking Lot',
+              style: TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textPrimary,
+              ),
             ),
-        ),
-        title: const Text(
-          'Parking Lot',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: AppColors.textPrimary,
-          ),
+            Text(
+              widget.parkingName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
         ),
       ),
       body: Column(
@@ -123,66 +240,98 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
             child: Row(
               children: [
                 Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: _selectedFloor,
-                        icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-                        isExpanded: true,
-                        style: const TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 14,
-                          color: AppColors.textPrimary,
-                        ),
-                        items: _floors.map((String floor) {
-                          return DropdownMenuItem<String>(
-                            value: floor,
-                            child: Text(floor),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              _selectedFloor = value;
-                              _selectedSpot = null; // Reset spot selection on floor change
-                            });
-                          }
-                        },
+                  child: Pressable(
+                    onTap: _showFloorDropdown,
+                    child: Container(
+                      key: _floorBtnKey,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
+                      decoration: AppColors.neumorphicDecoration(borderRadius: 10),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            _selectedFloor,
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: AppColors.brandContrast,
+                            size: 20,
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: GestureDetector(
+                  child: Pressable(
                     onTap: () => _selectTimeRange(context),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
                       ),
+                      decoration: AppColors.neumorphicDecoration(borderRadius: 10),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            _selectedTimeRange,
-                            style: const TextStyle(
-                              fontFamily: 'HelveticaNeue',
-                              fontSize: 13,
-                              color: AppColors.textPrimary,
+                          Flexible(
+                            child: Text(
+                              _selectedTimeRange,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
-                          const Icon(Icons.access_time_filled, size: 16, color: Colors.grey),
+                          const Icon(
+                            Icons.access_time_filled,
+                            size: 16,
+                            color: AppColors.brandContrast,
+                          ),
                         ],
                       ),
                     ),
                   ),
+                ),
+              ],
+            ),
+          ),
+
+          // Compact Bay Status Legend
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildLegendItem(
+                  color: Colors.white,
+                  borderColor: AppColors.border,
+                  label: 'Available',
+                ),
+                const SizedBox(width: 18),
+                _buildLegendItem(
+                  color: AppColors.brandPrimary,
+                  borderColor: AppColors.brandContrast,
+                  label: 'Selected',
+                ),
+                const SizedBox(width: 18),
+                _buildLegendItem(
+                  color: const Color(0xFFD5DEDB),
+                  borderColor: AppColors.textSecondary,
+                  label: 'Occupied',
                 ),
               ],
             ),
@@ -197,12 +346,13 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
                   // LEFT BLOCK: label col + car col
                   Expanded(
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: List.generate(
                         layout.leftBlock.length,
-                        (i) => _buildLeftPair(
-                          id: layout.leftBlock[i],
-                          carAsset: 'assets/images/Car1-3.png',
+                        (i) => Expanded(
+                          child: _buildLeftPair(
+                            id: layout.leftBlock[i],
+                            carAsset: 'assets/images/Car1-3.png',
+                          ),
                         ),
                       ),
                     ),
@@ -211,12 +361,13 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
                   // CENTER LEFT: car col + label col (mirrored)
                   Expanded(
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: List.generate(
                         layout.centerLeft.length,
-                        (i) => _buildRightPair(
-                          id: layout.centerLeft[i],
-                          carAsset: 'assets/images/Car2-4.png',
+                        (i) => Expanded(
+                          child: _buildRightPair(
+                            id: layout.centerLeft[i],
+                            carAsset: 'assets/images/Car2-4.png',
+                          ),
                         ),
                       ),
                     ),
@@ -228,12 +379,13 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
                   // CENTER RIGHT: label col + car col
                   Expanded(
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: List.generate(
                         layout.rightBlock.length,
-                        (i) => _buildLeftPair(
-                          id: layout.rightBlock[i],
-                          carAsset: 'assets/images/Car1-3.png',
+                        (i) => Expanded(
+                          child: _buildLeftPair(
+                            id: layout.rightBlock[i],
+                            carAsset: 'assets/images/Car1-3.png',
+                          ),
                         ),
                       ),
                     ),
@@ -242,12 +394,13 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
                   // FAR RIGHT: car col + label col (mirrored)
                   Expanded(
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: List.generate(
                         layout.farRight.length,
-                        (i) => _buildRightPair(
-                          id: layout.farRight[i],
-                          carAsset: 'assets/images/Car2-4.png',
+                        (i) => Expanded(
+                          child: _buildRightPair(
+                            id: layout.farRight[i],
+                            carAsset: 'assets/images/Car2-4.png',
+                          ),
                         ),
                       ),
                     ),
@@ -266,23 +419,25 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
   Widget _buildLeftPair({required String? id, required String carAsset}) {
     final bool isEmpty = id != null;
     final bool isSelected = id != null && _selectedSpot == id;
-    const double angle = -0.7; // tilt left ~40°
+    const double angle = -0.7;
 
     return CustomPaint(
       painter: SlotBorderPainter(isLeft: true),
       child: SizedBox(
-        height: 85,
         width: double.infinity,
         child: Center(
-          child: isEmpty
-              ? GestureDetector(
-                  onTap: () => setState(() => _selectedSpot = id),
-                  child: Transform.rotate(
-                    angle: angle,
-                    child: _buildLabel(id, isSelected),
-                  ),
-                )
-              : _buildCarImage(carAsset),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: isEmpty
+                ? GestureDetector(
+                    onTap: () => setState(() => _selectedSpot = id),
+                    child: Transform.rotate(
+                      angle: angle,
+                      child: _buildLabel(id, isSelected),
+                    ),
+                  )
+                : _buildCarImage(carAsset),
+          ),
         ),
       ),
     );
@@ -292,65 +447,25 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
   Widget _buildRightPair({required String? id, required String carAsset}) {
     final bool isEmpty = id != null;
     final bool isSelected = id != null && _selectedSpot == id;
-    const double angle = 0.7; // tilt right ~40°
+    const double angle = 0.7;
 
     return CustomPaint(
       painter: SlotBorderPainter(isLeft: false),
       child: SizedBox(
-        height: 85,
         width: double.infinity,
         child: Center(
-          child: isEmpty
-              ? GestureDetector(
-                  onTap: () => setState(() => _selectedSpot = id),
-                  child: Transform.rotate(
-                    angle: angle,
-                    child: _buildLabel(id, isSelected),
-                  ),
-                )
-              : _buildCarImage(carAsset),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLabel(String id, bool isSelected) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      constraints: const BoxConstraints(minWidth: 44),
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 7),
-      decoration: BoxDecoration(
-        color: isSelected ? AppColors.brandPrimary : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.10),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: isEmpty
+                ? GestureDetector(
+                    onTap: () => setState(() => _selectedSpot = id),
+                    child: Transform.rotate(
+                      angle: angle,
+                      child: _buildLabel(id, isSelected),
+                    ),
+                  )
+                : _buildCarImage(carAsset),
           ),
-        ],
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (isSelected) ...[
-              const Icon(Icons.check_circle, color: AppColors.brandContrast, size: 10),
-              const SizedBox(width: 3),
-            ],
-            Text(
-              id,
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
-                color: isSelected ? AppColors.brandContrast : Colors.grey.shade600,
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -362,19 +477,97 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
       height: 75,
       child: Image.asset(
         asset,
-        fit: BoxFit.contain, // show full car, no cropping
+        fit: BoxFit.contain,
       ),
+    );
+  }
+
+  Widget _buildLabel(String id, bool isSelected) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      constraints: const BoxConstraints(minWidth: 46),
+      height: 30,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: isSelected
+          ? AppColors.skeuomorphicCtaDecoration(borderRadius: 10)
+          : AppColors.neumorphicDecoration(borderRadius: 10),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (isSelected) ...[
+              const Icon(Icons.check_circle, color: AppColors.brandContrast, size: 11),
+              const SizedBox(width: 3),
+            ],
+            Text(
+              id,
+              style: TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: isSelected
+                    ? AppColors.brandContrast
+                    : AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLegendItem({
+    required Color color,
+    required Color borderColor,
+    required String label,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 11,
+          height: 11,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(color: borderColor, width: 1),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'HelveticaNeue',
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildBottomBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Colors.grey.shade200)),
+        color: AppColors.background,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+        border: Border(
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.4),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.textPrimary.withValues(alpha: 0.08),
+            blurRadius: 14,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
       child: SafeArea(
+        top: false,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -382,12 +575,15 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Total Price',
-                  style: TextStyle(
+                Text(
+                  _selectedSpot != null
+                      ? 'Selected Spot $_selectedSpot'
+                      : 'Select an Available Spot',
+                  style: const TextStyle(
                     fontFamily: 'HelveticaNeue',
-                    fontSize: 13,
-                    color: Colors.grey,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -395,7 +591,7 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      _selectedSpot != null ? '₹50' : '₹0',
+                      _selectedSpot != null ? '₹${widget.ratePerHour}' : '₹0',
                       style: const TextStyle(
                         fontFamily: 'HelveticaNeue',
                         fontSize: 22,
@@ -403,84 +599,82 @@ class _ParkingLotScreenState extends State<ParkingLotScreen> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const Text(
-                      ' / 4 hours',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 3),
+                      child: Text(
+                        ' / hour',
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ],
             ),
-            Container(
-              decoration: BoxDecoration(
-                gradient: _selectedSpot != null
-                    ? const LinearGradient(
-                        colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      )
-                    : null,
-                color: _selectedSpot == null ? Colors.grey.shade300 : null,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: ElevatedButton(
-                onPressed: _selectedSpot != null
-                    ? () {
-                        final now = DateTime.now();
-                        final months = [
-                          'Jan',
-                          'Feb',
-                          'Mar',
-                          'Apr',
-                          'May',
-                          'Jun',
-                          'Jul',
-                          'Aug',
-                          'Sep',
-                          'Oct',
-                          'Nov',
-                          'Dec'
-                        ];
-                        final dateStr =
-                            '${now.day}, ${months[now.month - 1]} ${now.year}';
+            Pressable(
+              enabled: _selectedSpot != null,
+              onTap: _selectedSpot != null
+                  ? () {
+                      final now = DateTime.now();
+                      final months = [
+                        'Jan',
+                        'Feb',
+                        'Mar',
+                        'Apr',
+                        'May',
+                        'Jun',
+                        'Jul',
+                        'Aug',
+                        'Sep',
+                        'Oct',
+                        'Nov',
+                        'Dec'
+                      ];
+                      final dateStr =
+                          '${now.day}, ${months[now.month - 1]} ${now.year}';
 
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => BookingDurationScreen(
-                              selectedSpot: _selectedSpot ?? 'G1',
-                              floorLocation: _selectedFloor,
-                              startTime: _selectedTimeRange,
-                              currentDate: dateStr,
-                            ),
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => BookingDurationScreen(
+                            selectedSpot: _selectedSpot ?? 'G1',
+                            floorLocation: _selectedFloor,
+                            startTime: _selectedTimeRange,
+                            currentDate: dateStr,
+                            parkingName: widget.parkingName,
+                            ratePerHour: widget.ratePerHour,
                           ),
-                        );
-                      }
-                    : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 14,
-                  ),
+                        ),
+                      );
+                    }
+                  : null,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 14,
                 ),
-                child: const Text(
+                decoration: _selectedSpot != null
+                    ? AppColors.skeuomorphicCtaDecoration(borderRadius: 10)
+                    : BoxDecoration(
+                        color: const Color(0xFFE3E8E6),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.7),
+                        ),
+                      ),
+                child: Text(
                   'Book Slot',
                   style: TextStyle(
                     fontFamily: 'HelveticaNeue',
-                    fontSize: 16,
+                    fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.brandContrast,
+                    color: _selectedSpot != null
+                        ? AppColors.brandContrast
+                        : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -501,7 +695,7 @@ class SlotBorderPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.grey.shade300
+      ..color = AppColors.border.withValues(alpha: 0.45)
       ..strokeWidth = 1.0
       ..style = PaintingStyle.stroke;
 

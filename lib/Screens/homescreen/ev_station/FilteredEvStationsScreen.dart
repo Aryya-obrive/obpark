@@ -1,388 +1,311 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
-import '../../../models/EvStationModel.dart';
-import 'EvStationDetailsScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/models/EvStationModel.dart';
+import 'package:ob_park/services/google_maps_service.dart';
+import 'package:ob_park/widgets/obpark_loader.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'EvStationDetailsScreen.dart';
 
 class FilteredEvStationsScreen extends StatefulWidget {
+  final List<EvStationModel> initialStations;
+  final LatLng? centerLocation;
   final String? selectedQuickPlace;
   final String? selectedConnectorType;
   final String? selectedChargingSpeed;
   final String? selectedAvailability;
-  final double priceRangeValue;
+  final String? searchKeyword;
 
   const FilteredEvStationsScreen({
     super.key,
+    this.initialStations = const [],
+    this.centerLocation,
     this.selectedQuickPlace,
     this.selectedConnectorType,
     this.selectedChargingSpeed,
     this.selectedAvailability,
-    required this.priceRangeValue,
+    this.searchKeyword,
   });
 
   @override
-  State<FilteredEvStationsScreen> createState() => _FilteredEvStationsScreenState();
+  State<FilteredEvStationsScreen> createState() =>
+      _FilteredEvStationsScreenState();
 }
 
 class _FilteredEvStationsScreenState extends State<FilteredEvStationsScreen> {
+  late final GoogleMapsService _mapsService;
   List<EvStationModel> _allStations = [];
-  List<EvStationModel> _filteredStations = [];
-  String _currentSort = 'Distance'; // Distance, Rating, Price
+  bool _isLoading = false;
+  String _currentSort = 'Distance';
+  final GlobalKey _sortKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
-    _allStations = getRealEvStations();
-    _applyFilters();
-    _fetchLocationAndRefresh();
+    final envKey = dotenv.isInitialized
+        ? (dotenv.maybeGet('MAPS_API_KEY')?.trim() ?? '')
+        : '';
+    _mapsService = GoogleMapsService(
+      envKey.isNotEmpty ? envKey : const String.fromEnvironment('MAPS_API_KEY'),
+    );
+    if (widget.initialStations.isNotEmpty &&
+        (widget.selectedQuickPlace == null ||
+            widget.selectedQuickPlace!.isEmpty) &&
+        (widget.searchKeyword == null || widget.searchKeyword!.isEmpty)) {
+      _allStations = List<EvStationModel>.from(widget.initialStations);
+    } else {
+      _fetchFilteredLive();
+    }
   }
 
-  void _fetchLocationAndRefresh() async {
+  Future<void> _fetchFilteredLive() async {
+    setState(() => _isLoading = true);
+    LatLng target = widget.centerLocation ?? const LatLng(12.9716, 77.5946);
     try {
-      final perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.whileInUse || perm == LocationPermission.always) {
-        final pos = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
-        );
-        if (mounted) {
-          setState(() {
-            _allStations = getRealEvStations(userLat: pos.latitude, userLng: pos.longitude);
-            _applyFilters();
-          });
+      if (widget.centerLocation == null) {
+        final perm = await Geolocator.checkPermission();
+        if (perm == LocationPermission.whileInUse ||
+            perm == LocationPermission.always) {
+          final pos = await Geolocator.getCurrentPosition(
+            locationSettings:
+                const LocationSettings(accuracy: LocationAccuracy.high),
+          );
+          target = LatLng(pos.latitude, pos.longitude);
         }
       }
     } catch (_) {}
+
+    final kw = [
+      if (widget.searchKeyword != null && widget.searchKeyword!.isNotEmpty)
+        widget.searchKeyword!,
+      if (widget.selectedQuickPlace != null &&
+          widget.selectedQuickPlace!.isNotEmpty)
+        widget.selectedQuickPlace!,
+    ].join(' ').trim();
+
+    final places = await _mapsService.searchEvStations(
+      location: target,
+      radius: 15000,
+      keyword: kw.isEmpty ? null : kw,
+    );
+    if (!mounted) return;
+    setState(() {
+      _allStations = places
+          .map(
+            (p) => EvStationModel.fromNearbyPlace(
+              p,
+              userLat: target.latitude,
+              userLng: target.longitude,
+              quickPlaceType: widget.selectedQuickPlace ?? 'All',
+            ),
+          )
+          .toList();
+      _isLoading = false;
+    });
   }
 
-  void _applyFilters() {
-    _filteredStations = _allStations.where((station) {
-      // Filter by Quick Place
-      if (widget.selectedQuickPlace != null) {
-        final selected = widget.selectedQuickPlace!.toLowerCase();
-        final stationPlace = station.quickPlaceType.toLowerCase();
-        final isCommercialMatch = (selected.contains('corporate') || selected.contains('commercial')) &&
-            (stationPlace.contains('corporate') || stationPlace.contains('commercial'));
-        if (!isCommercialMatch && selected != stationPlace) {
-          return false;
-        }
-      }
-      // Filter by Connector Type
-      if (widget.selectedConnectorType != null && !station.connectorTypes.contains(widget.selectedConnectorType)) {
+  List<EvStationModel> get _filteredStations {
+    final list = _allStations.where((station) {
+      if (widget.selectedConnectorType != null &&
+          station.connectorTypes.isNotEmpty &&
+          !station.connectorTypes.contains(widget.selectedConnectorType)) {
         return false;
       }
-      // Filter by Charging Speed
-      if (widget.selectedChargingSpeed != null && station.chargingSpeed != widget.selectedChargingSpeed) {
+      if (widget.selectedChargingSpeed != null &&
+          station.chargingSpeed != widget.selectedChargingSpeed) {
         return false;
       }
-      // Filter by Availability
-      if (widget.selectedAvailability != null && station.availability != widget.selectedAvailability) {
-        return false;
-      }
-      // Filter by Price Range
-      if (widget.priceRangeValue > 0 && station.pricePerKwh > widget.priceRangeValue) {
+      if (widget.selectedAvailability == 'Available Now' && !station.isOpen) {
         return false;
       }
       return true;
     }).toList();
 
-    _sortStations();
-  }
-
-  void _sortStations() {
-    setState(() {
-      if (_currentSort == 'Distance') {
-        _filteredStations.sort((a, b) => a.distance.compareTo(b.distance));
-      } else if (_currentSort == 'Rating') {
-        _filteredStations.sort((a, b) => b.rating.compareTo(a.rating)); // Highest rating first
-      } else if (_currentSort == 'Price') {
-        _filteredStations.sort((a, b) => a.pricePerKwh.compareTo(b.pricePerKwh)); // Lowest price first
-      }
-    });
+    if (_currentSort == 'Distance') {
+      list.sort((a, b) => a.distance.compareTo(b.distance));
+    } else if (_currentSort == 'Rating') {
+      list.sort((a, b) => b.rating.compareTo(a.rating));
+    } else if (_currentSort == 'Power') {
+      list.sort((a, b) => (b.maxPowerKw ?? 0).compareTo(a.maxPowerKw ?? 0));
+    }
+    return list;
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-      ),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-      body: Column(
-        children: [
-          _buildTopBar(context),
-          Expanded(
-            child: _filteredStations.isEmpty
-                ? const Center(
-                    child: Text(
-                      'No stations found matching your criteria.',
-                      style: TextStyle(color: Colors.grey, fontSize: 16),
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.only(top: 10, bottom: 30),
-                    itemCount: _filteredStations.length,
-                    itemBuilder: (context, index) {
-                      final station = _filteredStations[index];
-                      return _buildStationCard(station);
-                    },
-                  ),
-          ),
-        ],
-      ),
-    ),
-    );
-  }
-
-  Widget _buildTopBar(BuildContext context) {
-    return Container(
-      color: AppColors.brandPrimary,
-      child: SafeArea(
-        bottom: false,
+    final stations = _filteredStations;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  CustomBackButton(),
-                  const Text(
-                    'EV Stations Near You',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.brandContrast,
-                    ),
+            UtilityAppBar(
+              title: 'Filtered EV Stations',
+              trailingWidget: Pressable(
+                onTap: () async {
+                  final chosen = await showAnchoredOptionMenu<String>(
+                    context: context,
+                    anchorKey: _sortKey,
+                    title: 'Sort EV Stations',
+                    selectedValue: _currentSort,
+                    options: const [
+                      (
+                        value: 'Distance',
+                        label: 'Nearest First',
+                        subtitle: null,
+                        icon: Icons.near_me_outlined
+                      ),
+                      (
+                        value: 'Rating',
+                        label: 'Highest Rated',
+                        subtitle: null,
+                        icon: Icons.star_outline_rounded
+                      ),
+                      (
+                        value: 'Power',
+                        label: 'Fastest Charger (kW)',
+                        subtitle: null,
+                        icon: Icons.bolt_rounded
+                      ),
+                    ],
+                  );
+                  if (chosen != null) setState(() => _currentSort = chosen);
+                },
+                child: Container(
+                  key: _sortKey,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 10),
+                  child: Row(
+                    children: [
+                      Text(
+                        _currentSort,
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.brandContrast,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 16,
+                        color: AppColors.brandContrast,
+                      ),
+                    ],
                   ),
-                  const Icon(Icons.notifications_none, color: AppColors.brandContrast, size: 28),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(24),
-                  topRight: Radius.circular(24),
                 ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    '${_filteredStations.length} stations found',
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  Container(
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.grey.shade300),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: _currentSort,
-                        icon: const Icon(Icons.keyboard_arrow_down, size: 18, color: AppColors.brandContrast),
-                        elevation: 4,
-                        dropdownColor: Colors.white,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary, 
-                          fontSize: 13, 
-                          fontWeight: FontWeight.w600
+            ),
+            Expanded(
+              child: _isLoading
+                  ? const Center(child: ObparkLoader(size: 36))
+                  : stations.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Center(
+                            child: UtilityEmptyStateCard(
+                              icon: Icons.ev_station_outlined,
+                              title: 'No Matching EV Stations',
+                              message:
+                                  'No real EV charging stations matched all selected filters.',
+                              actionLabel: 'Refresh Results',
+                              onAction: _fetchFilteredLive,
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: stations.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (_, index) {
+                            final s = stations[index];
+                            return Pressable(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        EvStationDetailsScreen(station: s),
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(15),
+                                decoration: AppColors.neumorphicDecoration(
+                                    borderRadius: 12),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 46,
+                                      height: 46,
+                                      decoration:
+                                          AppColors.claymorphicDecoration(
+                                              borderRadius: 10),
+                                      child: const Icon(
+                                        Icons.ev_station_rounded,
+                                        color: AppColors.brandContrast,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            s.name,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 14.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 3),
+                                          Text(
+                                            s.address,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 12,
+                                              color: AppColors.textSecondary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '${s.distance} km • ${s.powerSummaryLabel}',
+                                            style: const TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.brandContrast,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const Icon(
+                                      Icons.chevron_right_rounded,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
                         ),
-                        onChanged: (String? newValue) {
-                          if (newValue != null) {
-                            _currentSort = newValue;
-                            _sortStations();
-                          }
-                        },
-                        items: <String>['Distance', 'Rating', 'Price']
-                            .map<DropdownMenuItem<String>>((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Text('Sort by: $value'),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildStationCard(EvStationModel station) {
-    // Parse charging speed for badge display
-    String speedBadge = station.chargingSpeed.contains('DC') ? 'DC Fast' : (station.chargingSpeed.contains('Ultra') ? 'Ultra Fast' : 'AC');
-
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => EvStationDetailsScreen(station: station),
-          ),
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      station.name,
-                      style: const TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      station.address,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Icon(Icons.star, size: 14, color: Color(0xFFFFA000)), // Amber star
-                        const SizedBox(width: 4),
-                        Text(
-                          station.rating.toString(),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '${station.distance} km',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    '${station.availableSlots}/${station.totalSlots} available',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: station.availableSlots > 0 ? AppColors.brandPrimary : Colors.red,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.secondarySurface,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      speedBadge.split(' ')[0], // e.g. "DC"
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    if (speedBadge.split(' ').length > 1) ...[
-                      const SizedBox(width: 4),
-                      Text(
-                        speedBadge.split(' ').sublist(1).join(' '), // e.g. "Fast"
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ],
-                    const Icon(
-                      Icons.ev_station,
-                      color: AppColors.brandPrimary,
-                      size: 20,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '₹${station.pricePerKwh.toInt()}/kWh',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black54,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
       ),
     );
   }

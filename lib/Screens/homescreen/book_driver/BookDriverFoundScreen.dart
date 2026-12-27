@@ -67,6 +67,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
   static const Color accentGreen = AppColors.secondarySurface;
   static const Color borderColor = AppColors.border;
 
+  final GlobalKey _fareDetailsKey = GlobalKey();
   final DriverBookingService _bookingService = DriverBookingService();
   final DriverTrackingService _trackingService = DriverTrackingService();
   final ApiClient _apiClient = ApiClient();
@@ -212,30 +213,17 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
     }
   }
 
-  String get _vehicleModelText {
-    switch (widget.driverPreference.id) {
-      case 'suv':
-        return 'White • Hyundai Creta';
-      case 'luxury':
-        return 'Black • Mercedes C-Class';
-      case 'hourly':
-        return 'Silver • Maruti Ertiga';
-      case 'sedan':
-      default:
-        return 'White • Honda City';
-    }
-  }
+  String get _vehicleModelText => widget.driverPreference.title;
 
   void _showFareDetailsSheet() {
-    showLiquidGlassBottomSheet(
+    showAnchoredGlassMenu(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      anchorKey: _fareDetailsKey,
+      minWidth: 280,
+      maxHeight: 280,
       builder: (context) {
         return Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(18),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,26 +235,25 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                     'Fare Breakdown',
                     style: TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
                       color: primaryDark,
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close, color: primaryDark),
-                    onPressed: () => Navigator.pop(context),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: const Icon(Icons.close, color: primaryDark, size: 18),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               _buildFareRow('Base Driver Rate (${widget.driverPreference.title})', widget.driverPreference.priceText),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               _buildFareRow('Platform Service Fee', '₹30'),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               _buildFareRow('Taxes & GST (18%)', 'Included'),
-              const Divider(height: 24, color: borderColor),
+              const Divider(height: 20, color: borderColor),
               _buildFareRow('Total Estimated Fare', widget.driverPreference.priceText, isTotal: true),
-              const SizedBox(height: 20),
             ],
           ),
         );
@@ -495,14 +482,17 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
               ),
             ),
 
-            // Sage Rounded Details Sheet
+            // Neumorphic Rounded Details Sheet
             Expanded(
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.background,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                  boxShadow: [
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  border: Border(
+                    top: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.5),
+                  ),
+                  boxShadow: const [
                     BoxShadow(
                       color: Colors.black12,
                       blurRadius: 16,
@@ -581,7 +571,9 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                               const Icon(Icons.star, color: primaryDark, size: 15),
                               const SizedBox(width: 3),
                               Text(
-                                (widget.driverRating ?? 4.8).toStringAsFixed(1),
+                                widget.driverRating != null
+                                    ? widget.driverRating!.toStringAsFixed(1)
+                                    : '—',
                                 style: const TextStyle(
                                   fontFamily: 'HelveticaNeue',
                                   fontSize: 14,
@@ -601,8 +593,8 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           decoration: BoxDecoration(
                             color: accentGreen,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: primaryDark.withValues(alpha: 0.25)),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: primaryDark.withValues(alpha: 0.2)),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -637,11 +629,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppColors.background,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: borderColor, width: 1.2),
-                        ),
+                        decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                         child: Column(
                           children: [
                             // Car Graphic / Icon
@@ -649,8 +637,8 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                               height: 80,
                               width: double.infinity,
                               decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
+                                color: const Color(0xFFE9EEEC),
+                                borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Center(
                                 child: Icon(
@@ -662,12 +650,14 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                             ),
                             const SizedBox(height: 12),
 
-                            // Vehicle Plate Number
-                            const Align(
+                            // Booking / Driver Reference
+                            Align(
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                'KA 05 AB 1234',
-                                style: TextStyle(
+                                widget.bookingId != null && widget.bookingId!.trim().isNotEmpty
+                                    ? 'Booking #${widget.bookingId!.trim().substring(0, widget.bookingId!.trim().length > 8 ? 8 : widget.bookingId!.trim().length).toUpperCase()}'
+                                    : 'OBCREW Driver',
+                                style: const TextStyle(
                                   fontFamily: 'HelveticaNeue',
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
@@ -737,14 +727,15 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
 
                           // "View Fare Details" Button
                           InkWell(
+                            key: _fareDetailsKey,
                             onTap: _showFareDetailsSheet,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(10),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               decoration: BoxDecoration(
-                                color: AppColors.background,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: borderColor),
+                                color: const Color(0xFFE9EEEC),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.8)),
                               ),
                               child: const Text(
                                 'View Fare Details',
@@ -784,7 +775,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                               backgroundColor: AppColors.brandPrimary,
                               elevation: 2,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(10),
                               ),
                             ),
                           ),
@@ -799,7 +790,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                               backgroundColor: accentGreen,
                               side: BorderSide(color: primaryDark.withValues(alpha: 0.3), width: 1.2),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(10),
                               ),
                             ),
                             child: const Text(
@@ -824,7 +815,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                               backgroundColor: AppColors.brandPrimary,
                               elevation: 2,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(10),
                               ),
                             ),
                             child: const Text(
@@ -850,7 +841,7 @@ class _BookDriverFoundScreenState extends State<BookDriverFoundScreen> {
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: borderColor, width: 1.2),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(10),
                               ),
                             ),
                             child: const Text(

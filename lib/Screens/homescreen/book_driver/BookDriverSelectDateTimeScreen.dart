@@ -36,7 +36,6 @@ class BookDriverSelectDateTimeScreen extends StatefulWidget {
 class _BookDriverSelectDateTimeScreenState
     extends State<BookDriverSelectDateTimeScreen> {
   static const Color primaryDark = AppColors.textPrimary;
-  static const Color borderColor = AppColors.border;
 
   static const List<String> _dayNames = [
     'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'
@@ -251,29 +250,9 @@ class _BookDriverSelectDateTimeScreenState
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
                               width: 62,
-                              decoration: BoxDecoration(
-                                color: isSelected ? primaryDark : Colors.white,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: isSelected ? primaryDark : borderColor,
-                                  width: 1.2,
-                                ),
-                                boxShadow: isSelected
-                                    ? [
-                                        BoxShadow(
-                                          color: primaryDark.withValues(alpha: 0.25),
-                                          blurRadius: 8,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                      ]
-                                    : [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(alpha: 0.02),
-                                          blurRadius: 4,
-                                          offset: const Offset(0, 2),
-                                        ),
-                                      ],
-                              ),
+                              decoration: isSelected
+                                  ? AppColors.skeuomorphicCtaDecoration(borderRadius: 10)
+                                  : AppColors.neumorphicDecoration(borderRadius: 10),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -350,9 +329,13 @@ class _BookDriverSelectDateTimeScreenState
                           Container(
                             height: 48,
                             width: double.infinity,
-                            decoration: AppColors.frostedDecoration(
-                              selected: true,
-                              borderRadius: 14,
+                            decoration: AppColors.neumorphicDecoration(
+                              borderRadius: 10,
+                            ).copyWith(
+                              border: Border.all(
+                                color: AppColors.brandContrast.withValues(alpha: 0.3),
+                                width: 1.2,
+                              ),
                             ),
                           ),
 
@@ -405,16 +388,8 @@ class _BookDriverSelectDateTimeScreenState
                       child: Container(
                         width: double.infinity,
                         height: 54,
-                        decoration: BoxDecoration(
-                          gradient: AppColors.primaryBannerGradient,
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.brandPrimary.withValues(alpha: 0.35),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                        decoration: AppColors.skeuomorphicCtaDecoration(
+                          borderRadius: 10,
                         ),
                         child: const Center(
                           child: Text(
@@ -444,14 +419,9 @@ class _BookDriverSelectDateTimeScreenState
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: isSelected ? primaryDark : Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? primaryDark : borderColor,
-              width: 1.2,
-            ),
-          ),
+          decoration: isSelected
+              ? AppColors.skeuomorphicCtaDecoration(borderRadius: 10)
+              : AppColors.neumorphicDecoration(borderRadius: 10),
           child: Center(
             child: Text(
               title,

@@ -17,63 +17,83 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
   static const Color primaryDark = AppColors.textPrimary;
   static const Color accentGreen = AppColors.secondarySurfaceBadge;
 
+  final GlobalKey _nowPillKey = GlobalKey();
   String _nowEstimate = '~ 30 mins';
   DateTime? _scheduledDateTime;
 
   void _showNowEstimatePicker() {
-    showLiquidGlassBottomSheet(
+    showAnchoredGlassMenu(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      anchorKey: _nowPillKey,
+      minWidth: 220,
+      maxHeight: 280,
       builder: (context) {
         final options = ['~ 15 mins', '~ 30 mins', '~ 45 mins', '~ 60 mins'];
-        return SafeArea(
-        bottom: false,
-        child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Select Arrival Estimate',
-                  style: TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: primaryDark,
-                  ),
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Select Arrival Estimate',
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: primaryDark,
                 ),
-                const SizedBox(height: 16),
-                ...options.map((opt) {
-                  final isSel = _nowEstimate == opt;
-                  return ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      opt,
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 14,
-                        fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
-                        color: isSel ? primaryDark : Colors.black87,
-                      ),
+              ),
+              const SizedBox(height: 10),
+              ...options.map((opt) {
+                final isSel = _nowEstimate == opt;
+                return InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () {
+                    setState(() {
+                      _nowEstimate = opt;
+                    });
+                    Navigator.pop(context);
+                    _navigateToLocationScreen(isImmediate: true);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
                     ),
-                    trailing: isSel
-                        ? const Icon(Icons.check_circle, color: primaryDark)
-                        : null,
-                    onTap: () {
-                      setState(() {
-                        _nowEstimate = opt;
-                      });
-                      Navigator.pop(context);
-                      _navigateToLocationScreen(isImmediate: true);
-                    },
-                  );
-                }),
-              ],
-            ),
+                    decoration: BoxDecoration(
+                      color: isSel
+                          ? AppColors.brandPrimary.withValues(alpha: 0.24)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            opt,
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13.5,
+                              fontWeight: isSel
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
+                              color: primaryDark,
+                            ),
+                          ),
+                        ),
+                        if (isSel)
+                          const Icon(
+                            Icons.check_circle,
+                            color: primaryDark,
+                            size: 18,
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ],
           ),
         );
       },
@@ -164,6 +184,7 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
                 subtitle: 'Book a driver for immediate trip',
                 pillText: _nowEstimate,
                 hasDropdown: true,
+                pillKey: _nowPillKey,
                 onPillTap: _showNowEstimatePicker,
                 onCardTap: () {
                   _navigateToLocationScreen(isImmediate: true);
@@ -197,6 +218,7 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
     required String subtitle,
     required String pillText,
     required bool hasDropdown,
+    Key? pillKey,
     required VoidCallback onPillTap,
     required VoidCallback onCardTap,
   }) {
@@ -205,7 +227,7 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(20),
-        decoration: AppColors.frostedDecoration(borderRadius: 20),
+        decoration: AppColors.neumorphicDecoration(borderRadius: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -264,10 +286,15 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
               child: GestureDetector(
                 onTap: onPillTap,
                 child: Container(
+                  key: pillKey,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: accentGreen,
+                    color: const Color(0xFFE9EEEC),
                     borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.8),
+                      width: 1,
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

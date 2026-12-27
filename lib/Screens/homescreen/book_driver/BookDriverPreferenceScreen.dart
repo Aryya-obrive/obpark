@@ -203,16 +203,8 @@ class _BookDriverPreferenceScreenState
                 child: Container(
                   width: double.infinity,
                   height: 54,
-                  decoration: BoxDecoration(
-                    gradient: AppColors.primaryBannerGradient,
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.brandPrimary.withValues(alpha: 0.35),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                  decoration: AppColors.skeuomorphicCtaDecoration(
+                    borderRadius: 10,
                   ),
                   child: const Center(
                     child: Text(
@@ -245,10 +237,19 @@ class _BookDriverPreferenceScreenState
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
         padding: const EdgeInsets.all(18),
-        decoration: AppColors.frostedDecoration(
-          selected: isSelected,
-          borderRadius: 18,
-        ),
+        decoration: isSelected
+            ? AppColors.neumorphicDecoration(borderRadius: 12).copyWith(
+                border: Border.all(color: AppColors.brandContrast, width: 1.6),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.brandPrimary.withValues(alpha: 0.22),
+                    const Color(0xFFF3F6F4),
+                  ],
+                ),
+              )
+            : AppColors.neumorphicDecoration(borderRadius: 12),
         child: Row(
           children: [
             // Left Circular Icon

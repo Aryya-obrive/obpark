@@ -1,264 +1,184 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/providers/ev_provider.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
 
-class EvHistoryScreen extends StatefulWidget {
+class EvHistoryScreen extends ConsumerStatefulWidget {
   const EvHistoryScreen({super.key});
 
   @override
-  State<EvHistoryScreen> createState() => _EvHistoryScreenState();
+  ConsumerState<EvHistoryScreen> createState() => _EvHistoryScreenState();
 }
 
-class _EvHistoryScreenState extends State<EvHistoryScreen> {
-  int _selectedTabIndex = 0;
-  final List<String> _tabs = ['All', 'Completed', 'Upcoming'];
+class _EvHistoryScreenState extends ConsumerState<EvHistoryScreen> {
+  String _selectedTab = 'All';
 
   @override
   Widget build(BuildContext context) {
+    final sessions = ref.watch(evHistoryProvider);
+    final filtered = sessions.where((s) {
+      if (_selectedTab == 'All') return true;
+      return s.status.toLowerCase() == _selectedTab.toLowerCase();
+    }).toList();
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Background Header
-          Container(
-            height: 120,
-            decoration: const BoxDecoration(
-              color: AppColors.brandPrimary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(30),
-                bottomRight: Radius.circular(30),
+      body: SafeArea(
+        child: Column(
+          children: [
+            const UtilityAppBar(
+              title: 'EV Charging History',
+              badgeLabel: 'SESSION LOG',
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+              child: Row(
+                children: ['All', 'Completed', 'Upcoming'].map((tab) {
+                  final active = _selectedTab == tab;
+                  return Expanded(
+                    child: Pressable(
+                      onTap: () => setState(() => _selectedTab = tab),
+                      child: Container(
+                        margin:
+                            EdgeInsets.only(right: tab == 'Upcoming' ? 0 : 8),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        alignment: Alignment.center,
+                        decoration: active
+                            ? AppColors.frostedDecoration(
+                                selected: true, borderRadius: 10)
+                            : AppColors.tactileTileDecoration(borderRadius: 10),
+                        child: Text(
+                          tab,
+                          style: const TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
               ),
             ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                _buildAppBar(context),
-                const SizedBox(height: 16),
-                
-                // Tabs
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
+            Expanded(
+              child: filtered.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Center(
+                        child: UtilityEmptyStateCard(
+                          icon: Icons.ev_station_outlined,
+                          title: 'No $_selectedTab Sessions',
+                          message:
+                              'Your EV charging reservations and completed energy sessions will appear here.',
                         ),
-                      ],
-                    ),
-                    padding: const EdgeInsets.all(4),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: List.generate(_tabs.length, (index) {
-                        final isSelected = _selectedTabIndex == index;
-                        return Expanded(
-                          child: GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _selectedTabIndex = index;
-                              });
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              decoration: BoxDecoration(
-                                color: isSelected ? AppColors.brandPrimary : Colors.transparent,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                _tabs[index],
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      itemBuilder: (_, index) {
+                        final item = filtered[index];
+                        final cardKey = GlobalKey();
+                        return Pressable(
+                          onTap: () => showAnchoredSupportMenu(
+                            context: context,
+                            anchorKey: cardKey,
+                            title: item.stationName,
+                            body: 'Session ID: ${item.sessionId}',
+                            points: [
+                              'Date: ${item.dateTime}',
+                              'Duration: ${item.durationText}',
+                              'Energy: ${item.energyKwh.toStringAsFixed(3)} kWh',
+                              if (item.vehicleLabel != null)
+                                'Vehicle: ${item.vehicleLabel}',
+                              if (item.cost > 0)
+                                'Total: ₹${item.cost.toStringAsFixed(2)}',
+                            ],
+                          ),
+                          child: Container(
+                            key: cardKey,
+                            padding: const EdgeInsets.all(16),
+                            decoration:
+                                AppColors.neumorphicDecoration(borderRadius: 12),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: AppColors.claymorphicDecoration(
+                                      borderRadius: 10),
+                                  child: const Icon(
+                                    Icons.ev_station_rounded,
+                                    color: AppColors.brandContrast,
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.stationName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontFamily: 'HelveticaNeue',
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                      Text(
+                                        item.dateTime,
+                                        style: const TextStyle(
+                                          fontFamily: 'HelveticaNeue',
+                                          fontSize: 12,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      item.cost > 0
+                                          ? '₹${item.cost.toStringAsFixed(2)}'
+                                          : '${item.energyKwh.toStringAsFixed(2)} kWh',
+                                      style: const TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.brandContrast,
+                                      ),
+                                    ),
+                                    Text(
+                                      item.status,
+                                      style: const TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.success,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
                         );
-                      }),
+                      },
                     ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                
-                // List of history items
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    children: [
-                      _buildHistoryCard(
-                        stationName: 'Phoenix Marketcity',
-                        dateTime: '12 May 2025, 10:00 AM',
-                        cost: '156.60',
-                        status: 'Completed',
-                        rating: '4.9',
-                      ),
-                      _buildHistoryCard(
-                        stationName: 'NESCO IT Park',
-                        dateTime: '10 May 2025, 02:30 PM',
-                        cost: '98.40',
-                        status: 'Completed',
-                        rating: '5.0',
-                      ),
-                      _buildHistoryCard(
-                        stationName: 'Chhatrapati Shivaji Airport',
-                        dateTime: '8 May 2025, 11:15 AM',
-                        cost: '210.00',
-                        status: 'Completed',
-                        rating: '4.4',
-                      ),
-                      _buildHistoryCard(
-                        stationName: 'Breach Candy Hospital',
-                        dateTime: '5 May 2025, 04:45 PM',
-                        cost: '72.00',
-                        status: 'Completed',
-                        rating: '4.8',
-                      ),
-                    ],
-                  ),
-                ),
-              ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAppBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: const Icon(Icons.menu, color: AppColors.brandContrast, size: 28),
-          ),
-          const Text(
-            'My History',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.brandContrast,
-            ),
-          ),
-          const SizedBox(width: 28), // Balance for the menu icon
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHistoryCard({
-    required String stationName,
-    required String dateTime,
-    required String cost,
-    required String status,
-    required String rating,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Icon and Rating Column
-          Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.secondarySurface,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(Icons.ev_station, color: AppColors.success, size: 20),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Text(
-                    rating,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(width: 2),
-                  const Icon(Icons.star, color: AppColors.success, size: 10),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(width: 16),
-          // Details Column
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  stationName,
-                  style: const TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  dateTime,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Cost and Status Column
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '₹$cost',
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                status,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

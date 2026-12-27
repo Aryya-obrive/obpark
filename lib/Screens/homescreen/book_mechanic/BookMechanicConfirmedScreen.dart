@@ -15,15 +15,15 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
 
   const BookMechanicConfirmedScreen({
     super.key,
-    this.bookingId = 'DRVU12561234',
-    this.serviceTitle = 'Full Car Service',
+    this.bookingId = '',
+    this.serviceTitle = 'Car Service',
     this.locationType = 'Home',
-    this.address = '12, 4th Cross, Koramangala,\nBangalore, Karnataka 560034',
-    this.selectedDate = '12 May 2026',
-    this.selectedTimeSlot = '11:00 AM – 01:00 PM',
-    this.mechanicName = 'Amit Kumar',
-    this.mechanicRating = '4.8 (520 jobs)',
-    this.mechanicEta = '25 mins away',
+    this.address = '',
+    this.selectedDate = '',
+    this.selectedTimeSlot = '',
+    this.mechanicName = 'Assigned Mechanic',
+    this.mechanicRating = '—',
+    this.mechanicEta = 'On the way',
   });
 
   static const Color primaryDark = AppColors.textPrimary;
@@ -86,18 +86,7 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.grey.shade200),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
+                decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -205,11 +194,7 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF7FAFA),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.grey.shade200),
-                ),
+                decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                 child: Row(
                   children: [
                     Container(
@@ -320,20 +305,8 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
                 child: Container(
                   width: double.infinity,
                   height: 52,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.brandPrimary.withOpacity(0.3),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                  decoration: AppColors.skeuomorphicCtaDecoration(
+                    borderRadius: 10,
                   ),
                   child: const Center(
                     child: Text(

@@ -41,13 +41,14 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
   GoogleMapController? _mapController;
   Position? _currentPosition;
   bool _isLoading = true;
+  bool _isSaving = false;
   final Set<Marker> _markers = {};
 
   @override
   void initState() {
     super.initState();
-    _addressController = TextEditingController(text: widget.initialAddress ?? '760 Market Street, San Francisco, CA 94107');
-    _cityStateController = TextEditingController(text: widget.initialCityState ?? 'San Francisco, CA 94107');
+    _addressController = TextEditingController(text: widget.initialAddress ?? '');
+    _cityStateController = TextEditingController(text: widget.initialCityState ?? '');
     final user = ref.read(userProvider);
     if (user.name.isNotEmpty) {
       _nameController.text = user.name;
@@ -295,7 +296,7 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                     _buildTextField(_nameController, 'Eg. near apollo hospital'),
                     const SizedBox(height: 16),
                     _buildTextFieldLabel('Contact', true),
-                    _buildTextField(_contactController, '9898989898', keyboardType: TextInputType.phone),
+                    _buildTextField(_contactController, 'Enter 10-digit mobile number', keyboardType: TextInputType.phone),
                     const SizedBox(height: 24),
                     const Text(
                       'Save Address as',
@@ -329,52 +330,139 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                           borderRadius: BorderRadius.circular(25),
                         ),
                         child: ElevatedButton(
-                          onPressed: () async {
-                            final nameParts = _nameController.text.trim().split(' ');
-                            final firstName = nameParts.isNotEmpty ? nameParts.first : 'Customer';
-                            final lastName = nameParts.length > 1 ? nameParts.sublist(1).join(' ') : 'User';
+                          onPressed: _isSaving
+                              ? null
+                              : () async {
+                            final house = _houseNoController.text.trim();
+                            final street = _addressController.text.trim();
+                            final contact = _contactController.text.trim();
+                            final rawName = _nameController.text.trim();
 
-                            final fullAddr = '${_houseNoController.text.trim()} ${_addressController.text.trim()}'.trim();
+                            if (street.isEmpty && house.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please enter your house/street delivery address.'),
+                                ),
+                              );
+                              return;
+                            }
+                            if (contact.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please enter a valid contact phone number.'),
+                                ),
+                              );
+                              return;
+                            }
+
+                            setState(() => _isSaving = true);
+                            final nameParts = (rawName.isNotEmpty ? rawName : 'Customer User')
+                                .split(RegExp(r'\s+'));
+                            final firstName = nameParts.first;
+                            final lastName = nameParts.length > 1
+                                ? nameParts.sublist(1).join(' ')
+                                : firstName;
+
+                            final fullAddr = '$house $street'.trim();
                             final cityState = _cityStateController.text.trim();
-                            final city = cityState.contains(',') ? cityState.split(',').first.trim() : (cityState.isNotEmpty ? cityState : 'City');
-                            final state = cityState.contains(',') ? cityState.split(',').last.trim() : 'State';
+                            final pinMatch = RegExp(r'\b\d{6}\b').firstMatch(
+                              '$cityState $street',
+                            );
+                            if (pinMatch == null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please include a valid 6-digit PIN code in City/State/PIN or Street Address.'),
+                                ),
+                              );
+                              return;
+                            }
+                            final zipCode = pinMatch.group(0)!;
+                            final city = cityState.contains(',')
+                                ? cityState.split(',').first.trim()
+                                : cityState;
+                            if (city.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please enter your city.'),
+                                ),
+                              );
+                              return;
+                            }
+                            final rawStatePart = cityState.contains(',')
+                                ? cityState.split(',').last.replaceAll(RegExp(r'\b\d{6}\b'), '').trim()
+                                : '';
+                            final stateVal = rawStatePart.isNotEmpty ? rawStatePart : city;
+
+                            final userEmail = ref.read(userProvider).email.trim();
+                            if (userEmail.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please add your email address in Profile before saving a delivery address.'),
+                                ),
+                              );
+                              return;
+                            }
+                            final resolvedEmail = userEmail;
 
                             final dto = CreateBillingDetailsDto(
                               firstName: firstName,
                               lastName: lastName,
-                              phoneNumber: _contactController.text.trim().isNotEmpty ? _contactController.text.trim() : '+919876543210',
-                              email: 'customer@obpark.com',
+                              phoneNumber: contact,
+                              email: resolvedEmail,
                               addressLine1: fullAddr,
-                              addressLine2: _landmarkController.text.trim().isNotEmpty ? _landmarkController.text.trim() : null,
+                              addressLine2: _landmarkController.text.trim().isNotEmpty
+                                  ? _landmarkController.text.trim()
+                                  : null,
                               city: city,
-                              state: state,
-                              zipCode: '110001',
+                              state: stateVal,
+                              zipCode: zipCode,
                               country: 'India',
                               isDefault: true,
                               updates: false,
                             );
 
-                            ref.read(billingAddressesProvider.notifier).addAddress(dto);
+                            try {
+                              final savedBilling = await ref
+                                  .read(billingAddressesProvider.notifier)
+                                  .addAddress(dto);
 
-                            // Save address to Cart Provider
-                            final addressData = {
-                              'houseNo': _houseNoController.text,
-                              'landmark': _landmarkController.text,
-                              'name': _nameController.text,
-                              'contact': _contactController.text,
-                              'type': _saveAs,
-                              'fullAddress': '$fullAddr, $cityState'.trim(),
-                              'city': city,
-                              'label': _saveAs,
-                              'latitude': _currentPosition?.latitude ?? widget.initialLatitude,
-                              'longitude': _currentPosition?.longitude ?? widget.initialLongitude,
-                            };
-                            
-                            ref.read(cartProvider.notifier).setAddress(addressData);
-                            
-                            // Pop back to CartScreen (pop twice: MapScreen, AddAddressScreen)
-                            Navigator.pop(context);
-                            Navigator.pop(context);
+                              final addressData = {
+                                if (savedBilling != null && savedBilling.id.isNotEmpty)
+                                  'id': savedBilling.id,
+                                'firstName': firstName,
+                                'lastName': lastName,
+                                'houseNo': house,
+                                'streetAddress': street,
+                                'landmark': _landmarkController.text.trim(),
+                                'name': rawName.isNotEmpty ? rawName : '$firstName $lastName',
+                                'contact': contact,
+                                'phoneNumber': contact,
+                                'email': resolvedEmail,
+                                'type': _saveAs,
+                                'fullAddress': '$fullAddr, $cityState'.trim(),
+                                'city': city,
+                                'state': stateVal,
+                                'zipCode': zipCode,
+                                'label': _saveAs,
+                                'latitude': _currentPosition?.latitude ?? widget.initialLatitude,
+                                'longitude': _currentPosition?.longitude ?? widget.initialLongitude,
+                              };
+
+                              ref.read(cartProvider.notifier).setAddress(addressData);
+
+                              if (!context.mounted) return;
+                              Navigator.pop(context);
+                              Navigator.pop(context);
+                            } catch (e) {
+                              if (!context.mounted) return;
+                              setState(() => _isSaving = false);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Could not save delivery address: $e'),
+                                  backgroundColor: AppColors.error,
+                                ),
+                              );
+                            }
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.transparent,
@@ -383,9 +471,9 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
                               borderRadius: BorderRadius.circular(25),
                             ),
                           ),
-                          child: const Text(
-                            'Save Address',
-                            style: TextStyle(
+                          child: Text(
+                            _isSaving ? 'Saving Address...' : 'Save Address',
+                            style: const TextStyle(
                               fontFamily: 'HelveticaNeue',
                               fontSize: 14,
                               fontWeight: FontWeight.w500,

@@ -61,19 +61,33 @@ class CartItem {
     );
   }
 
-  factory CartItem.fromProduct(StoreProductDto product, {int quantity = 1, String? color, String? size}) {
-    final origPrice = product.productCost > 0 ? (product.productCost * 1.25) : 499.0;
+  factory CartItem.fromProduct(
+    StoreProductDto product, {
+    int quantity = 1,
+    String? color,
+    String? size,
+    StoreProductEditionDto? edition,
+  }) {
+    final effectivePrice = edition?.price ?? product.productCost;
+    final origPrice = effectivePrice > 0 ? (effectivePrice * 1.25) : 499.0;
+    final effectiveImage = (edition != null && edition.fullImageUrl.isNotEmpty)
+        ? edition.fullImageUrl
+        : product.fullImageUrl;
+    final baseId =
+        product.productId.isNotEmpty ? product.productId : product.id.toString();
+    final effectiveSize = edition?.name ?? size;
+    final itemId = edition != null ? '${baseId}_${edition.id}' : baseId;
     return CartItem(
-      id: product.productId.isNotEmpty ? product.productId : product.id.toString(),
-      productId: product.productId.isNotEmpty ? product.productId : product.id.toString(),
+      id: itemId,
+      productId: baseId,
       name: product.productName.isNotEmpty ? product.productName : product.productHeading,
       brand: product.categoryName ?? 'Obpark Store',
       originalPrice: origPrice,
-      currentPrice: product.productCost,
+      currentPrice: effectivePrice,
       quantity: quantity,
-      imageUrl: product.fullImageUrl,
+      imageUrl: effectiveImage,
       color: color,
-      size: size,
+      size: effectiveSize,
     );
   }
 
@@ -150,7 +164,7 @@ class CartNotifier extends Notifier<CartState> {
       loadCartFromBackend();
       loadPersistedAddress();
     });
-    return CartState(items: [], appliedCoupon: 'FREEDELIVERY');
+    return CartState(items: []);
   }
 
   Future<void> loadPersistedAddress() async {
@@ -288,8 +302,14 @@ class CartNotifier extends Notifier<CartState> {
     }
   }
 
-  void addProduct(StoreProductDto product) {
-    addItem(CartItem.fromProduct(product));
+  void addProduct(StoreProductDto product, {StoreProductEditionDto? edition}) {
+    addItem(CartItem.fromProduct(product, edition: edition));
+  }
+
+  Future<void> addProducts(List<StoreProductDto> products) async {
+    for (final product in products) {
+      addProduct(product);
+    }
   }
 
   void removeItem(String id) {

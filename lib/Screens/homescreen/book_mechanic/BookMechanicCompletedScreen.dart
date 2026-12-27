@@ -33,6 +33,7 @@ class _BookMechanicCompletedScreenState
   static const Color primaryDark = AppColors.textPrimary;
 
   int _rating = 5;
+  final GlobalKey _warrantyBtnKey = GlobalKey();
   final MechanicService _mechanicService = MechanicService();
   final DriverBookingService _bookingService = DriverBookingService();
   late final Razorpay _razorpay;
@@ -257,37 +258,39 @@ class _BookMechanicCompletedScreenState
   Future<void> _showWarrantySheet() async {
     if (widget.bookingId == null) return;
     final reasonCtrl = TextEditingController();
-    await showLiquidGlassBottomSheet<void>(
+    await showAnchoredGlassMenu<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      anchorKey: _warrantyBtnKey,
+      minWidth: 290,
+      maxHeight: 330,
       builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          20,
-          20,
-          20 + MediaQuery.of(ctx).viewInsets.bottom,
-        ),
+        padding: const EdgeInsets.all(18),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '7-Day Workmanship Warranty',
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: primaryDark,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  '7-Day Workmanship Warranty',
+                  style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: primaryDark,
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () => Navigator.pop(ctx),
+                  child: const Icon(Icons.close, size: 18, color: primaryDark),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             Text(
               'Status: ${_warranty?.status ?? 'ACTIVE'}${_warranty?.expiresAt != null ? ' • Expires: ${_warranty!.expiresAt}' : ''}',
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -328,6 +331,9 @@ class _BookMechanicCompletedScreenState
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.darkBackground,
                   foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 child: Text(
                   (_warranty?.isClaimed ?? false)
@@ -411,7 +417,7 @@ class _BookMechanicCompletedScreenState
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                       child: Container(
-                        decoration: AppColors.frostedDecoration(borderRadius: 20),
+                        decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                         padding: const EdgeInsets.all(20),
                         child: Column(
                           children: [
@@ -466,9 +472,11 @@ class _BookMechanicCompletedScreenState
                             Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: Colors.grey.shade200),
+                                color: const Color(0xFFE9EEEC),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                ),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -628,7 +636,7 @@ class _BookMechanicCompletedScreenState
                                           ),
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
-                                                BorderRadius.circular(12),
+                                                BorderRadius.circular(10),
                                           ),
                                         ),
                                       ),
@@ -742,6 +750,7 @@ class _BookMechanicCompletedScreenState
                               width: double.infinity,
                               height: 48,
                               child: OutlinedButton.icon(
+                                key: _warrantyBtnKey,
                                 onPressed: _showWarrantySheet,
                                 icon: const Icon(Icons.verified_user_outlined,
                                     color: primaryDark, size: 18),
@@ -761,7 +770,7 @@ class _BookMechanicCompletedScreenState
                                 style: OutlinedButton.styleFrom(
                                   side: const BorderSide(color: primaryDark, width: 1.2),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
                               ),
@@ -837,7 +846,7 @@ class _BookMechanicCompletedScreenState
                                   width: 1.2,
                                 ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
                             ),
@@ -858,16 +867,8 @@ class _BookMechanicCompletedScreenState
                             child: Container(
                               width: double.infinity,
                               height: 54,
-                              decoration: BoxDecoration(
-                                gradient: AppColors.primaryBannerGradient,
-                                borderRadius: BorderRadius.circular(18),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.brandPrimary.withValues(alpha: 0.35),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
+                              decoration: AppColors.skeuomorphicCtaDecoration(
+                                borderRadius: 10,
                               ),
                               child: const Center(
                                 child: Text(

@@ -29,6 +29,7 @@ class _BookMechanicVehicleDetailsScreenState
     extends State<BookMechanicVehicleDetailsScreen> {
   static const Color primaryDark = AppColors.textPrimary;
 
+  final GlobalKey _garageSelectorKey = GlobalKey();
   final CustomerGarageService _garageService = CustomerGarageService();
   List<CustomerVehicleDto> _garageVehicles = [];
   CustomerVehicleDto? _selectedVehicle;
@@ -208,14 +209,14 @@ class _BookMechanicVehicleDetailsScreenState
       _showAddVehicleDialog();
       return;
     }
-    showLiquidGlassBottomSheet(
+    showAnchoredGlassMenu(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      anchorKey: _garageSelectorKey,
+      minWidth: 280,
+      maxHeight: 320,
       builder: (context) {
         return Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(16.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,48 +228,82 @@ class _BookMechanicVehicleDetailsScreenState
                     'Select Vehicle',
                     style: TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      fontSize: 18,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: primaryDark,
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: const Icon(Icons.close, size: 18, color: primaryDark),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               Flexible(
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: _garageVehicles.length,
-                  separatorBuilder: (context, index) => const Divider(height: 1),
+                  separatorBuilder: (context, index) =>
+                      const Divider(height: 1, color: AppColors.frostedDivider),
                   itemBuilder: (context, index) {
                     final vehicle = _garageVehicles[index];
                     final isSelected = _selectedVehicle?.id == vehicle.id;
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      title: Text(
-                        vehicle.displayName,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: isSelected ? primaryDark : Colors.black87,
-                        ),
-                      ),
-                      subtitle: Text(_vehicleSubtitle(vehicle)),
-                      trailing: isSelected
-                          ? const Icon(Icons.check_circle, color: primaryDark)
-                          : null,
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(10),
                       onTap: () {
                         _selectVehicle(vehicle);
                         Navigator.pop(context);
                       },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.brandPrimary.withValues(alpha: 0.22)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    vehicle.displayName,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13.5,
+                                      color: primaryDark,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    _vehicleSubtitle(vehicle),
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (isSelected)
+                              const Icon(
+                                Icons.check_circle,
+                                color: primaryDark,
+                                size: 18,
+                              ),
+                          ],
+                        ),
+                      ),
                     );
                   },
                 ),
               ),
-              const SizedBox(height: 16),
             ],
           ),
         );
@@ -331,11 +366,11 @@ class _BookMechanicVehicleDetailsScreenState
                             // Registration Input Container
                             Container(
                               decoration: BoxDecoration(
-                                color: AppColors.frostedFieldFill,
-                                borderRadius: BorderRadius.circular(18),
+                                color: const Color(0xFFE9EEEC),
+                                borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.84),
-                                  width: 1.1,
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                  width: 1.0,
                                 ),
                               ),
                               child: TextField(
@@ -416,7 +451,8 @@ class _BookMechanicVehicleDetailsScreenState
                             GestureDetector(
                               onTap: _showGarageSelectorSheet,
                               child: Container(
-                                decoration: AppColors.frostedDecoration(borderRadius: 18),
+                                key: _garageSelectorKey,
+                                decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                                 padding: const EdgeInsets.all(16),
                                 child: Column(
                                   children: [
@@ -533,11 +569,11 @@ class _BookMechanicVehicleDetailsScreenState
                             // KM Driven Input Container
                             Container(
                               decoration: BoxDecoration(
-                                color: AppColors.frostedFieldFill,
-                                borderRadius: BorderRadius.circular(18),
+                                color: const Color(0xFFE9EEEC),
+                                borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.84),
-                                  width: 1.1,
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                  width: 1.0,
                                 ),
                               ),
                               child: TextField(
@@ -615,16 +651,8 @@ class _BookMechanicVehicleDetailsScreenState
                         child: Container(
                           width: double.infinity,
                           height: 54,
-                          decoration: BoxDecoration(
-                            gradient: AppColors.primaryBannerGradient,
-                            borderRadius: BorderRadius.circular(18),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.brandPrimary.withValues(alpha: 0.35),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                          decoration: AppColors.skeuomorphicCtaDecoration(
+                            borderRadius: 10,
                           ),
                           child: const Center(
                             child: Text(

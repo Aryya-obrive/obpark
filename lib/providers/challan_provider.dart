@@ -19,29 +19,7 @@ class ChallanRecord {
 class ChallanHistoryNotifier extends Notifier<List<ChallanRecord>> {
   @override
   List<ChallanRecord> build() {
-    return [
-      ChallanRecord(
-        challanNo: 'CHL 1234567890',
-        date: '12 May 2025',
-        location: 'MG Road, Delhi',
-        amount: 2000,
-        status: 'UNPAID',
-      ),
-      ChallanRecord(
-        challanNo: 'CHL0987654321',
-        date: '05 May 2025',
-        location: 'Ring Road, Delhi',
-        amount: 1500,
-        status: 'PAID',
-      ),
-      ChallanRecord(
-        challanNo: 'CHL 1122334455',
-        date: '20 Apr 2025',
-        location: 'NH-44, Delhi',
-        amount: 500,
-        status: 'PAID',
-      ),
-    ];
+    return [];
   }
 
   void addRecord(ChallanRecord record) {
@@ -55,7 +33,7 @@ class ChallanHistoryNotifier extends Notifier<List<ChallanRecord>> {
           challanNo: record.challanNo,
           date: record.date,
           location: record.location,
-          amount: record.amount + 20, // Add convenience fee when paid
+          amount: record.amount,
           status: 'PAID',
         );
       }

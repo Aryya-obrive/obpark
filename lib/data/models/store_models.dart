@@ -4,6 +4,7 @@ class StoreCategoryDto {
   final String slug;
   final String? imagePath;
   final String? shortDescription;
+  final bool isB2b;
 
   StoreCategoryDto({
     required this.id,
@@ -11,7 +12,20 @@ class StoreCategoryDto {
     required this.slug,
     this.imagePath,
     this.shortDescription,
+    this.isB2b = false,
   });
+
+  bool get isB2bCategory {
+    if (isB2b) return true;
+    final normSlug = slug.toLowerCase().trim();
+    final normName = name.toLowerCase().trim();
+    return normSlug.contains('b2b') ||
+        normName.contains('b2b') ||
+        normSlug == 'smart-parking' ||
+        normName == 'smart parking' ||
+        normSlug == 'auto-security' ||
+        normName == 'auto security';
+  }
 
   factory StoreCategoryDto.fromJson(Map<String, dynamic> json) {
     return StoreCategoryDto(
@@ -20,6 +34,9 @@ class StoreCategoryDto {
       slug: json['slug']?.toString() ?? '',
       imagePath: json['imagePath']?.toString(),
       shortDescription: json['shortDescription']?.toString(),
+      isB2b: json['isB2b'] == true ||
+          json['b2bOnly'] == true ||
+          (json['audience']?.toString().toUpperCase() == 'B2B'),
     );
   }
 
@@ -30,7 +47,68 @@ class StoreCategoryDto {
       'slug': slug,
       'imagePath': imagePath,
       'shortDescription': shortDescription,
+      'isB2b': isB2b,
     };
+  }
+}
+
+class StoreProductEditionDto {
+  final String id;
+  final String name;
+  final double? price;
+  final String? imagePath;
+
+  const StoreProductEditionDto({
+    required this.id,
+    required this.name,
+    this.price,
+    this.imagePath,
+  });
+
+  factory StoreProductEditionDto.fromJson(Map<String, dynamic> json) {
+    double? parseOptionalNum(dynamic val) {
+      if (val == null) return null;
+      if (val is num) return val.toDouble();
+      if (val is String) return double.tryParse(val.trim());
+      return null;
+    }
+
+    final resolvedName = (json['name'] ??
+            json['title'] ??
+            json['label'] ??
+            json['editionName'] ??
+            json['variantName'] ??
+            '')
+        .toString()
+        .trim();
+
+    return StoreProductEditionDto(
+      id: (json['id'] ?? json['sku'] ?? resolvedName).toString(),
+      name: resolvedName,
+      price: parseOptionalNum(
+        json['price'] ?? json['productCost'] ?? json['cost'],
+      ),
+      imagePath: (json['imagePath'] ?? json['imageUrl'] ?? json['image'])
+          ?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        if (price != null) 'price': price,
+        if (imagePath != null) 'imagePath': imagePath,
+      };
+
+  String get fullImageUrl {
+    if (imagePath == null || imagePath!.trim().isEmpty) return '';
+    final raw = imagePath!.trim();
+    if (raw.startsWith('http://') || raw.startsWith('https://')) {
+      return raw;
+    }
+    const baseUrl = 'https://api.obpark.in';
+    final normalized = raw.startsWith('/') ? raw : '/$raw';
+    return '$baseUrl$normalized';
   }
 }
 
@@ -48,10 +126,14 @@ class StoreProductDto {
   final String? discountCoupon;
   final String? shippingInformation;
   final String? longDescription;
+  final String? categoryId;
   final String? categorySlug;
   final String? categoryName;
   final String? imagePath;
   final List<String> galleryImages;
+  final List<StoreProductEditionDto> editions;
+  final DateTime? createdAt;
+  final bool isB2b;
 
   StoreProductDto({
     required this.id,
@@ -67,34 +149,71 @@ class StoreProductDto {
     this.discountCoupon,
     this.shippingInformation,
     this.longDescription,
+    this.categoryId,
     this.categorySlug,
     this.categoryName,
     this.imagePath,
     this.galleryImages = const [],
+    this.editions = const [],
+    this.createdAt,
+    this.isB2b = false,
   });
 
   factory StoreProductDto.fromJson(Map<String, dynamic> json) {
     final cat = json['category'];
-    String? cSlug;
-    String? cName;
+    String? cId = json['categoryId']?.toString();
+    String? cSlug = json['categorySlug']?.toString();
+    String? cName = json['categoryName']?.toString();
     if (cat is Map<String, dynamic>) {
-      cSlug = cat['slug']?.toString();
-      cName = cat['name']?.toString();
-    } else if (cat is String) {
-      cSlug = cat;
-      cName = cat;
+      cId ??= cat['id']?.toString();
+      cSlug ??= cat['slug']?.toString();
+      cName ??= cat['name']?.toString();
+    } else if (cat is String && cat.trim().isNotEmpty) {
+      cSlug ??= cat.trim();
+      cName ??= cat.trim();
     }
 
-    final rawFeatures = json['productFeatures'];
+    final rawFeatures = json['productFeatures'] ?? json['specifications'];
     List<String> features = [];
     if (rawFeatures is List) {
-      features = rawFeatures.map((e) => e.toString()).toList();
+      features = rawFeatures
+          .map((e) => e.toString().trim())
+          .where((s) => s.isNotEmpty)
+          .toList();
     }
 
     final rawGallery = json['galleryImages'] ?? json['images'];
     List<String> gallery = [];
     if (rawGallery is List) {
-      gallery = rawGallery.map((e) => e.toString()).toList();
+      gallery = rawGallery
+          .map((e) => e.toString().trim())
+          .where((s) => s.isNotEmpty)
+          .toList();
+    }
+
+    final rawEditions = json['editions'] ??
+        json['productEditions'] ??
+        json['variants'] ??
+        json['options'];
+    final List<StoreProductEditionDto> parsedEditions = [];
+    if (rawEditions is List) {
+      for (final entry in rawEditions) {
+        if (entry is Map) {
+          final dto = StoreProductEditionDto.fromJson(
+            Map<String, dynamic>.from(entry),
+          );
+          if (dto.name.isNotEmpty) {
+            parsedEditions.add(dto);
+          }
+        } else if (entry is String && entry.trim().isNotEmpty) {
+          parsedEditions.add(
+            StoreProductEditionDto(
+              id: entry.trim(),
+              name: entry.trim(),
+            ),
+          );
+        }
+      }
     }
 
     final cost = (json['productCost'] ?? json['price'] ?? 0);
@@ -122,6 +241,7 @@ class StoreProductDto {
       discountCoupon: json['discountCoupon']?.toString(),
       shippingInformation: json['shippingInformation']?.toString(),
       longDescription: json['longDescription']?.toString(),
+      categoryId: cId,
       categorySlug: cSlug,
       categoryName: cName,
       imagePath: (json['imagePath'] ??
@@ -131,7 +251,42 @@ class StoreProductDto {
           ?.toString() ??
           (gallery.isNotEmpty ? gallery.first : null),
       galleryImages: gallery,
+      editions: parsedEditions,
+      createdAt: json['createdAt'] != null
+          ? DateTime.tryParse(json['createdAt'].toString())
+          : null,
+      isB2b: json['isB2b'] == true ||
+          json['b2bOnly'] == true ||
+          (cSlug?.toLowerCase().contains('b2b') ?? false) ||
+          (cName?.toLowerCase().contains('b2b') ?? false),
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'productId': productId,
+      'productHeading': productHeading,
+      'productName': productName,
+      if (productDescription != null) 'productDescription': productDescription,
+      'productRating': productRating,
+      'productFeatures': productFeatures,
+      'productCost': productCost,
+      'platformCharges': platformCharges,
+      'gst': gst,
+      if (discountCoupon != null) 'discountCoupon': discountCoupon,
+      if (shippingInformation != null) 'shippingInformation': shippingInformation,
+      if (longDescription != null) 'longDescription': longDescription,
+      if (categoryId != null) 'categoryId': categoryId,
+      if (categorySlug != null) 'categorySlug': categorySlug,
+      if (categoryName != null) 'categoryName': categoryName,
+      if (imagePath != null) 'imagePath': imagePath,
+      'galleryImages': galleryImages,
+      if (editions.isNotEmpty)
+        'editions': editions.map((e) => e.toJson()).toList(),
+      if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
+      'isB2b': isB2b,
+    };
   }
 
   String get fullImageUrl {
@@ -407,25 +562,92 @@ class PaymentOrderResponseDto {
   });
 
   factory PaymentOrderResponseDto.fromJson(Map<String, dynamic> json) {
-    final amt = json['amount'] ?? json['totalAmount'] ?? json['total'] ?? 0;
-    final rzpOrderId = json['razorpayOrderId']?.toString() ??
-        json['razorpay_order_id']?.toString() ??
-        json['order_id']?.toString() ??
-        (json['id']?.toString().startsWith('order_') == true ? json['id']?.toString() : null) ??
-        json['orderId']?.toString() ??
-        json['id']?.toString() ??
+    final candidates = <Map<String, dynamic>>[json];
+    void collectNested(Map<String, dynamic> source) {
+      for (final nestedKey in const [
+        'data',
+        'order',
+        'payment',
+        'gatewayPayload',
+        'razorpay',
+        'config',
+        'checkout',
+      ]) {
+        final child = source[nestedKey];
+        if (child is Map) {
+          final map = Map<String, dynamic>.from(child);
+          candidates.add(map);
+        }
+      }
+    }
+
+    collectNested(json);
+    if (json['data'] is Map) {
+      collectNested(Map<String, dynamic>.from(json['data'] as Map));
+    }
+
+    String? pickString(List<String> keys, {bool Function(String)? predicate}) {
+      for (final key in keys) {
+        for (final map in candidates) {
+          final rawVal = map[key]?.toString().trim();
+          if (rawVal != null &&
+              rawVal.isNotEmpty &&
+              rawVal != 'null' &&
+              (predicate == null || predicate(rawVal))) {
+            return rawVal;
+          }
+        }
+      }
+      return null;
+    }
+
+    dynamic pickFirst(List<String> keys) {
+      for (final key in keys) {
+        for (final map in candidates) {
+          if (map[key] != null) return map[key];
+        }
+      }
+      return null;
+    }
+
+    final amt = pickFirst(const [
+          'amountInPaise',
+          'amount_in_paise',
+          'amount',
+          'totalAmount',
+          'total',
+        ]) ??
+        0;
+    final rzpOrderId = pickString(const [
+          'razorpayOrderId',
+          'razorpay_order_id',
+          'order_id',
+        ]) ??
+        pickString(
+          const ['orderId', 'id'],
+          predicate: (v) => v.startsWith('order_'),
+        ) ??
+        pickString(const ['orderId', 'id']) ??
         '';
 
-    final kId = json['keyId']?.toString() ??
-        json['key_id']?.toString() ??
-        json['key']?.toString() ??
-        json['razorpayKey']?.toString() ??
-        json['razorpay_key']?.toString();
+    final kId = pickString(const [
+      'keyId',
+      'razorpayKeyId',
+      'razorpay_key_id',
+      'key_id',
+      'key',
+      'razorpayKey',
+      'razorpay_key',
+      'publicKey',
+      'publishableKey',
+    ]);
+
+    final currency = pickString(const ['currency']) ?? 'INR';
 
     return PaymentOrderResponseDto(
       orderId: rzpOrderId,
       amount: amt is num ? amt.toDouble() : double.tryParse(amt.toString()) ?? 0.0,
-      currency: json['currency']?.toString() ?? 'INR',
+      currency: currency,
       keyId: kId,
       raw: json,
     );

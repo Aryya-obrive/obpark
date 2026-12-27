@@ -93,7 +93,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: const Text(
           'Cancel Booking?',
           style: TextStyle(
@@ -218,11 +218,11 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
           }
         }),
         title: const Text(
-          'My Booking',
+          'My Bookings',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
         ),
@@ -237,18 +237,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
             child: Padding(
               padding: const EdgeInsets.only(right: 16.0),
               child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.secondarySurfaceBadge,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.72),
-                    width: 1.0,
-                  ),
-                ),
+                width: 38,
+                height: 36,
+                decoration: AppColors.neumorphicDecoration(borderRadius: 10),
                 child: Icon(
-                  _showSearch ? Icons.close : Icons.search,
-                  size: 20,
+                  _showSearch ? Icons.close_rounded : Icons.search_rounded,
+                  size: 19,
                   color: primaryDark,
                 ),
               ),
@@ -259,10 +253,10 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20.0, 4.0, 20.0, 8.0),
+            padding: const EdgeInsets.fromLTRB(16.0, 6.0, 16.0, 10.0),
             child: Container(
-              decoration: AppColors.frostedDecoration(borderRadius: 24),
-              padding: const EdgeInsets.all(4),
+              decoration: AppColors.neumorphicDecoration(borderRadius: 12),
+              padding: const EdgeInsets.all(5),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(_tabs.length, (index) {
@@ -277,21 +271,25 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                         }
                       },
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        curve: Curves.easeOut,
-                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOutCubic,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          gradient: isSelected ? AppColors.primaryBannerGradient : null,
-                          borderRadius: BorderRadius.circular(20),
+                          gradient:
+                              isSelected ? AppColors.primaryBannerGradient : null,
+                          borderRadius: BorderRadius.circular(9),
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           _tabs[index],
                           style: TextStyle(
                             fontFamily: 'HelveticaNeue',
-                            fontSize: 14,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? AppColors.brandContrast : AppColors.textSecondary,
+                            fontSize: 13,
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w500,
+                            color: isSelected
+                                ? AppColors.brandContrast
+                                : AppColors.textSecondary,
                           ),
                         ),
                       ),
@@ -303,17 +301,48 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
           ),
           if (_showSearch)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-              child: TextField(
-                autofocus: true,
-                onChanged: (v) => setState(() => _searchQuery = v),
-                decoration: InputDecoration(
-                  hintText: 'Search by booking code or address...',
-                  prefixIcon: const Icon(Icons.search, size: 18),
-                  isDense: true,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.frostedFieldFill,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.search_rounded,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        autofocus: true,
+                        onChanged: (v) => setState(() => _searchQuery = v),
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13,
+                          color: AppColors.textPrimary,
+                        ),
+                        decoration: const InputDecoration(
+                          hintText: 'Search by booking code or address...',
+                          hintStyle: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12.5,
+                            color: AppColors.textSecondary,
+                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          filled: false,
+                          isCollapsed: true,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -323,76 +352,135 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 onRefresh: _loadBookings,
                 child: _isLoading
                     ? ListView.separated(
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
                         itemCount: 3,
                         separatorBuilder: (_, __) => const SizedBox(height: 14),
                         itemBuilder: (_, __) => const ObparkShimmerCard(),
                       )
                     : _errorMessage != null
                         ? ListView(
-                            padding: const EdgeInsets.all(24),
+                            padding: const EdgeInsets.fromLTRB(16, 36, 16, 24),
                             children: [
-                              const SizedBox(height: 60),
-                              Icon(Icons.error_outline, size: 42, color: Colors.red.shade400),
-                              const SizedBox(height: 12),
-                              Text(
-                                _errorMessage!,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.grey.shade700),
-                              ),
-                              const SizedBox(height: 16),
-                              Center(
-                                child: ElevatedButton(
-                                  onPressed: _loadBookings,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.brandPrimary,
-                                    foregroundColor: AppColors.brandContrast,
-                                  ),
-                                  child: const Text('Retry'),
+                              Container(
+                                padding: const EdgeInsets.all(24),
+                                decoration: AppColors.neumorphicDecoration(
+                                  borderRadius: 14,
+                                ),
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      width: 52,
+                                      height: 52,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFE9EEEC),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Icon(
+                                        Icons.error_outline_rounded,
+                                        size: 28,
+                                        color: Colors.red.shade500,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 14),
+                                    Text(
+                                      _errorMessage!,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 13,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 18),
+                                    Pressable(
+                                      onTap: _loadBookings,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 24,
+                                          vertical: 12,
+                                        ),
+                                        decoration:
+                                            AppColors.skeuomorphicCtaDecoration(
+                                          borderRadius: 10,
+                                        ),
+                                        child: const Text(
+                                          'Retry',
+                                          style: TextStyle(
+                                            fontFamily: 'HelveticaNeue',
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.brandContrast,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           )
                         : bookings.isEmpty
                             ? ListView(
-                                padding: const EdgeInsets.all(24),
+                                padding: const EdgeInsets.fromLTRB(16, 40, 16, 24),
                                 children: [
-                                  const SizedBox(height: 80),
-                                  Icon(
-                                    _selectedTabIndex == 1
-                                        ? Icons.event_note_outlined
-                                        : Icons.directions_car_outlined,
-                                    size: 48,
-                                    color: Colors.grey.shade400,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'No ${_tabs[_selectedTabIndex].toLowerCase()} bookings',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontFamily: 'HelveticaNeue',
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                      color: primaryDark,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 20,
+                                      vertical: 34,
                                     ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    'Pull down to refresh your bookings.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      color: Colors.grey.shade600,
+                                    decoration: AppColors.neumorphicDecoration(
+                                      borderRadius: 14,
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Container(
+                                          width: 58,
+                                          height: 58,
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFE9EEEC),
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                          ),
+                                          child: Icon(
+                                            _selectedTabIndex == 1
+                                                ? Icons.event_note_outlined
+                                                : Icons.directions_car_outlined,
+                                            size: 28,
+                                            color: AppColors.brandContrast,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 14),
+                                        Text(
+                                          'No ${_tabs[_selectedTabIndex].toLowerCase()} bookings',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontFamily: 'HelveticaNeue',
+                                            fontSize: 15.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: primaryDark,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        const Text(
+                                          'Pull down to refresh your latest trips and services.',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontFamily: 'HelveticaNeue',
+                                            fontSize: 12.5,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
                               )
                             : ListView.builder(
                                 padding: EdgeInsets.fromLTRB(
-                                  20,
-                                  12,
-                                  20,
-                                  MediaQuery.of(context).padding.bottom + 116,
+                                  16,
+                                  8,
+                                  16,
+                                  MediaQuery.viewPaddingOf(context).bottom + 104,
                                 ),
                                 itemCount: bookings.length,
                                 itemBuilder: (context, index) {

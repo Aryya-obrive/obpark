@@ -12,24 +12,9 @@ class WalletScreen extends StatefulWidget {
 }
 
 class _WalletScreenState extends State<WalletScreen> {
-  double _balance = 120.00;
-  
-  final List<Map<String, dynamic>> _transactions = [
-    {
-      'title': 'Money Added to Wallet',
-      'date': '04 July | 7:30 AM',
-      'amount': 500.00,
-      'isAddition': true,
-      'balanceAfter': 120.00 // Assuming previous balance before this transaction
-    },
-    {
-      'title': 'Money Added to Wallet',
-      'date': '04 July | 7:30 AM',
-      'amount': 500.00,
-      'isAddition': true,
-      'balanceAfter': 120.00
-    },
-  ];
+  double _balance = 0.0;
+
+  final List<Map<String, dynamic>> _transactions = [];
 
   void _addMoney(double amount) async {
     // Navigate to payment processing flow
@@ -248,7 +233,7 @@ class _WalletScreenState extends State<WalletScreen> {
             ),
             const SizedBox(height: 32),
             const Text(
-              'Today',
+              'Transactions',
               style: TextStyle(
                 fontFamily: 'HelveticaNeue',
                 fontSize: 16,
@@ -257,7 +242,22 @@ class _WalletScreenState extends State<WalletScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            ..._transactions.map((tx) => _buildTransactionCard(tx)),
+            if (_transactions.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
+                child: Center(
+                  child: Text(
+                    'No wallet transactions yet.',
+                    style: TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 13.5,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              )
+            else
+              ..._transactions.map((tx) => _buildTransactionCard(tx)),
           ],
         ),
       ),

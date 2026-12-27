@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'ParkingPaymentSuccessScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'ParkingPaymentSuccessScreen.dart';
 
 class ExtendParkingScreen extends StatefulWidget {
   final int totalAmount;
@@ -9,6 +11,10 @@ class ExtendParkingScreen extends StatefulWidget {
   final String startTime;
   final String currentDate;
   final int selectedHours;
+  final String parkingName;
+  final String vehicleModel;
+  final String vehicleNumber;
+  final int ratePerHour;
 
   const ExtendParkingScreen({
     super.key,
@@ -18,6 +24,10 @@ class ExtendParkingScreen extends StatefulWidget {
     required this.startTime,
     required this.currentDate,
     required this.selectedHours,
+    this.parkingName = 'Phoenix Marketcity',
+    this.vehicleModel = 'BMW X3',
+    this.vehicleNumber = 'KA 05 AB 1234',
+    this.ratePerHour = 50,
   });
 
   @override
@@ -27,10 +37,9 @@ class ExtendParkingScreen extends StatefulWidget {
 class _ExtendParkingScreenState extends State<ExtendParkingScreen> {
   int _selectedDurationMinutes = 30;
   String _selectedMethod = 'Wallet';
-  final int _ratePerHour = 50;
 
   int get _computedAmount {
-    return (_selectedDurationMinutes / 60 * _ratePerHour).round();
+    return (_selectedDurationMinutes / 60 * widget.ratePerHour).round();
   }
 
   @override
@@ -41,146 +50,220 @@ class _ExtendParkingScreenState extends State<ExtendParkingScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
-              onPressed: () => Navigator.pop(context),
-            ),
-        ),
+        leading: const CustomBackButton(),
         title: const Text(
           'Extend Time',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
           ),
         ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.search, size: 18, color: Colors.black),
-                onPressed: () {},
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
       body: SafeArea(
+        top: false,
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildSectionTitle('Extend Time'),
-                const SizedBox(height: 16),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  child: Row(
-                    children: [
-                      _buildTimeChip('30 Min', 30),
-                      _buildTimeChip('1 hour', 60),
-                      _buildTimeChip('2 hour', 120),
-                      _buildTimeChip('3 hour', 180),
-                      _buildTimeChip('4 hour', 240),
-                    ],
-                  ),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Compact Neumorphic Extension Summary Pill
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: AppColors.neumorphicDecoration(borderRadius: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE9EEEC),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.more_time_rounded,
+                        color: AppColors.brandContrast,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.parkingName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Slot ${widget.selectedSpot} • ${widget.floorLocation} • ₹${widget.ratePerHour}/hr',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 32),
-                
-                _buildSectionTitle('Wallet'),
-                const SizedBox(height: 16),
-                _buildPaymentOption('Wallet', Icons.account_balance_wallet, AppColors.brandPrimary),
-                
-                const SizedBox(height: 32),
-                
-                _buildSectionTitle('Credit & Debit Card'),
-                const SizedBox(height: 16),
-                _buildPaymentOption('Add Card', Icons.credit_card, AppColors.brandPrimary),
-                
-                const SizedBox(height: 32),
-                
-                _buildSectionTitle('More Payment Option'),
-                const SizedBox(height: 16),
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.grey.shade200),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildPaymentListTile('PayPal', Icons.paypal, Colors.blue),
-                      const Divider(height: 1),
-                      _buildPaymentListTile('Apple Pay', Icons.apple, Colors.black),
-                      const Divider(height: 1),
-                      _buildPaymentListTile('Google Pay', Icons.g_mobiledata, Colors.green),
-                      const Divider(height: 1),
-                      _buildPaymentListTile('PhonePe', Icons.payments, Colors.purple),
-                      const Divider(height: 1),
-                      _buildPaymentListTile('Paytm', Icons.payment, Colors.blue.shade800),
-                    ],
-                  ),
+              ),
+              const SizedBox(height: 20),
+              _buildSectionTitle('Extend Duration'),
+              const SizedBox(height: 12),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    _buildTimeChip('30 Min', 30),
+                    _buildTimeChip('1 Hour', 60),
+                    _buildTimeChip('2 Hours', 120),
+                    _buildTimeChip('3 Hours', 180),
+                    _buildTimeChip('4 Hours', 240),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 24),
+              _buildSectionTitle('Wallet'),
+              const SizedBox(height: 10),
+              _buildPaymentOption(
+                'Wallet',
+                Icons.account_balance_wallet_rounded,
+                AppColors.brandContrast,
+              ),
+              const SizedBox(height: 20),
+              _buildSectionTitle('Credit & Debit Card'),
+              const SizedBox(height: 10),
+              _buildPaymentOption(
+                'Credit / Debit Card',
+                Icons.credit_card_rounded,
+                AppColors.brandContrast,
+              ),
+              const SizedBox(height: 20),
+              _buildSectionTitle('More Payment Options'),
+              const SizedBox(height: 10),
+              Container(
+                decoration: AppColors.neumorphicDecoration(borderRadius: 12),
+                child: Column(
+                  children: [
+                    _buildPaymentListTile(
+                      'Google Pay',
+                      Icons.g_mobiledata_rounded,
+                      AppColors.brandContrast,
+                      isFirst: true,
+                      isLast: false,
+                    ),
+                    const Divider(
+                      color: AppColors.frostedDivider,
+                      height: 1,
+                      indent: 16,
+                      endIndent: 16,
+                    ),
+                    _buildPaymentListTile(
+                      'PhonePe',
+                      Icons.payments_rounded,
+                      const Color(0xFF5F259F),
+                      isFirst: false,
+                      isLast: false,
+                    ),
+                    const Divider(
+                      color: AppColors.frostedDivider,
+                      height: 1,
+                      indent: 16,
+                      endIndent: 16,
+                    ),
+                    _buildPaymentListTile(
+                      'Paytm',
+                      Icons.payment_rounded,
+                      const Color(0xFF002E6E),
+                      isFirst: false,
+                      isLast: false,
+                    ),
+                    const Divider(
+                      color: AppColors.frostedDivider,
+                      height: 1,
+                      indent: 16,
+                      endIndent: 16,
+                    ),
+                    _buildPaymentListTile(
+                      'PayPal',
+                      Icons.paypal_rounded,
+                      const Color(0xFF0070BA),
+                      isFirst: false,
+                      isLast: false,
+                    ),
+                    const Divider(
+                      color: AppColors.frostedDivider,
+                      height: 1,
+                      indent: 16,
+                      endIndent: 16,
+                    ),
+                    _buildPaymentListTile(
+                      'Apple Pay',
+                      Icons.apple_rounded,
+                      Colors.black,
+                      isFirst: false,
+                      isLast: true,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
       bottomNavigationBar: SafeArea(
+        top: false,
         child: Padding(
-          padding: const EdgeInsets.only(left: 24.0, right: 24.0, bottom: 16.0, top: 8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ParkingPaymentSuccessScreen(
-                      totalAmount: widget.totalAmount + _computedAmount,
-                      selectedSpot: widget.selectedSpot,
-                      floorLocation: widget.floorLocation,
-                      startTime: widget.startTime,
-                      currentDate: widget.currentDate,
-                      selectedHours: widget.selectedHours + (_selectedDurationMinutes ~/ 60),
-                    ),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+          child: Pressable(
+            onTap: () {
+              final extraHours = (_selectedDurationMinutes / 60).ceil();
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ParkingPaymentSuccessScreen(
+                    totalAmount: widget.totalAmount + _computedAmount,
+                    selectedSpot: widget.selectedSpot,
+                    floorLocation: widget.floorLocation,
+                    startTime: widget.startTime,
+                    currentDate: widget.currentDate,
+                    selectedHours: widget.selectedHours + extraHours,
+                    parkingName: widget.parkingName,
+                    vehicleModel: widget.vehicleModel,
+                    vehicleNumber: widget.vehicleNumber,
+                    ratePerHour: widget.ratePerHour,
                   ),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
                 ),
-              ),
-              child: Text(
-                'Pay ₹$_computedAmount',
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.brandContrast,
+              );
+            },
+            child: Container(
+              height: 54,
+              decoration: AppColors.skeuomorphicCtaDecoration(borderRadius: 10),
+              child: Center(
+                child: Text(
+                  'Pay ₹$_computedAmount',
+                  style: const TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.brandContrast,
+                  ),
                 ),
               ),
             ),
@@ -191,29 +274,22 @@ class _ExtendParkingScreenState extends State<ExtendParkingScreen> {
   }
 
   Widget _buildTimeChip(String label, int minutes) {
-    bool isSelected = _selectedDurationMinutes == minutes;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedDurationMinutes = minutes;
-        });
-      },
-      child: Container(
-        margin: const EdgeInsets.only(right: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.brandPrimary : Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
-          ),
-        ),
+    final bool isSelected = _selectedDurationMinutes == minutes;
+    return Pressable(
+      onTap: () => setState(() => _selectedDurationMinutes = minutes),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        margin: const EdgeInsets.only(right: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        decoration: isSelected
+            ? AppColors.skeuomorphicCtaDecoration(borderRadius: 10)
+            : AppColors.neumorphicDecoration(borderRadius: 10),
         child: Text(
           label,
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
+            fontSize: 13.5,
+            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
             color: isSelected ? AppColors.brandContrast : AppColors.textPrimary,
           ),
         ),
@@ -225,53 +301,79 @@ class _ExtendParkingScreenState extends State<ExtendParkingScreen> {
     return Text(
       title,
       style: const TextStyle(
-        fontFamily: 'HelveticaNeue', 
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary, 
+        fontFamily: 'HelveticaNeue',
+        fontSize: 13.5,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textPrimary,
       ),
     );
   }
 
   Widget _buildPaymentOption(String name, IconData icon, Color iconColor) {
-    bool isSelected = _selectedMethod == name;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedMethod = name;
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
-        ),
+    final bool isSelected = _selectedMethod == name;
+    return Pressable(
+      onTap: () => setState(() => _selectedMethod = name),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: isSelected
+            ? AppColors.neumorphicDecoration(borderRadius: 12).copyWith(
+                border: Border.all(color: AppColors.brandContrast, width: 1.4),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.brandPrimary.withValues(alpha: 0.22),
+                    const Color(0xFFF3F6F4),
+                  ],
+                ),
+              )
+            : AppColors.neumorphicDecoration(borderRadius: 12),
         child: Row(
           children: [
-            Icon(icon, color: iconColor, size: 24),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? AppColors.brandPrimary
+                    : const Color(0xFFE9EEEC),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: iconColor, size: 19),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'HelveticaNeue',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey,
+                  fontSize: 14.5,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
             Container(
-              width: 24,
-              height: 24,
+              width: 22,
+              height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
+                color: isSelected ? AppColors.brandContrast : Colors.transparent,
                 border: Border.all(
-                  color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
-                  width: isSelected ? 6 : 1,
+                  color: isSelected
+                      ? AppColors.brandContrast
+                      : AppColors.textSecondary,
+                  width: 1.6,
                 ),
               ),
+              child: isSelected
+                  ? const Icon(
+                      Icons.check,
+                      size: 13,
+                      color: AppColors.brandPrimary,
+                    )
+                  : null,
             ),
           ],
         ),
@@ -279,41 +381,68 @@ class _ExtendParkingScreenState extends State<ExtendParkingScreen> {
     );
   }
 
-  Widget _buildPaymentListTile(String name, IconData icon, Color iconColor) {
-    bool isSelected = _selectedMethod == name;
+  Widget _buildPaymentListTile(
+    String name,
+    IconData icon,
+    Color iconColor, {
+    required bool isFirst,
+    required bool isLast,
+  }) {
+    final bool isSelected = _selectedMethod == name;
     return InkWell(
-      onTap: () {
-        setState(() {
-          _selectedMethod = name;
-        });
-      },
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+      borderRadius: BorderRadius.vertical(
+        top: isFirst ? const Radius.circular(12) : Radius.zero,
+        bottom: isLast ? const Radius.circular(12) : Radius.zero,
+      ),
+      onTap: () => setState(() => _selectedMethod = name),
+      child: Container(
+        color: isSelected
+            ? AppColors.brandPrimary.withValues(alpha: 0.14)
+            : Colors.transparent,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         child: Row(
           children: [
-            Icon(icon, color: iconColor, size: 24),
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE9EEEC),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(icon, color: iconColor, size: 19),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'HelveticaNeue',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey,
+                  fontSize: 14,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
             Container(
-              width: 24,
-              height: 24,
+              width: 22,
+              height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
+                color: isSelected ? AppColors.brandContrast : Colors.transparent,
                 border: Border.all(
-                  color: isSelected ? AppColors.brandPrimary : Colors.grey.shade300,
-                  width: isSelected ? 6 : 1,
+                  color: isSelected
+                      ? AppColors.brandContrast
+                      : AppColors.textSecondary,
+                  width: 1.6,
                 ),
               ),
+              child: isSelected
+                  ? const Icon(
+                      Icons.check,
+                      size: 13,
+                      color: AppColors.brandPrimary,
+                    )
+                  : null,
             ),
           ],
         ),

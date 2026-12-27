@@ -16,6 +16,7 @@ import 'package:ob_park/services/driver_tracking_service.dart';
 import 'package:ob_park/services/google_maps_service.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/widgets/DriverAvatar.dart';
+import 'package:ob_park/widgets/seat_belt_loader.dart';
 import 'BookDriverPreferenceScreen.dart';
 import 'BookDriverTripCompletedScreen.dart';
 import '../book_mechanic/mechanic_cancelled_dialog.dart';
@@ -83,6 +84,9 @@ class _BookDriverTrackDriverScreenState
 
   GoogleMapController? _mapController;
 
+  final GlobalKey _incidentBtnKey = GlobalKey();
+  final GlobalKey _rateBtnKey = GlobalKey();
+
   late final DriverTrackingService _trackingService;
   late final DriverBookingService _bookingService;
   late final GoogleMapsService _mapsService;
@@ -127,7 +131,7 @@ class _BookDriverTrackDriverScreenState
   String get _displayDriverName =>
       (_driverName != null && _driverName!.trim().isNotEmpty)
           ? _driverName!.trim()
-          : (_hasRealBooking ? 'OBCREW Driver' : 'Amit Kumar');
+          : 'OBCREW Driver';
 
   String get _displayDriverPhone =>
       (_driverPhone != null && _driverPhone!.trim().isNotEmpty)
@@ -135,7 +139,7 @@ class _BookDriverTrackDriverScreenState
           : '';
 
   String get _displayDriverRating =>
-      (_driverRating ?? 4.8).toStringAsFixed(1);
+      _driverRating != null ? _driverRating!.toStringAsFixed(1) : '—';
 
   String get _statusSubtitle {
     switch (_tripStatus) {
@@ -156,19 +160,7 @@ class _BookDriverTrackDriverScreenState
     }
   }
 
-  String get _vehicleModelText {
-    switch (widget.driverPreference.id) {
-      case 'suv':
-        return 'White • Hyundai Creta';
-      case 'luxury':
-        return 'Black • Mercedes C-Class';
-      case 'hourly':
-        return 'Silver • Maruti Ertiga';
-      case 'sedan':
-      default:
-        return 'White • Honda City';
-    }
-  }
+  String get _vehicleModelText => widget.driverPreference.title;
 
   @override
   void initState() {
@@ -640,19 +632,28 @@ class _BookDriverTrackDriverScreenState
     if (!_hasRealBooking || _isBottomSheetOpen || !mounted) return;
     _isBottomSheetOpen = true;
     try {
-      final submitted = await showLiquidGlassBottomSheet<bool>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.white,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        builder: (_) => _RatingBottomSheet(
-          driverName: _displayDriverName,
-          bookingId: widget.bookingId!,
-          bookingService: _bookingService,
-        ),
-      );
+      Widget sheetBuilder(BuildContext _) => _RatingBottomSheet(
+            driverName: _displayDriverName,
+            bookingId: widget.bookingId!,
+            bookingService: _bookingService,
+          );
+      final submitted = _rateBtnKey.currentContext != null
+          ? await showAnchoredGlassMenu<bool>(
+              context: context,
+              anchorKey: _rateBtnKey,
+              minWidth: 290,
+              maxHeight: 360,
+              builder: sheetBuilder,
+            )
+          : await showLiquidGlassBottomSheet<bool>(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.white,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              builder: sheetBuilder,
+            );
       if (submitted == true && mounted) {
         setState(() => _hasSubmittedRating = true);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -671,18 +672,27 @@ class _BookDriverTrackDriverScreenState
     if (!_hasRealBooking || _isBottomSheetOpen || !mounted) return;
     _isBottomSheetOpen = true;
     try {
-      final submitted = await showLiquidGlassBottomSheet<bool>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.white,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        builder: (_) => _IncidentBottomSheet(
-          bookingId: widget.bookingId!,
-          bookingService: _bookingService,
-        ),
-      );
+      Widget sheetBuilder(BuildContext _) => _IncidentBottomSheet(
+            bookingId: widget.bookingId!,
+            bookingService: _bookingService,
+          );
+      final submitted = _incidentBtnKey.currentContext != null
+          ? await showAnchoredGlassMenu<bool>(
+              context: context,
+              anchorKey: _incidentBtnKey,
+              minWidth: 300,
+              maxHeight: 460,
+              builder: sheetBuilder,
+            )
+          : await showLiquidGlassBottomSheet<bool>(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.white,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              builder: sheetBuilder,
+            );
       if (submitted == true && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -753,6 +763,7 @@ class _BookDriverTrackDriverScreenState
                   ),
                   _hasRealBooking
                       ? IconButton(
+                          key: _incidentBtnKey,
                           onPressed: _showIncidentSheet,
                           tooltip: 'Report Issue',
                           icon: const Icon(
@@ -765,6 +776,24 @@ class _BookDriverTrackDriverScreenState
               ),
             ),
             const SizedBox(height: 8),
+
+            // Seat belt buckle-in animation strip (plays once when the ride starts, then dismisses).
+            AnimatedSize(
+              duration: const Duration(milliseconds: 360),
+              curve: Curves.easeOutCubic,
+              child: (_tripStatus == 'IN_PROGRESS' &&
+                      !SeatBeltRideHeader.hasPlayed(
+                          'driver_start_${widget.bookingId ?? 'local'}'))
+                  ? SeatBeltRideHeader(
+                      onceKey: 'driver_start_${widget.bookingId ?? 'local'}',
+                      title: 'Buckled in, ride started',
+                      stripHeight: 74,
+                      showMetaBar: true,
+                      autoDismiss: true,
+                      dismissDelay: const Duration(milliseconds: 1100),
+                    )
+                  : const SizedBox.shrink(),
+            ),
 
             // Google Map View (Upper portion)
             Expanded(
@@ -846,10 +875,13 @@ class _BookDriverTrackDriverScreenState
               flex: 3,
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                  boxShadow: [
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  border: Border(
+                    top: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.5),
+                  ),
+                  boxShadow: const [
                     BoxShadow(
                       color: Colors.black12,
                       blurRadius: 16,
@@ -912,7 +944,7 @@ class _BookDriverTrackDriverScreenState
                               Text(
                                 _startOtp != null
                                     ? 'Start OTP: $_startOtp${_bookingCode != null ? ' • $_bookingCode' : ''}'
-                                    : (_bookingCode ?? 'KA 05 AB 1234'),
+                                    : (_bookingCode ?? widget.driverPreference.title),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -980,12 +1012,13 @@ class _BookDriverTrackDriverScreenState
                             child: SizedBox(
                               height: 50,
                               child: ElevatedButton(
+                                key: _rateBtnKey,
                                 onPressed: _showRatingSheet,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.brandPrimary,
                                   foregroundColor: AppColors.brandContrast,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
                                 child: const Text(
@@ -1010,7 +1043,7 @@ class _BookDriverTrackDriverScreenState
                                 side: const BorderSide(
                                     color: borderColor, width: 1.2),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
                               child: const Text(
@@ -1161,7 +1194,7 @@ class _RatingBottomSheetState extends State<_RatingBottomSheet> {
                 backgroundColor: AppColors.brandPrimary,
                 foregroundColor: AppColors.brandContrast,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
               child: _isSubmitting

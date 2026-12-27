@@ -27,9 +27,9 @@ class BookMechanicChooseLocationScreen extends StatefulWidget {
   const BookMechanicChooseLocationScreen({
     super.key,
     this.serviceTitle = 'Mechanic Service',
-    this.registrationNumber = 'KA 05 AB 1234',
-    this.vehicleName = 'Honda City',
-    this.kmDriven = '45,000 km',
+    this.registrationNumber = '',
+    this.vehicleName = 'My Vehicle',
+    this.kmDriven = '',
     this.initialAddress,
     this.initialLat,
     this.initialLng,
@@ -48,6 +48,7 @@ class _BookMechanicChooseLocationScreenState
 
   static const LatLng _defaultLocation = LatLng(20.5937, 78.9629);
   LatLng _selectedLatLng = _defaultLocation;
+  bool _hasResolvedLocation = false;
   MechanicIssueSymptom _selectedSymptom = MechanicIssueSymptom.notSure;
 
   String _locationType = 'Home'; // 'Home', 'Office', 'Other'
@@ -90,6 +91,7 @@ class _BookMechanicChooseLocationScreenState
       }
       if (widget.initialLat != null && widget.initialLng != null) {
         _selectedLatLng = LatLng(widget.initialLat!, widget.initialLng!);
+        _hasResolvedLocation = true;
       }
       _locationType = 'Other';
       _setupInitialMapElements(_selectedLatLng);
@@ -127,12 +129,47 @@ class _BookMechanicChooseLocationScreenState
 
   Future<void> _useCurrentLocation() async {
     try {
-      PermissionStatus status = await Permission.location.request();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Please turn on GPS / Location Services or search your service address.'),
+            ),
+          );
+        }
+        return;
+      }
+
+      PermissionStatus status = await Permission.location.status;
+      if (status.isDenied) {
+        status = await Permission.location.request();
+      }
       if (status.isGranted) {
-        Position position = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
-        );
+        Position? position;
+        try {
+          position = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: Duration(seconds: 10),
+            ),
+          );
+        } catch (_) {
+          position = await Geolocator.getLastKnownPosition();
+        }
+        if (position == null) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Could not fetch GPS fix yet. Please search and select your address.'),
+              ),
+            );
+          }
+          return;
+        }
+
         final newLatLng = LatLng(position.latitude, position.longitude);
+        _hasResolvedLocation = true;
 
         _setupInitialMapElements(newLatLng);
 
@@ -148,7 +185,7 @@ class _BookMechanicChooseLocationScreenState
           _predictions = [];
           _addressController.text = (resolved != null && resolved.trim().isNotEmpty)
               ? resolved.trim()
-              : 'Current Location (${position.latitude.toStringAsFixed(4)}, ${position.longitude.toStringAsFixed(4)})';
+              : 'Current Location (${position!.latitude.toStringAsFixed(4)}, ${position.longitude.toStringAsFixed(4)})';
         });
 
         if (mounted) {
@@ -159,7 +196,13 @@ class _BookMechanicChooseLocationScreenState
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Location permission denied')),
+            SnackBar(
+              content: Text(
+                status.isPermanentlyDenied
+                    ? 'Location permission disabled. Enable it in Settings or search your address.'
+                    : 'Location permission denied. Please search and select your address.',
+              ),
+            ),
           );
         }
       }
@@ -215,6 +258,7 @@ class _BookMechanicChooseLocationScreenState
         sessionToken: token,
       );
       if (!mounted || coords == null) return;
+      _hasResolvedLocation = true;
       _setupInitialMapElements(coords);
       _mapController?.animateCamera(
         CameraUpdate.newCameraPosition(
@@ -240,6 +284,7 @@ class _BookMechanicChooseLocationScreenState
         _isEditingAddress = false;
         if (matched.latitude != null && matched.longitude != null) {
           final target = LatLng(matched.latitude!, matched.longitude!);
+          _hasResolvedLocation = true;
           _setupInitialMapElements(target);
           _mapController?.animateCamera(
             CameraUpdate.newCameraPosition(
@@ -440,11 +485,11 @@ class _BookMechanicChooseLocationScreenState
                                   // Service Address Card Container
                                   Container(
                                     decoration: BoxDecoration(
-                                      color: AppColors.frostedFieldFill,
-                                      borderRadius: BorderRadius.circular(18),
+                                      color: const Color(0xFFE9EEEC),
+                                      borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
-                                        color: Colors.white.withValues(alpha: 0.84),
-                                        width: 1.1,
+                                        color: Colors.white.withValues(alpha: 0.8),
+                                        width: 1.0,
                                       ),
                                     ),
                                     padding: const EdgeInsets.all(16),
@@ -510,7 +555,7 @@ class _BookMechanicChooseLocationScreenState
                                     Container(
                                       margin: const EdgeInsets.only(top: 8),
                                       constraints: const BoxConstraints(maxHeight: 200),
-                                      decoration: AppColors.frostedDecoration(borderRadius: 16),
+                                      decoration: AppColors.neumorphicDecoration(borderRadius: 10),
                                       child: ListView.separated(
                                         shrinkWrap: true,
                                         itemCount: _predictions.length,
@@ -592,11 +637,11 @@ class _BookMechanicChooseLocationScreenState
                                       children: [
                                         Container(
                                           decoration: BoxDecoration(
-                                            color: AppColors.frostedFieldFill,
-                                            borderRadius: BorderRadius.circular(16),
+                                            color: const Color(0xFFE9EEEC),
+                                            borderRadius: BorderRadius.circular(10),
                                             border: Border.all(
-                                              color: Colors.white.withValues(alpha: 0.84),
-                                              width: 1.1,
+                                              color: Colors.white.withValues(alpha: 0.8),
+                                              width: 1.0,
                                             ),
                                           ),
                                           padding: const EdgeInsets.symmetric(
@@ -708,6 +753,17 @@ class _BookMechanicChooseLocationScreenState
                       child: Pressable(
                         onTap: () {
                           final addr = _addressController.text.trim();
+                          if (!_hasResolvedLocation) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Please enable GPS or pick your service address from search results.',
+                                ),
+                                backgroundColor: AppColors.darkBackground,
+                              ),
+                            );
+                            return;
+                          }
                           Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -734,16 +790,8 @@ class _BookMechanicChooseLocationScreenState
                         child: Container(
                           width: double.infinity,
                           height: 54,
-                          decoration: BoxDecoration(
-                            gradient: AppColors.primaryBannerGradient,
-                            borderRadius: BorderRadius.circular(18),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.brandPrimary.withValues(alpha: 0.35),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                          decoration: AppColors.skeuomorphicCtaDecoration(
+                            borderRadius: 10,
                           ),
                           child: const Center(
                             child: Text(
@@ -779,17 +827,22 @@ class _BookMechanicChooseLocationScreenState
       color: Colors.transparent,
       child: InkWell(
         onTap: () => _onLocationTypeSelected(title),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-          decoration: BoxDecoration(
-            color: isSelected ? primaryDark.withOpacity(0.06) : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isSelected ? primaryDark : Colors.grey.shade200,
-              width: isSelected ? 2 : 1.2,
-            ),
-          ),
+          decoration: isSelected
+              ? AppColors.neumorphicDecoration(borderRadius: 12).copyWith(
+                  border: Border.all(color: AppColors.brandContrast, width: 1.5),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppColors.brandPrimary.withValues(alpha: 0.22),
+                      const Color(0xFFF3F6F4),
+                    ],
+                  ),
+                )
+              : AppColors.neumorphicDecoration(borderRadius: 12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

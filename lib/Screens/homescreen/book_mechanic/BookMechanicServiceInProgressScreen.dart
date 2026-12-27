@@ -8,6 +8,7 @@ import '../HomeScreen.dart';
 import 'BookMechanicCompletedScreen.dart';
 import 'mechanic_cancelled_dialog.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/mechanic_torque_loader.dart';
 
 class BookMechanicServiceInProgressScreen extends StatefulWidget {
   final String mechanicName;
@@ -17,9 +18,9 @@ class BookMechanicServiceInProgressScreen extends StatefulWidget {
 
   const BookMechanicServiceInProgressScreen({
     super.key,
-    this.mechanicName = 'Amit Kumar',
-    this.mechanicRating = '4.8 (520 jobs)',
-    this.serviceTitle = 'Full Car Service',
+    this.mechanicName = 'Assigned Mechanic',
+    this.mechanicRating = '—',
+    this.serviceTitle = 'Car Service',
     this.bookingId,
   });
 
@@ -458,15 +459,27 @@ class _BookMechanicServiceInProgressScreenState
               ),
             ),
 
-            // Main White Container Body
+            // One-shot Torque Wrench animation strip when repair starts.
+            if (!MechanicTorqueHeader.hasPlayed(
+                'mech_start_${widget.bookingId ?? 'local'}'))
+              MechanicTorqueHeader(
+                onceKey: 'mech_start_${widget.bookingId ?? 'local'}',
+                title: 'Torque locked, repair started',
+                stripHeight: 74,
+                showMetaBar: true,
+                autoDismiss: true,
+                dismissDelay: const Duration(milliseconds: 1100),
+              ),
+
+            // Main Neumorphic Container Body
             Expanded(
               child: Container(
                 width: double.infinity,
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.background,
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(28),
-                    topRight: Radius.circular(28),
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
                   ),
                 ),
                 child: Column(
@@ -680,7 +693,7 @@ class _BookMechanicServiceInProgressScreenState
                                               ),
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
-                                                    BorderRadius.circular(12),
+                                                    BorderRadius.circular(10),
                                               ),
                                             ),
                                             child: const FittedBox(
@@ -712,7 +725,7 @@ class _BookMechanicServiceInProgressScreenState
                                               foregroundColor: AppColors.brandContrast,
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
-                                                    BorderRadius.circular(12),
+                                                    BorderRadius.circular(10),
                                               ),
                                             ),
                                             child: FittedBox(
@@ -787,7 +800,7 @@ class _BookMechanicServiceInProgressScreenState
                                         width: 1.4,
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius: BorderRadius.circular(10),
                                       ),
                                     ),
                                   ),
@@ -814,20 +827,8 @@ class _BookMechanicServiceInProgressScreenState
                         child: Container(
                           width: double.infinity,
                           height: 52,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.brandPrimary.withOpacity(0.3),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                          decoration: AppColors.skeuomorphicCtaDecoration(
+                            borderRadius: 10,
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,

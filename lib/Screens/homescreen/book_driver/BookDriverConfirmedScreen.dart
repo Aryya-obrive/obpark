@@ -172,11 +172,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: borderColor, width: 1.2),
-                ),
+                decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                 child: Column(
                   children: const [
                     Text(
@@ -217,11 +213,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: borderColor, width: 1.2),
-                ),
+                decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                 child: Row(
                   children: [
                     // Driver Avatar
@@ -255,7 +247,9 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                               const Icon(Icons.star, color: Colors.amber, size: 14),
                               const SizedBox(width: 4),
                               Text(
-                                (driverRating ?? 4.8).toStringAsFixed(1),
+                                driverRating != null
+                                    ? driverRating!.toStringAsFixed(1)
+                                    : '—',
                                 style: const TextStyle(
                                   fontFamily: 'HelveticaNeue',
                                   fontSize: 11,
@@ -354,7 +348,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                     backgroundColor: AppColors.brandPrimary,
                     elevation: 2,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                   child: const Text(
@@ -407,7 +401,7 @@ class BookDriverConfirmedScreen extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: borderColor, width: 1.2),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                   child: const Text(

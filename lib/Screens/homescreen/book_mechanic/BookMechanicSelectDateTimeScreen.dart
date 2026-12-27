@@ -35,10 +35,10 @@ class BookMechanicSelectDateTimeScreen extends StatefulWidget {
   const BookMechanicSelectDateTimeScreen({
     super.key,
     this.serviceTitle = 'Mechanic Service',
-    this.registrationNumber = 'KA 05 AB 1234',
+    this.registrationNumber = '',
     this.locationType = 'Home',
-    this.vehicleName = 'Honda City',
-    this.kmDriven = '45,000 km',
+    this.vehicleName = 'My Vehicle',
+    this.kmDriven = '',
     this.pickupAddress,
     this.pickupLat,
     this.pickupLng,
@@ -174,7 +174,14 @@ class _BookMechanicSelectDateTimeScreenState
                           // Booking Mode Toggle: Immediate vs Schedule Later
                           Container(
                             padding: const EdgeInsets.all(4),
-                            decoration: AppColors.frostedDecoration(borderRadius: 16),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE9EEEC),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.8),
+                                width: 1.0,
+                              ),
+                            ),
                               child: Row(
                                 children: [
                                   Expanded(
@@ -184,7 +191,7 @@ class _BookMechanicSelectDateTimeScreenState
                                         padding: const EdgeInsets.symmetric(vertical: 12),
                                         decoration: BoxDecoration(
                                           color: _isImmediate ? AppColors.brandPrimary : Colors.transparent,
-                                          borderRadius: BorderRadius.circular(11),
+                                          borderRadius: BorderRadius.circular(8),
                                         ),
                                         alignment: Alignment.center,
                                         child: Text(
@@ -206,7 +213,7 @@ class _BookMechanicSelectDateTimeScreenState
                                         padding: const EdgeInsets.symmetric(vertical: 12),
                                         decoration: BoxDecoration(
                                           color: !_isImmediate ? AppColors.brandPrimary : Colors.transparent,
-                                          borderRadius: BorderRadius.circular(11),
+                                          borderRadius: BorderRadius.circular(8),
                                         ),
                                         alignment: Alignment.center,
                                         child: Text(
@@ -292,28 +299,9 @@ class _BookMechanicSelectDateTimeScreenState
                                             horizontal: 12,
                                             vertical: 10,
                                           ),
-                                          decoration: BoxDecoration(
-                                            color: isSelected
-                                                ? AppColors.brandPrimary
-                                                : Colors.white,
-                                            borderRadius: BorderRadius.circular(14),
-                                            border: Border.all(
-                                              color: isSelected
-                                                  ? AppColors.brandContrast
-                                                  : Colors.grey.shade300,
-                                              width: 1.2,
-                                            ),
-                                            boxShadow: isSelected
-                                                ? [
-                                                    BoxShadow(
-                                                      color: AppColors.brandPrimary
-                                                          .withValues(alpha: 0.3),
-                                                      blurRadius: 6,
-                                                      offset: const Offset(0, 3),
-                                                    ),
-                                                  ]
-                                                : [],
-                                          ),
+                                          decoration: isSelected
+                                              ? AppColors.skeuomorphicCtaDecoration(borderRadius: 10)
+                                              : AppColors.neumorphicDecoration(borderRadius: 10),
                                           child: Column(
                                             mainAxisSize: MainAxisSize.min,
                                             mainAxisAlignment:
@@ -526,16 +514,8 @@ class _BookMechanicSelectDateTimeScreenState
                         child: Container(
                             width: double.infinity,
                             height: 54,
-                            decoration: BoxDecoration(
-                              gradient: AppColors.primaryBannerGradient,
-                              borderRadius: BorderRadius.circular(18),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.brandPrimary.withValues(alpha: 0.35),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                            decoration: AppColors.skeuomorphicCtaDecoration(
+                              borderRadius: 10,
                             ),
                             child: const Center(
                               child: Text(
@@ -578,14 +558,23 @@ class _BookMechanicSelectDateTimeScreenState
             }
           });
         },
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-          decoration: AppColors.frostedDecoration(
-            selected: isSelected,
-            borderRadius: 16,
-          ),
+          decoration: isSelected
+              ? AppColors.neumorphicDecoration(borderRadius: 12).copyWith(
+                  border: Border.all(color: AppColors.brandContrast, width: 1.5),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppColors.brandPrimary.withValues(alpha: 0.22),
+                      const Color(0xFFF3F6F4),
+                    ],
+                  ),
+                )
+              : AppColors.neumorphicDecoration(borderRadius: 12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

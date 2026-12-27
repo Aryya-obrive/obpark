@@ -1,211 +1,191 @@
 import 'package:flutter/material.dart';
-import '../../../models/EvStationModel.dart';
-import 'EvHistoryScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/models/EvStationModel.dart';
+import 'package:ob_park/providers/ev_provider.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'EvHistoryScreen.dart';
 
-class EvSessionSummaryScreen extends StatefulWidget {
+class EvSessionSummaryScreen extends ConsumerStatefulWidget {
   final EvStationModel station;
   final double amount;
+  final int elapsedSeconds;
+  final double energyDeliveredKwh;
+  final double powerKw;
+  final String? vehicleLabel;
 
   const EvSessionSummaryScreen({
     super.key,
     required this.station,
     required this.amount,
+    this.elapsedSeconds = 0,
+    this.energyDeliveredKwh = 0.0,
+    this.powerKw = 22.0,
+    this.vehicleLabel,
   });
 
   @override
-  State<EvSessionSummaryScreen> createState() => _EvSessionSummaryScreenState();
+  ConsumerState<EvSessionSummaryScreen> createState() =>
+      _EvSessionSummaryScreenState();
 }
 
-class _EvSessionSummaryScreenState extends State<EvSessionSummaryScreen> {
+class _EvSessionSummaryScreenState
+    extends ConsumerState<EvSessionSummaryScreen> {
   int _rating = 5;
+  late final String _sessionId;
+  late final String _formattedDateTime;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _sessionId =
+        'EV-${now.millisecondsSinceEpoch.toString().substring(6)}';
+    _formattedDateTime = _formatDateTime(now);
+  }
+
+  String _formatDateTime(DateTime d) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
+    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    final m = d.minute.toString().padLeft(2, '0');
+    final ampm = d.hour >= 12 ? 'PM' : 'AM';
+    return '${d.day.toString().padLeft(2, '0')} ${months[d.month - 1]} ${d.year}, $h:$m $ampm';
+  }
+
+  String get _durationFormatted {
+    final mins = (widget.elapsedSeconds ~/ 60).toString().padLeft(2, '0');
+    final secs = (widget.elapsedSeconds % 60).toString().padLeft(2, '0');
+    return '00:$mins:$secs';
+  }
 
   @override
   Widget build(BuildContext context) {
+    final s = widget.station;
     return Scaffold(
-      backgroundColor: AppColors.brandPrimary, // Dark green background at top
+      backgroundColor: AppColors.background,
       body: SafeArea(
-        bottom: false,
         child: Column(
           children: [
-            _buildAppBar(context),
-            const SizedBox(height: 16),
+            const UtilityAppBar(
+              title: 'Session Summary',
+              badgeLabel: 'CHARGING COMPLETE',
+            ),
             Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(30),
-                    topRight: Radius.circular(30),
-                  ),
-                ),
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.station.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.name,
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _formattedDateTime,
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const Divider(
+                          color: AppColors.frostedDivider, height: 24),
+                      _row('Session ID', _sessionId),
+                      _row('Connector',
+                          '${s.chargingSpeed} • ${widget.powerKw.toStringAsFixed(0)} kW'),
+                      _row('Energy Delivered',
+                          '${widget.energyDeliveredKwh.toStringAsFixed(3)} kWh'),
+                      _row('Duration', _durationFormatted),
+                      if (widget.vehicleLabel != null)
+                        _row('Vehicle', widget.vehicleLabel!),
+                      _row(
+                        'Estimated Total',
+                        widget.amount > 0
+                            ? '₹${widget.amount.toStringAsFixed(2)}'
+                            : s.tariffLabel,
+                      ),
+                      const Divider(
+                          color: AppColors.frostedDivider, height: 24),
+                      const Center(
+                        child: Text(
+                          'Rate this Charging Experience',
+                          style: TextStyle(
                             fontFamily: 'HelveticaNeue',
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          '12 May 2025, 10:00 AM', // Mock date/time
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                        const SizedBox(height: 32),
-                        
-                        _buildSummaryRow('Session ID', 'EVS12S0S121000'),
-                        _buildDivider(),
-                        _buildSummaryRow('Connector', '${widget.station.chargingSpeed} - 120 kW'),
-                        _buildDivider(),
-                        _buildSummaryRow('Energy Delivered', '8.7 kWh'),
-                        _buildDivider(),
-                        _buildSummaryRow('Session Duration', '00:32:18'),
-                        _buildDivider(),
-                        
-                        // Total Cost
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              const Expanded(
-                                child: Text(
-                                  'Total Cost',
-                                  style: TextStyle(
-                                    fontFamily: 'HelveticaNeue',
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                '₹${widget.amount.toStringAsFixed(2)}',
-                                style: const TextStyle(
-                                  fontFamily: 'HelveticaNeue',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        
-                        _buildDivider(),
-                        _buildSummaryRow('Payment Method', 'UPI'),
-                        
-                        const SizedBox(height: 32),
-                        
-                        // Rating Section
-                        Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: AppColors.background,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Column(
-                            children: [
-                              const Text(
-                                'How was your experience?',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: List.generate(5, (index) {
-                                  return GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        _rating = index + 1;
-                                      });
-                                    },
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Icon(
-                                        Icons.star,
-                                        size: 40,
-                                        color: index < _rating ? AppColors.success : Colors.grey.shade300,
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                _getRatingText(),
-                                style: const TextStyle(
-                                  fontFamily: 'HelveticaNeue',
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.success,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        
-                        const SizedBox(height: 32),
-                        
-                        // Download Receipt Button
-                        Container(
-                          width: double.infinity,
-                          height: 50,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(5, (i) {
+                          final star = i + 1;
+                          return IconButton(
+                            onPressed: () => setState(() => _rating = star),
+                            icon: Icon(
+                              star <= _rating
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
+                              color: AppColors.brandContrast,
+                              size: 30,
                             ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: ElevatedButton(
-                            onPressed: () {
-                              Navigator.of(context).popUntil((route) => route.isFirst);
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              shadowColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: const Text(
-                              'Download Receipt',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.brandContrast,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 40),
-                      ],
-                    ),
+                          );
+                        }),
+                      ),
+                    ],
                   ),
                 ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: UtilityPrimaryButton(
+                label: 'Save & View History',
+                onPressed: () {
+                  ref.read(evHistoryProvider.notifier).addSession(
+                        EvSessionRecord(
+                          sessionId: _sessionId,
+                          stationName: s.name,
+                          dateTime: _formattedDateTime,
+                          durationText: _durationFormatted,
+                          energyKwh: widget.energyDeliveredKwh,
+                          cost: widget.amount,
+                          status: 'Completed',
+                          rating: _rating.toDouble(),
+                          vehicleLabel: widget.vehicleLabel,
+                        ),
+                      );
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const EvHistoryScreen(),
+                    ),
+                  );
+                },
               ),
             ),
           ],
@@ -214,82 +194,34 @@ class _EvSessionSummaryScreenState extends State<EvSessionSummaryScreen> {
     );
   }
 
-  Widget _buildAppBar(BuildContext context) {
+  Widget _row(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          CustomBackButton(),
-          const Text(
-            'Session Summary',
-            style: TextStyle(
+          Text(
+            label,
+            style: const TextStyle(
               fontFamily: 'HelveticaNeue',
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.brandContrast,
+              fontSize: 12.5,
+              color: AppColors.textSecondary,
             ),
           ),
-          GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const EvHistoryScreen()),
-              );
-            },
-            child: const Icon(Icons.history, color: Colors.white, size: 28),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSummaryRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.grey,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
           Flexible(
             child: Text(
               value,
-              textAlign: TextAlign.end,
+              textAlign: TextAlign.right,
               style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
               ),
             ),
           ),
         ],
       ),
     );
-  }
-
-  Widget _buildDivider() {
-    return Divider(color: Colors.grey.shade200, height: 1);
-  }
-  
-  String _getRatingText() {
-    switch (_rating) {
-      case 1: return 'Poor';
-      case 2: return 'Fair';
-      case 3: return 'Good';
-      case 4: return 'Very Good';
-      case 5: return 'Great!';
-      default: return '';
-    }
   }
 }

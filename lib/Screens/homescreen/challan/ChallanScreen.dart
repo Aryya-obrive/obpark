@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'ChallanDetailScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/data/services/customer_garage_service.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'ChallanDetailScreen.dart';
 
 class ChallanScreen extends StatefulWidget {
   const ChallanScreen({super.key});
@@ -13,6 +13,22 @@ class ChallanScreen extends StatefulWidget {
 
 class _ChallanScreenState extends State<ChallanScreen> {
   final TextEditingController _vehicleNoController = TextEditingController();
+  List<CustomerVehicleDto>? _savedVehicles;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedVehicles();
+  }
+
+  Future<void> _loadSavedVehicles() async {
+    try {
+      final list = await CustomerGarageService().getVehicles();
+      if (mounted) setState(() => _savedVehicles = list);
+    } catch (_) {
+      if (mounted) setState(() => _savedVehicles = const []);
+    }
+  }
 
   @override
   void dispose() {
@@ -20,374 +36,153 @@ class _ChallanScreenState extends State<ChallanScreen> {
     super.dispose();
   }
 
+  void _checkChallan() {
+    final plate = _vehicleNoController.text.trim().toUpperCase();
+    if (plate.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter your vehicle number.')),
+      );
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChallanDetailScreen(vehicleNumber: plate),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // App Bar
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Column(
+          children: [
+            const UtilityAppBar(
+              title: 'E-Challan',
+              badgeLabel: 'E-CHALLAN • LIVE LOOKUP',
+              supportTitle: 'E-Challan Help',
+              supportBody:
+                  'Check live pending and settled traffic challans across state & VAHAN portals.',
+              supportPoints: [
+                'Tap the vehicle icon in the plate field to select a saved garage vehicle.',
+                'Tap any challan card for full offence details and court status.',
+              ],
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const CustomBackButton(),
+                    UtilityPlateEntryCard(
+                      kicker: 'Check pending e-challans with',
+                      ctaLabel: 'Check E-Challan',
+                      controller: _vehicleNoController,
+                      savedVehicles: _savedVehicles,
+                      onSubmit: _checkChallan,
+                    ),
+                    const SizedBox(height: 26),
                     const Text(
-                      'E-challan',
+                      'Why Check with OBPARK',
                       style: TextStyle(
                         fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
+                    const SizedBox(height: 12),
                     Container(
-                      width: 40,
-                      height: 40,
-                      decoration: AppColors.frostedDecoration(borderRadius: 20),
-                      child: const Icon(
-                        Icons.headset_mic_outlined,
-                        color: AppColors.brandContrast,
-                        size: 20,
+                      padding: const EdgeInsets.all(16),
+                      decoration:
+                          AppColors.neumorphicDecoration(borderRadius: 12),
+                      child: const Column(
+                        children: [
+                          _ChallanFeature(
+                            icon: Icons.flash_on_rounded,
+                            title: 'Instant Portal Lookup',
+                            subtitle:
+                                'Fetches live paid and unpaid challans by registration number.',
+                          ),
+                          Divider(
+                              color: AppColors.frostedDivider, height: 22),
+                          _ChallanFeature(
+                            icon: Icons.gavel_rounded,
+                            title: 'Court & RTO Clarity',
+                            subtitle:
+                                'See offence summary, RTO jurisdiction, and court flags cleanly.',
+                          ),
+                          Divider(
+                              color: AppColors.frostedDivider, height: 22),
+                          _ChallanFeature(
+                            icon: Icons.receipt_long_outlined,
+                            title: 'Organised History',
+                            subtitle:
+                                'Filter all records by Paid or Unpaid status at any time.',
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 6),
-              // Subtitle
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                  SizedBox(width: 8),
-                  Text(
-                    'E-CHALLAN  •  INSTANT CHECK',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      color: AppColors.textSecondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                  Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Main Card
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                padding: const EdgeInsets.all(20),
-                decoration: AppColors.frostedDecoration(borderRadius: 20),
-                    child: Column(
-                      children: [
-                        const Text(
-                          'Pay your e-challan with',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            color: Colors.grey,
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'OBPARK',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            color: AppColors.textPrimary,
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
-                        const SizedBox(height: 30),
-
-                        // Vehicle Number Input
-                        Container(
-                          height: 55,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade300, width: 2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 70,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.brandPrimary,
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(10),
-                                    bottomLeft: Radius.circular(10),
-                                  ),
-                                ),
-                                child: const Center(
-                                  child: Text(
-                                    'IND',
-                                    style: TextStyle(
-                                      fontFamily: 'HelveticaNeue',
-                                      color: AppColors.brandContrast,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: TextField(
-                                  controller: _vehicleNoController,
-                                  textCapitalization: TextCapitalization.characters,
-                                  inputFormatters: [
-                                    TextInputFormatter.withFunction((oldValue, newValue) {
-                                      return newValue.copyWith(text: newValue.text.toUpperCase());
-                                    }),
-                                  ],
-                                  style: const TextStyle(
-                                    fontFamily: 'HelveticaNeue',
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 2,
-                                  ),
-                                  decoration: const InputDecoration(
-                                    hintText: 'HP21011234',
-                                    hintStyle: TextStyle(color: Colors.grey),
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    disabledBorder: InputBorder.none,
-                                    filled: false,
-                                    contentPadding: EdgeInsets.symmetric(horizontal: 16),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-
-                        // Check Challan Button
-                        SizedBox(
-                          width: double.infinity,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: AppColors.primaryBannerGradient,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: ElevatedButton(
-                              onPressed: () {
-                                if (_vehicleNoController.text.isNotEmpty) {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => ChallanDetailScreen(
-                                        vehicleNumber: _vehicleNoController.text,
-                                      ),
-                                    ),
-                                  );
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Please enter a vehicle number')),
-                                  );
-                                }
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: const Text(
-                                'Check Challan',
-                                style: TextStyle(
-                                  fontFamily: 'HelveticaNeue',
-                                  color: AppColors.brandContrast,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        // Instant status container
-                        Transform.translate(
-                          offset: const Offset(0, -5),
-                          child: Container(
-                            width: 220,
-                            padding: const EdgeInsets.symmetric(vertical: 6),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE0F7FA), // Light cyan color
-                              borderRadius: const BorderRadius.only(
-                                bottomLeft: Radius.circular(12),
-                                bottomRight: Radius.circular(12),
-                              ),
-                            ),
-                            child: const Center(
-                              child: Text(
-                                'Instant status and payment',
-                                style: TextStyle(
-                                  fontFamily: 'HelveticaNeue',
-                                  color: Colors.teal,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        
-                        const SizedBox(height: 30),
-
-                        // Exclusive OBPARK Benefits Divider
-                        _buildDividerText('Exclusive OBPARK Benefits'),
-                        const SizedBox(height: 20),
-
-                        // Benefits Row
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            _buildBenefitCard(),
-                            _buildBenefitCard(),
-                            _buildBenefitCard(),
-                          ],
-                        ),
-
-                        const SizedBox(height: 30),
-
-                        // Pay your challan in 90 second Divider
-                        _buildDividerText('Pay your challan in 90 second'),
-                        const SizedBox(height: 20),
-
-                        // Steps Row
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildStep(Icons.feed_outlined, 'Enter\nVehicle No.', isActive: true),
-                            const Padding(
-                              padding: EdgeInsets.only(top: 15),
-                              child: Icon(Icons.chevron_right, color: Colors.grey, size: 20),
-                            ),
-                            _buildStep(Icons.contactless_outlined, 'Check\nChallan'),
-                            const Padding(
-                              padding: EdgeInsets.only(top: 15),
-                              child: Icon(Icons.chevron_right, color: Colors.grey, size: 20),
-                            ),
-                            _buildStep(Icons.receipt_long_outlined, 'Review &\nPay'),
-                            const Padding(
-                              padding: EdgeInsets.only(top: 15),
-                              child: Icon(Icons.chevron_right, color: Colors.grey, size: 20),
-                            ),
-                            _buildStep(Icons.verified, 'Receipt\nGenerated', isGreen: true),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 30),
-                ],
-              ),
             ),
-          ),
+          ],
+        ),
+      ),
     );
   }
+}
 
-  Widget _buildDividerText(String text) {
+class _ChallanFeature extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  const _ChallanFeature({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(child: Divider(color: Colors.grey, thickness: 1)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
-            text,
-            style: const TextStyle(
-              fontFamily: 'HelveticaNeue',
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
+        Container(
+          width: 40,
+          height: 40,
+          decoration: AppColors.claymorphicDecoration(borderRadius: 10),
+          child: Icon(icon, size: 20, color: AppColors.brandContrast),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
           ),
         ),
-        const Expanded(child: Divider(color: Colors.grey, thickness: 1)),
       ],
-    );
-  }
-
-  Widget _buildBenefitCard() {
-    return Container(
-      width: 90,
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      decoration: AppColors.frostedDecoration(borderRadius: 16),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: AppColors.secondarySurface,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.percent, color: AppColors.brandContrast, size: 18),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            '12000+',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-          ),
-          const Text(
-            'challans paid',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              color: Colors.grey,
-              fontSize: 10,
-              height: 1.2,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStep(IconData icon, String label, {bool isActive = false, bool isGreen = false}) {
-    return Expanded(
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: isActive ? AppColors.secondarySurface : Colors.transparent,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              color: isGreen ? Colors.green : (isActive ? AppColors.brandPrimary : Colors.grey),
-              size: 24,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'HelveticaNeue',
-              color: Colors.black87,
-              fontSize: 9,
-              height: 1.2,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -90,7 +90,7 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                       child: Container(
-                        decoration: AppColors.frostedDecoration(borderRadius: 20),
+                        decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                         padding: const EdgeInsets.all(20),
                         child: Column(
                           children: [
@@ -146,9 +146,11 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: AppColors.background,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: Colors.grey.shade200),
+                                color: const Color(0xFFE9EEEC),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                ),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,16 +270,8 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                         child: Container(
                           width: double.infinity,
                           height: 54,
-                          decoration: BoxDecoration(
-                            gradient: AppColors.primaryBannerGradient,
-                            borderRadius: BorderRadius.circular(18),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.brandPrimary.withValues(alpha: 0.35),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                          decoration: AppColors.skeuomorphicCtaDecoration(
+                            borderRadius: 10,
                           ),
                           child: Center(
                             child: Text(

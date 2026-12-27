@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'PolicyHistoryScreen.dart';
-import 'PlanSelectionScreen.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/providers/vehicle_provider.dart';
+import 'package:ob_park/widgets/obpark_loader.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
 import '../challan/ChallanDetailScreen.dart';
 import '../challan/ChallanInfo.dart';
-import '../../../data/models/rc_details_dto.dart';
-import '../../../providers/vehicle_provider.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
-import 'package:ob_park/core/theme/app_colors.dart';
+import 'PlanSelectionScreen.dart';
+import 'PolicyHistoryScreen.dart';
 
 class VehicleDetailsScreen extends ConsumerStatefulWidget {
   final String carNumber;
@@ -22,16 +23,18 @@ class VehicleDetailsScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<VehicleDetailsScreen> createState() => _VehicleDetailsScreenState();
+  ConsumerState<VehicleDetailsScreen> createState() =>
+      _VehicleDetailsScreenState();
 }
 
 class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
+  final GlobalKey _specsKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || widget.carNumber.isEmpty) return;
-      // Always start blank: never show a previous car's cached data.
       ref.read(vehicleProvider.notifier).reset();
       _fetchChallans();
       _fetchRcDetails();
@@ -43,628 +46,391 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
   }
 
   void _fetchChallans() {
-    final w = widget;
-    if (w.chassisNumber.isNotEmpty && w.engineNumber.isNotEmpty) {
+    if (widget.chassisNumber.isNotEmpty && widget.engineNumber.isNotEmpty) {
       ref.read(vehicleProvider.notifier).fetchChallans(
-        rcNumber: w.carNumber,
-        chassisNumber: w.chassisNumber,
-        engineNumber: w.engineNumber,
-      );
+            rcNumber: widget.carNumber,
+            chassisNumber: widget.chassisNumber,
+            engineNumber: widget.engineNumber,
+          );
     } else {
-      ref.read(vehicleProvider.notifier).fetchChallansAdvanced(w.carNumber);
+      ref.read(vehicleProvider.notifier).fetchChallansAdvanced(widget.carNumber);
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Dark Green Curved Background
-          Container(
-            height: 320,
-            decoration: const BoxDecoration(
-              color: AppColors.brandPrimary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(40),
-                bottomRight: Radius.circular(40),
-              ),
-            ),
-          ),
-          SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  _buildAppBar(context),
-                  const SizedBox(height: 16),
-                  _buildHeaderSubtitle(),
-                  const SizedBox(height: 24),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: _buildDetailsCard(context),
-                  ),
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: _buildPendingChallansCard(),
-                  ),
-                  const SizedBox(height: 24),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => PlanSelectionScreen(
-                                  carNumber: widget.carNumber,
-                                ),
-                              ),
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          child: const Text(
-                            'Continue',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.brandContrast,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: OutlinedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const PolicyHistoryScreen(),
-                            ),
-                          );
-                        },
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: AppColors.brandPrimary, width: 1),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        child: const Text(
-                          'View Previous Insurance',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 40),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAppBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          CustomBackButton(),
-          const Text(
-            'Vehicle details',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: AppColors.brandContrast,
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.headset_mic_outlined, size: 18, color: Colors.black87),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeaderSubtitle() {
-    return const Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-        SizedBox(width: 8),
-        Text(
-          'CAR INSURANCE  •  DONE RIGHT',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 10,
-            color: AppColors.brandContrast,
-            letterSpacing: 1.5,
-          ),
-        ),
-        SizedBox(width: 8),
-        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-      ],
-    );
-  }
-
   String _or(String? v, String fallback) =>
-      (v == null || v.isEmpty) ? fallback : v;
+      (v == null || v.trim().isEmpty) ? fallback : v.trim();
 
   String _ownerNumberText(String n) {
     final i = int.tryParse(n);
     if (i == null || n.isEmpty) return '—';
     final suffix = i == 1 ? 'st' : i == 2 ? 'nd' : i == 3 ? 'rd' : 'th';
-    return '$i$suffix owner';
+    return '$i$suffix Owner';
   }
 
-  Widget _buildDetailsCard(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(vehicleProvider);
     final dto = state.rcDetails;
-    final insured = dto?.isInsured ?? false;
+    final challanList = state.advancedChallans.isNotEmpty
+        ? state.advancedChallans.map(ChallanInfo.advanced).toList()
+        : state.challans.map(ChallanInfo.basic).toList();
+    final unpaidChallans = challanList.where((c) => !c.isPaid).toList();
+    final pendingTotal = unpaidChallans.fold<num>(0, (s, c) => s + c.amount);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: state.isRcLoading && dto == null
-          ? const SizedBox(
-              height: 220,
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-            )
-          : dto == null
-              ? SizedBox(
-                  height: 220,
-                  child: Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text(
-                          "Couldn't load vehicle details",
-                          style: TextStyle(fontSize: 13, color: Colors.black54),
-                        ),
-                        TextButton(
-                          onPressed: _fetchRcDetails,
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : Column(
-              children: [
-                const SizedBox(height: 24),
-                const Text(
-                  'Vehicle Details',
-                  style: TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 60,
-                        height: 60,
-                        decoration: const BoxDecoration(
-                          color: AppColors.secondarySurface,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Center(
-                          child: Icon(Icons.directions_car, color: AppColors.brandContrast, size: 30),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _or(dto.vehicleDisplayName, '—'),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black87,
-                              ),
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            UtilityAppBar(
+              title: 'Vehicle Details',
+              badgeLabel: widget.carNumber.isEmpty
+                  ? null
+                  : widget.carNumber.toUpperCase(),
+            ),
+            Expanded(
+              child: state.isRcLoading && dto == null
+                  ? const Center(child: ObparkLoader(size: 36))
+                  : dto == null
+                      ? Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Center(
+                            child: UtilityEmptyStateCard(
+                              icon: Icons.directions_car_outlined,
+                              title: 'Couldn’t Load Vehicle Details',
+                              message: state.error ??
+                                  'Unable to load RC data for ${widget.carNumber}.',
+                              actionLabel: 'Retry',
+                              onAction: _fetchRcDetails,
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${_or(dto.fuelType, '—')}  •  ${_or(dto.cubicCapacity, '—')} CC',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: Colors.black54,
+                          ),
+                        )
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(18),
+                                decoration: AppColors.neumorphicDecoration(
+                                    borderRadius: 12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Container(
+                                          width: 52,
+                                          height: 52,
+                                          decoration:
+                                              AppColors.claymorphicDecoration(
+                                                  borderRadius: 10),
+                                          child: const Icon(
+                                            Icons.directions_car_rounded,
+                                            color: AppColors.brandContrast,
+                                            size: 28,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                _or(dto.vehicleDisplayName, '—'),
+                                                style: const TextStyle(
+                                                  fontFamily: 'HelveticaNeue',
+                                                  fontSize: 16.5,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: AppColors.textPrimary,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 3),
+                                              Text(
+                                                '${_or(dto.fuelType, '—')} • ${_or(dto.cubicCapacity, '—')} CC',
+                                                style: const TextStyle(
+                                                  fontFamily: 'HelveticaNeue',
+                                                  fontSize: 12.5,
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 9, vertical: 5),
+                                          decoration: BoxDecoration(
+                                            color: (dto.isInsured
+                                                    ? AppColors.success
+                                                    : AppColors.warning)
+                                                .withValues(alpha: 0.14),
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                          child: Text(
+                                            dto.insuranceStatus.toUpperCase(),
+                                            style: TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: dto.isInsured
+                                                  ? AppColors.success
+                                                  : AppColors.warning,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const Divider(
+                                        color: AppColors.frostedDivider,
+                                        height: 24),
+                                    _gridRow(
+                                      'Owner Name',
+                                      _or(dto.ownerName, '—'),
+                                      'Ownership',
+                                      _ownerNumberText(_or(dto.ownerNumber, '')),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    _gridRow(
+                                      'Reg. Date',
+                                      _or(formatDate(dto.registrationDate), '—'),
+                                      'RTO',
+                                      _or(dto.registeredAt, '—'),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    _gridRow(
+                                      'Insurer',
+                                      _or(dto.insuranceCompany, '—'),
+                                      'Policy Valid Till',
+                                      _or(formatDate(dto.insuranceValidTill),
+                                          '—'),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    _gridRow(
+                                      'PUCC Valid Till',
+                                      _or(formatDate(dto.puccValidTill), '—'),
+                                      'Fitness Valid Till',
+                                      _or(formatDate(dto.fitnessValidTill),
+                                          '—'),
+                                    ),
+                                    const SizedBox(height: 14),
+                                    Pressable(
+                                      onTap: () => showAnchoredSupportMenu(
+                                        context: context,
+                                        anchorKey: _specsKey,
+                                        title: 'Full RC Specifications',
+                                        body:
+                                            'RC Status: ${_or(dto.rcStatus, '—')} • Norms: ${_or(dto.normsType, '—')}',
+                                        points: [
+                                          'Chassis No.: ${_or(dto.chassisNumber, '—')}',
+                                          'Engine No.: ${_or(dto.engineNumber, '—')}',
+                                          'Color: ${_or(dto.color, '—')}',
+                                          'Seat Capacity: ${_or(dto.seatCapacity, '—')}',
+                                          'Road Tax Valid Till: ${_or(dto.taxValidTill, '—')}',
+                                        ],
+                                      ),
+                                      child: Container(
+                                        key: _specsKey,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.secondarySurface,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.info_outline_rounded,
+                                                size: 16,
+                                                color: AppColors.brandContrast),
+                                            SizedBox(width: 6),
+                                            Text(
+                                              'View Engine, Chassis & Tax Info',
+                                              style: TextStyle(
+                                                fontFamily: 'HelveticaNeue',
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.brandContrast,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: Colors.grey.shade300),
+                              const SizedBox(height: 16),
+                              Pressable(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ChallanDetailScreen(
+                                        vehicleNumber: widget.carNumber,
+                                        chassisNumber: dto.chassisNumber,
+                                        engineNumber: dto.engineNumber,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: AppColors.neumorphicDecoration(
+                                      borderRadius: 12),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 42,
+                                        height: 42,
+                                        decoration:
+                                            AppColors.claymorphicDecoration(
+                                                borderRadius: 10),
+                                        child: Icon(
+                                          Icons.receipt_long_outlined,
+                                          color: unpaidChallans.isNotEmpty
+                                              ? AppColors.error
+                                              : AppColors.success,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            const Text(
+                                              'Pending Challans',
+                                              style: TextStyle(
+                                                fontFamily: 'HelveticaNeue',
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w800,
+                                                color: AppColors.textPrimary,
+                                              ),
+                                            ),
+                                            Text(
+                                              state.isLoading
+                                                  ? 'Checking live challans...'
+                                                  : unpaidChallans.isEmpty
+                                                      ? 'No pending challans'
+                                                      : '${unpaidChallans.length} unpaid • ₹${formatAmount(pendingTotal)}',
+                                              style: const TextStyle(
+                                                fontFamily: 'HelveticaNeue',
+                                                fontSize: 12,
+                                                color: AppColors.textSecondary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.chevron_right_rounded,
+                                        color: AppColors.brandContrast,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
+                              const SizedBox(height: 16),
+                              Row(
                                 children: [
-                                  const Text(
-                                    'IND',
-                                    style: TextStyle(
-                                      fontFamily: 'HelveticaNeue',
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
+                                  Expanded(
+                                    child: Pressable(
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => PolicyHistoryScreen(
+                                              carNumber: widget.carNumber,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: Container(
+                                        height: 48,
+                                        decoration:
+                                            AppColors.neumorphicDecoration(
+                                                borderRadius: 10),
+                                        alignment: Alignment.center,
+                                        child: const Text(
+                                          'Policy History',
+                                          style: TextStyle(
+                                            fontFamily: 'HelveticaNeue',
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
-                                  Container(width: 1, height: 12, color: Colors.grey.shade300),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    widget.carNumber.isEmpty ? '—' : widget.carNumber,
-                                    style: const TextStyle(
-                                      fontFamily: 'HelveticaNeue',
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black87,
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: UtilityPrimaryButton(
+                                      label: 'Explore Plans',
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => PlanSelectionScreen(
+                                              carNumber: widget.carNumber,
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                const Divider(color: AppColors.border, height: 1),
-                const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Registration',
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final tileWidth = (constraints.maxWidth - 12) / 2;
-                          return Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              _buildInfoTile(Icons.person_outline, 'Owner Name',
-                                  _or(dto.ownerName, '—'), tileWidth),
-                              _buildInfoTile(Icons.confirmation_number_outlined, 'Owner Number',
-                                  _ownerNumberText(_or(dto.ownerNumber, '')), tileWidth),
-                              _buildInfoTile(Icons.calendar_today_outlined, 'Registration Date',
-                                  _or(formatDate(dto.registrationDate), '—'), tileWidth),
-                              _buildInfoTile(Icons.location_on_outlined, 'RTO',
-                                  _or(dto.registeredAt, '—'), tileWidth),
                             ],
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 20),
-                      const Text(
-                        'Vehicle Specs',
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final tileWidth = (constraints.maxWidth - 12) / 2;
-                          return Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              _buildInfoTile(Icons.directions_car_outlined, 'Vehicle Class',
-                                  _or(dto.vehicleCategoryDescription, '—'), tileWidth),
-                              _buildInfoTile(Icons.local_gas_station_outlined, 'Fuel Type',
-                                  _or(dto.fuelType, '—'), tileWidth),
-                              _buildInfoTile(Icons.settings_outlined, 'Engine Number',
-                                  _or(dto.engineNumber, _or(widget.engineNumber, '—')), tileWidth,
-                                  maxLines: null),
-                              _buildInfoTile(Icons.link_outlined, 'Chassis Number',
-                                  _or(dto.chassisNumber, _or(widget.chassisNumber, '—')), tileWidth,
-                                  maxLines: null),
-                            ],
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 20),
-                      const Text(
-                        'Insurance',
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final tileWidth = (constraints.maxWidth - 12) / 2;
-                          return Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              _buildInfoTile(
-                                Icons.security_outlined,
-                                'Status',
-                                _or(dto.insuranceStatus, '—'),
-                                tileWidth,
-                                valueColor: insured ? AppColors.success : Colors.red.shade400,
-                                tileColor: insured ? AppColors.secondarySurface : const Color(0xFFFFF3E0),
-                              ),
-                              if (dto.insuranceValidTill.isNotEmpty)
-                                _buildInfoTile(Icons.event_outlined, 'Valid Till',
-                                    formatDate(dto.insuranceValidTill), tileWidth),
-                            ],
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                _buildAlertBox(insured, dto),
-                const SizedBox(height: 24),
-              ],
             ),
-    );
-  }
-
-  Widget _buildPendingChallansCard() {
-    final state = ref.watch(vehicleProvider);
-    final pendingAmount = state.challans.where((c) => !c.isPaid).fold<num>(0, (s, c) => s + c.amount) +
-        state.advancedChallans.where((c) => !c.isPaid).fold<num>(0, (s, c) => s + c.amount);
-    final pendingCount = state.challans.where((c) => !c.isPaid).length +
-        state.advancedChallans.where((c) => !c.isPaid).length;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Pending Challans',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (state.isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-            )
-          else if (state.error != null) ...[
-            Text(
-              state.error!,
-              style: const TextStyle(fontSize: 13, color: AppColors.error),
-            ),
-            const SizedBox(height: 8),
-            TextButton(onPressed: _fetchChallans, child: const Text('Retry')),
-          ] else if (state.hasChallans) ...[
-            Text(
-              '₹$pendingAmount',
-              style: const TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '$pendingCount pending challan${pendingCount == 1 ? '' : 's'}',
-              style: const TextStyle(fontSize: 13, color: Colors.black54),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              height: 46,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ChallanDetailScreen(
-                        vehicleNumber: widget.carNumber,
-                        chassisNumber: widget.chassisNumber,
-                        engineNumber: widget.engineNumber,
-                      ),
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.brandPrimary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                child: const Text(
-                  'View Challans',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.brandContrast,
-                  ),
-                ),
-              ),
-            ),
-          ] else
-            const Text(
-              'No pending challans',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: AppColors.success,
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildInfoTile(IconData icon, String label, String value, double width,
-      {Color? valueColor, Color? tileColor, int? maxLines = 3}) {
+  Widget _gridRow(String l1, String v1, String l2, String v2) {
+    return Row(
+      children: [
+        Expanded(child: _tile(l1, v1)),
+        const SizedBox(width: 10),
+        Expanded(child: _tile(l2, v2)),
+      ],
+    );
+  }
+
+  Widget _tile(String label, String value) {
     return Container(
-      width: width,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: tileColor ?? AppColors.background,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      padding: const EdgeInsets.all(11),
+      decoration: AppColors.tactileTileDecoration(borderRadius: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: AppColors.brandContrast),
-          const SizedBox(height: 8),
           Text(
             label,
-            style: const TextStyle(fontSize: 10, color: Colors.black45),
+            style: const TextStyle(
+              fontFamily: 'HelveticaNeue',
+              fontSize: 11,
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 3),
           Text(
             value,
-            maxLines: maxLines,
-            overflow: maxLines == null ? null : TextOverflow.ellipsis,
-            style: TextStyle(
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'HelveticaNeue',
               fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: valueColor ?? Colors.black87,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAlertBox(bool insured, RcDetailsDto? dto) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: insured ? AppColors.secondarySurface : const Color(0xFFFFF3E0),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            insured ? Icons.verified_user : Icons.security,
-            color: insured ? AppColors.success : AppColors.warning,
-            size: 24,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  insured ? 'Your vehicle is insured.' : 'Your vehicle is not insured.',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  insured
-                      ? 'Policy valid till ${formatDate(dto?.insuranceValidTill ?? '')}.'
-                      : 'Get insurance now and stay protected.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: insured ? Colors.teal.shade800 : Colors.orange.shade800,
-                  ),
-                ),
-              ],
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
             ),
           ),
         ],

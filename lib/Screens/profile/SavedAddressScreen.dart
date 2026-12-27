@@ -149,7 +149,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                     child: Material(
                       type: MaterialType.transparency,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(16),
                         child: BackdropFilter(
                           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                           child: Container(
@@ -159,7 +159,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                                 end: Alignment.bottomRight,
                                 colors: [gradTop, gradMid, gradBottom],
                               ),
-                              borderRadius: BorderRadius.circular(28),
+                              borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: borderColor,
                                 width: 1.15,
@@ -419,25 +419,37 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
                               : (addrText.contains(',')
                                   ? addrText.split(',').last.trim()
                                   : 'City');
-                          final zipText = zipController.text.trim().isNotEmpty
-                              ? zipController.text.trim()
-                              : '110001';
+                          final zipText = zipController.text.trim();
+                          if (zipText.length < 6) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Please enter a valid 6-digit ZIP / PIN code')),
+                            );
+                            return;
+                          }
                           final rawPhone = contactController.text
                               .replaceAll(RegExp(r'\D'), '');
-                          final phone10 = rawPhone.length >= 10
-                              ? rawPhone.substring(rawPhone.length - 10)
-                              : '9876543210';
+                          if (rawPhone.length < 10) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Please enter a valid 10-digit phone number')),
+                            );
+                            return;
+                          }
+                          final phone10 = rawPhone.substring(rawPhone.length - 10);
                           final fullName = nameController.text.trim().isNotEmpty
                               ? nameController.text.trim()
-                              : selectedType;
+                              : (userState.name.trim().isNotEmpty ? userState.name.trim() : selectedType);
                           final nameParts = fullName.split(RegExp(r'\s+'));
                           final fName = nameParts.first;
                           final lName = nameParts.length > 1
                               ? nameParts.sublist(1).join(' ')
                               : '-';
-                          final emailVal = userState.email.trim().isNotEmpty
-                              ? userState.email.trim()
-                              : 'customer@obpark.in';
+                          final emailVal = userState.email.trim();
+                          if (emailVal.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Please add an email in Profile before saving an address')),
+                            );
+                            return;
+                          }
                           final apiLabel = selectedType.toUpperCase() == 'OFFICE'
                               ? 'WORK'
                               : (selectedType.toUpperCase() == 'OTHER'

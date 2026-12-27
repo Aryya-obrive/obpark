@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 /// Clean, lightweight searching view shared by Book Driver and Book Mechanic.
 class SearchingCrewView extends StatefulWidget {
@@ -76,22 +77,18 @@ class _SearchingCrewViewState extends State<SearchingCrewView>
               // Minimal top bar
               Align(
                 alignment: Alignment.centerLeft,
-                child: Material(
-                  color: AppColors.surface,
-                  shape: const CircleBorder(
-                    side: BorderSide(color: AppColors.border),
-                  ),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: widget.onBack ?? () => Navigator.maybePop(context),
-                    child: const SizedBox(
-                      width: 40,
-                      height: 40,
-                      child: Icon(
-                        Icons.arrow_back_rounded,
-                        size: 20,
-                        color: AppColors.brandContrast,
-                      ),
+                child: Pressable(
+                  onTap: widget.onBack ?? () => Navigator.maybePop(context),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: AppColors.neumorphicDecoration(
+                      borderRadius: 10,
+                    ),
+                    child: const Icon(
+                      Icons.arrow_back_rounded,
+                      size: 20,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),
@@ -124,22 +121,8 @@ class _SearchingCrewViewState extends State<SearchingCrewView>
                             child: Container(
                               width: 86,
                               height: 86,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: AppColors.surface,
-                                border: Border.all(
-                                  color: AppColors.border,
-                                  width: 1.5,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.brandContrast.withValues(
-                                      alpha: 0.12,
-                                    ),
-                                    blurRadius: 20,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                ],
+                              decoration: AppColors.neumorphicDecoration(
+                                isCircle: true,
                               ),
                               child: Icon(
                                 widget.icon,
@@ -259,18 +242,7 @@ class _SearchingCrewViewState extends State<SearchingCrewView>
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.border),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.03),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
+                    decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -387,23 +359,23 @@ class _SearchingCrewViewState extends State<SearchingCrewView>
                     Expanded(child: _buildCancelButton(hasError: hasError)),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: ElevatedButton(
-                        onPressed: widget.onGoHome,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.brandPrimary,
-                          foregroundColor: AppColors.brandContrast,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                      child: Pressable(
+                        onTap: widget.onGoHome,
+                        child: Container(
+                          height: 48,
+                          decoration: AppColors.skeuomorphicCtaDecoration(
+                            borderRadius: 10,
                           ),
-                        ),
-                        child: const Text(
-                          'Go Home',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
+                          child: const Center(
+                            child: Text(
+                              'Go Home',
+                              style: TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.brandContrast,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -423,36 +395,38 @@ class _SearchingCrewViewState extends State<SearchingCrewView>
   }
 
   Widget _buildCancelButton({required bool hasError}) {
-    return OutlinedButton(
-      onPressed: widget.isCancelling ? null : widget.onCancel,
-      style: OutlinedButton.styleFrom(
-        backgroundColor: AppColors.surface,
-        foregroundColor: hasError ? AppColors.brandContrast : AppColors.error,
-        side: BorderSide(
-          color: hasError
-              ? AppColors.border
-              : AppColors.error.withValues(alpha: 0.35),
+    return SizedBox(
+      height: 48,
+      child: OutlinedButton(
+        onPressed: widget.isCancelling ? null : widget.onCancel,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.surface,
+          foregroundColor: hasError ? AppColors.brandContrast : AppColors.error,
+          side: BorderSide(
+            color: hasError
+                ? AppColors.border
+                : AppColors.error.withValues(alpha: 0.35),
+          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        child: widget.isCancelling
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.error,
+                ),
+              )
+            : Text(
+                hasError ? 'Go Back' : 'Cancel Request',
+                style: const TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
       ),
-      child: widget.isCancelling
-          ? const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.error,
-              ),
-            )
-          : Text(
-              hasError ? 'Go Back' : 'Cancel Request',
-              style: const TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
     );
   }
 }

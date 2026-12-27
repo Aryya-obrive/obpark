@@ -1,18 +1,23 @@
-import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/widgets/obpark_loader.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
 import 'CarServiceDetailScreen.dart';
 import 'CarServicesFilterScreen.dart';
-import 'package:ob_park/core/theme/app_colors.dart';
 
 class CarServicesScreen extends StatefulWidget {
-  const CarServicesScreen({super.key});
+  final List<Map<String, dynamic>> workshops;
+
+  const CarServicesScreen({
+    super.key,
+    this.workshops = const [],
+  });
 
   @override
   State<CarServicesScreen> createState() => _CarServicesScreenState();
@@ -21,13 +26,32 @@ class CarServicesScreen extends StatefulWidget {
 class _CarServicesScreenState extends State<CarServicesScreen> {
   Position? _currentPosition;
   bool _isLoading = true;
-  final Set<Marker> _markers = {};
   bool _isMapExpanded = false;
+  final TextEditingController _searchController = TextEditingController();
+  String _selectedCategory = 'All Services';
+  String _query = '';
+
+  static const List<({String name, IconData icon})> _categories = [
+    (name: 'All Services', icon: Icons.grid_view_rounded),
+    (name: 'Car Wash', icon: Icons.local_car_wash_outlined),
+    (name: 'Service', icon: Icons.build_outlined),
+    (name: 'Repair', icon: Icons.handyman_outlined),
+    (name: 'Tyres', icon: Icons.tire_repair_outlined),
+    (name: 'Battery', icon: Icons.battery_charging_full_rounded),
+    (name: 'AC Service', icon: Icons.ac_unit_rounded),
+    (name: 'Detailing', icon: Icons.cleaning_services_outlined),
+  ];
 
   @override
   void initState() {
     super.initState();
     _determinePosition();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _determinePosition() async {
@@ -36,60 +60,64 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
-      if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
-        Position position = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+      if (permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always) {
+        final pos = await Geolocator.getCurrentPosition(
+          locationSettings:
+              const LocationSettings(accuracy: LocationAccuracy.high),
         );
         if (mounted) {
           setState(() {
-            _currentPosition = position;
-            _isLoading = false;
-            _generateMockMarkers(position);
-          });
-        }
-      } else {
-        if (mounted) {
-          setState(() {
+            _currentPosition = pos;
             _isLoading = false;
           });
         }
+      } else if (mounted) {
+        setState(() => _isLoading = false);
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  void _generateMockMarkers(Position pos) {
-    final random = Random();
-    final List<String> serviceNames = [
-      'Marol Car Spa',
-      'OBPARK Auto Works',
-      'Express Car Wash',
-      'Elite Detailing Lab'
-    ];
-    for (int i = 0; i < serviceNames.length; i++) {
-      double latOffset = (random.nextDouble() - 0.5) * 0.015;
-      double lngOffset = (random.nextDouble() - 0.5) * 0.015;
-      _markers.add(
+  List<Map<String, dynamic>> get _filteredWorkshops {
+    return widget.workshops.where((w) {
+      final title = (w['title'] ?? '').toString().toLowerCase();
+      final location = (w['location'] ?? '').toString().toLowerCase();
+      final tags = (w['tags'] as List?)?.map((e) => e.toString().toLowerCase()).toList() ?? [];
+      final matchesQuery = _query.isEmpty ||
+          title.contains(_query.toLowerCase()) ||
+          location.contains(_query.toLowerCase());
+      final matchesCategory = _selectedCategory == 'All Services' ||
+          tags.any((t) => t.contains(_selectedCategory.toLowerCase()));
+      return matchesQuery && matchesCategory;
+    }).toList();
+  }
+
+  Set<Marker> get _markers {
+    final Set<Marker> out = {};
+    for (int i = 0; i < _filteredWorkshops.length; i++) {
+      final w = _filteredWorkshops[i];
+      final lat = (w['lat'] as num?)?.toDouble();
+      final lng = (w['lng'] as num?)?.toDouble();
+      if (lat == null || lng == null) continue;
+      out.add(
         Marker(
-          markerId: MarkerId('service_$i'),
-          position: LatLng(pos.latitude + latOffset, pos.longitude + lngOffset),
+          markerId: MarkerId('workshop_$i'),
+          position: LatLng(lat, lng),
           infoWindow: InfoWindow(
-            title: serviceNames[i],
-            snippet: 'Open • 4.8 Rating',
+            title: w['title']?.toString() ?? 'Workshop',
+            snippet: w['openStatus']?.toString() ?? '',
           ),
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
         ),
       );
     }
+    return out;
   }
 
   @override
   Widget build(BuildContext context) {
+    final workshops = _filteredWorkshops;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -101,22 +129,131 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              _buildHeaderRow(context),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: _buildSearchBar(context),
+              UtilityAppBar(
+                title: 'Car Services Near You',
+                supportTitle: 'Car Services Help',
+                supportBody:
+                    'Browse verified nearby auto workshops synced to your current location.',
+                supportPoints: const [
+                  'Enable location access to center the map on your area.',
+                  'Use filters to narrow workshops by service type or rating.',
+                ],
+                trailingWidget: Pressable(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CarServicesFilterScreen(
+                          workshops: widget.workshops,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: AppColors.neumorphicDecoration(isCircle: true),
+                    child: const Icon(
+                      Icons.tune_rounded,
+                      color: AppColors.brandContrast,
+                      size: 19,
+                    ),
+                  ),
+                ),
               ),
-              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 10),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.search_rounded,
+                        color: AppColors.textSecondary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _searchController,
+                          onChanged: (val) => setState(() => _query = val.trim()),
+                          style: const TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 13.5,
+                            color: AppColors.textPrimary,
+                          ),
+                          decoration: const InputDecoration(
+                            hintText: 'Search service, workshop, location...',
+                            hintStyle: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 12.5,
+                              color: AppColors.textSecondary,
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               Expanded(
                 child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildMapCard(),
-                      _buildServicesSection(context),
-                      _buildTopPicksSection(context),
-                      const SizedBox(height: 30), // spacer before the fixed bottom button padding
+                      const SizedBox(height: 20),
+                      const Text(
+                        'Service Categories',
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _buildServicesGrid(),
+                      const SizedBox(height: 22),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Workshops Near You',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          if (workshops.isNotEmpty)
+                            Text(
+                              '${workshops.length} available',
+                              style: const TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.success,
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      if (workshops.isEmpty)
+                        const UtilityEmptyStateCard(
+                          icon: Icons.storefront_outlined,
+                          title: 'No Partner Workshops Available',
+                          message:
+                              'Verified car service workshops near your location will appear here as they are onboarded.',
+                        )
+                      else
+                        ...workshops.map(_buildWorkshopCard),
                     ],
                   ),
                 ),
@@ -124,339 +261,157 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
             ],
           ),
         ),
-        bottomNavigationBar: _buildFixedBottomButton(),
-      ),
-    );
-  }
-
-  Widget _buildHeaderRow(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const CustomBackButton(),
-          const Text(
-            'Car Services Near You',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 20,
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.tune, color: AppColors.brandContrast, size: 24),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const CarServicesFilterScreen()),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSearchBar(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 2.0),
-      decoration: BoxDecoration(
-        color: AppColors.frostedFieldFill,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.84),
-          width: 1.1,
-        ),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.search, color: AppColors.textSecondary, size: 20),
-          const SizedBox(width: 8),
-          const Expanded(
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search service, brand, location...',
-                hintStyle: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                filled: false,
-              ),
-            ),
-          ),
-          GestureDetector(
-            onTap: () {
-              Navigator.pop(context, 'navigate_tab');
-            },
-            child: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: const BoxDecoration(
-                color: AppColors.secondarySurface,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.location_on_outlined, color: AppColors.brandContrast, size: 16),
-            ),
-          ),
-        ],
       ),
     );
   }
 
   Widget _buildMapCard() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Container(
-        height: _isMapExpanded ? 380.0 : 180.0,
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: AppColors.neumorphicDecoration(borderRadius: 12),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeInOut,
+        height: _isMapExpanded ? 260 : 175,
         width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: _isLoading
-              ? const ObparkLoader(message: 'Finding nearby garages...')
-              : Stack(
-                  children: [
-                    Positioned.fill(
-                      child: GoogleMap(
-                        initialCameraPosition: CameraPosition(
-                          target: _currentPosition != null
-                              ? LatLng(_currentPosition!.latitude, _currentPosition!.longitude)
-                              : const LatLng(19.1154, 72.8727),
-                          zoom: 14.0,
-                        ),
-                        myLocationEnabled: true,
-                        myLocationButtonEnabled: false,
-                        zoomControlsEnabled: false,
-                        markers: _markers,
-                        gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
-                          Factory<OneSequenceGestureRecognizer>(
-                            () => EagerGestureRecognizer(),
-                          ),
-                        },
+          borderRadius: BorderRadius.circular(10),
+          child: Stack(
+            children: [
+              _isLoading
+                  ? const Center(child: ObparkLoader(size: 32))
+                  : GoogleMap(
+                      initialCameraPosition: CameraPosition(
+                        target: _currentPosition != null
+                            ? LatLng(
+                                _currentPosition!.latitude,
+                                _currentPosition!.longitude,
+                              )
+                            : const LatLng(20.5937, 78.9629),
+                        zoom: _currentPosition != null ? 14 : 4,
                       ),
-                    ),
-                    Positioned(
-                      top: 12,
-                      right: 12,
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _isMapExpanded = !_isMapExpanded;
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.15),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            _isMapExpanded ? Icons.fullscreen_exit : Icons.fullscreen,
-                            color: AppColors.brandPrimary,
-                            size: 20,
-                          ),
+                      markers: _markers,
+                      myLocationEnabled: _currentPosition != null,
+                      myLocationButtonEnabled: true,
+                      zoomControlsEnabled: false,
+                      gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+                        Factory<OneSequenceGestureRecognizer>(
+                          () => EagerGestureRecognizer(),
                         ),
-                      ),
+                      },
                     ),
-                  ],
-                ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildServicesSection(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Find Best Car Services Near You',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Fast • Reliable • Trusted',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 20),
-          _buildServicesGrid(context),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildServicesGrid(BuildContext context) {
-    final row1 = [
-      {'name': 'All Services', 'icon': Icons.grid_view},
-      {'name': 'Car Wash', 'icon': Icons.local_car_wash},
-      {'name': 'Service', 'icon': Icons.build},
-      {'name': 'Repair', 'icon': Icons.handyman},
-      {'name': 'Tyres', 'icon': Icons.tire_repair},
-    ];
-    final row2 = [
-      {'name': 'Battery', 'icon': Icons.battery_charging_full},
-      {'name': 'AC Service', 'icon': Icons.ac_unit},
-      {'name': 'Detailing', 'icon': Icons.cleaning_services},
-      {'name': 'Insurance', 'icon': Icons.shield},
-      {'name': 'More', 'icon': Icons.more_horiz},
-    ];
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: row1.map((s) => _buildServiceItem(context, s['name'] as String, s['icon'] as IconData)).toList(),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: row2.map((s) => _buildServiceItem(context, s['name'] as String, s['icon'] as IconData)).toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildServiceItem(BuildContext context, String name, IconData icon) {
-    return GestureDetector(
-      onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$name clicked')),
-        );
-      },
-      child: SizedBox(
-        width: 58,
-        child: Column(
-          children: [
-            Container(
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF4F7F6),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                icon,
-                color: AppColors.brandPrimary,
-                size: 22,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              name,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 9,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTopPicksSection(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              Text(
-                'Top Pick Near You',
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              Text(
-                'View All',
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.success,
+              Positioned(
+                top: 10,
+                left: 10,
+                child: Pressable(
+                  onTap: () => setState(() => _isMapExpanded = !_isMapExpanded),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: AppColors.neumorphicDecoration(isCircle: true),
+                    child: Icon(
+                      _isMapExpanded
+                          ? Icons.close_fullscreen_rounded
+                          : Icons.open_in_full_rounded,
+                      size: 16,
+                      color: AppColors.brandContrast,
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          _buildTopPickCard(context, 'QuickFix Auto Care', '4.6 (246)', '0.8 km • Open 24/7', '20% OFF'),
-          const SizedBox(height: 12),
-          _buildTopPickCard(context, 'Pitstop Car Service', '4.4 (189)', '1.2 km • Closes 8 PM', '10% OFF'),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildTopPickCard(BuildContext context, String title, String rating, String detail, String discount) {
-    return GestureDetector(
+  Widget _buildServicesGrid() {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 4,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 0.92,
+      ),
+      itemCount: _categories.length,
+      itemBuilder: (context, index) {
+        final item = _categories[index];
+        final isSelected = _selectedCategory == item.name;
+        return Pressable(
+          onTap: () => setState(() => _selectedCategory = item.name),
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: isSelected
+                ? AppColors.frostedDecoration(selected: true, borderRadius: 10)
+                : AppColors.tactileTileDecoration(borderRadius: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  item.icon,
+                  size: 22,
+                  color: AppColors.brandContrast,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildWorkshopCard(Map<String, dynamic> w) {
+    final title = w['title']?.toString() ?? 'Workshop';
+    final detail = w['openStatus']?.toString() ?? '';
+    final rating = w['rating']?.toString() ?? '';
+    final discount = w['discount']?.toString() ?? '';
+    return Pressable(
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => CarServiceDetailScreen(title: title)),
+          MaterialPageRoute(
+            builder: (_) => CarServiceDetailScreen(
+              title: title,
+              rating: rating,
+              openStatus: detail,
+              discount: discount,
+              address: w['location']?.toString() ?? '',
+              services: (w['services'] as List?)?.cast<Map<String, dynamic>>() ??
+                  const [],
+              about: w['about']?.toString() ?? '',
+            ),
+          ),
         );
       },
       child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
-        ),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: AppColors.neumorphicDecoration(borderRadius: 12),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(12),
-                image: const DecorationImage(
-                  image: NetworkImage('https://images.unsplash.com/photo-1617531653332-bd46c24f2068?q=80&w=200&auto=format&fit=crop'),
-                  fit: BoxFit.cover,
-                ),
+              width: 50,
+              height: 50,
+              decoration: AppColors.claymorphicDecoration(borderRadius: 10),
+              child: const Icon(
+                Icons.car_repair_rounded,
+                color: AppColors.brandContrast,
+                size: 24,
               ),
             ),
             const SizedBox(width: 12),
@@ -469,97 +424,43 @@ class _CarServicesScreenState extends State<CarServicesScreen> {
                     style: const TextStyle(
                       fontFamily: 'HelveticaNeue',
                       fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w800,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(Icons.star, color: Color(0xFFFFD700), size: 12),
-                      const SizedBox(width: 4),
-                      Text(
-                        rating,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: AppColors.textSecondary,
-                        ),
+                  if (rating.isNotEmpty || detail.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      [rating, detail].where((e) => e.isNotEmpty).join(' • '),
+                      style: const TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11.5,
+                        color: AppColors.textSecondary,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    detail,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: AppColors.textSecondary,
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                const Icon(Icons.bookmark_border, color: AppColors.brandContrast, size: 20),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.secondarySurface,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    discount,
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.success,
-                    ),
-                  ),
+            if (discount.isNotEmpty)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.brandPrimary.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFixedBottomButton() {
-    return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-      child: SafeArea(
-        top: false,
-        child: Container(
-          width: double.infinity,
-          height: 50,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
-            borderRadius: BorderRadius.circular(25),
-          ),
-          child: const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.phone, color: AppColors.brandContrast, size: 20),
-              SizedBox(width: 8),
-              Text(
-                'Need Help? Call Us',
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.brandContrast,
+                child: Text(
+                  discount,
+                  style: const TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.brandContrast,
+                  ),
                 ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );

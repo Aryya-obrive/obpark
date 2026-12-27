@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import '../../../models/EvStationModel.dart';
-import 'EvStartChargingScreen.dart';
-import 'EvQrScannerScreen.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/models/EvStationModel.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'EvQrScannerScreen.dart';
+import 'EvStartChargingScreen.dart';
 
 class EvPaymentSuccessScreen extends StatelessWidget {
   final double amount;
   final EvStationModel station;
+  final double powerKw;
+  final String? vehicleLabel;
 
   const EvPaymentSuccessScreen({
-    super.key, 
+    super.key,
     required this.amount,
     required this.station,
+    this.powerKw = 22.0,
+    this.vehicleLabel,
   });
 
   @override
@@ -21,180 +27,141 @@ class EvPaymentSuccessScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: const EdgeInsets.all(20),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              UtilityAppBar(
+                title: 'Slot Reserved',
+                onBack: () =>
+                    Navigator.of(context).popUntil((route) => route.isFirst),
+              ),
               const Spacer(),
-              // Success Animation / Icon
               Container(
-                width: 100,
-                height: 100,
-                decoration: const BoxDecoration(
-                  color: AppColors.secondarySurface,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_circle,
-                  color: AppColors.success,
-                  size: 60,
-                ),
-              ),
-              const SizedBox(height: 32),
-              const Text(
-                'Payment Successful!',
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'You have successfully paid ₹${amount.toStringAsFixed(2)}.',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 14,
-                  color: Colors.grey,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Your charging slot is now reserved.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              ),
-              const SizedBox(height: 32),
-              // QR Code Section
-              GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => EvQrScannerScreen(
-                        station: station,
-                        amount: amount,
-                      ),
-                    ),
-                  );
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
-                ),
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: AppColors.neumorphicDecoration(borderRadius: 14),
                 child: Column(
                   children: [
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        SvgPicture.asset(
-                          'assets/images/qr.svg',
-                          height: 120,
-                          width: 120,
-                          colorFilter: const ColorFilter.mode(AppColors.brandPrimary, BlendMode.srcIn),
-                        ),
-                        const Text(
-                          'Tap',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.brandContrast,
-                          ),
-                        ),
-                      ],
+                    Container(
+                      width: 80,
+                      height: 80,
+                      decoration: AppColors.claymorphicDecoration(isCircle: true),
+                      child: const Icon(
+                        Icons.ev_station_rounded,
+                        color: AppColors.success,
+                        size: 42,
+                      ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     const Text(
-                      'Scan to Start Charging',
+                      'Charging Slot Reserved',
                       style: TextStyle(
                         fontFamily: 'HelveticaNeue',
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
                         color: AppColors.textPrimary,
                       ),
                     ),
+                    const SizedBox(height: 6),
+                    Text(
+                      station.name,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    if (vehicleLabel != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        vehicleLabel!,
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12,
+                          color: AppColors.brandContrast,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 18),
+                    QrImageView(
+                      data:
+                          'OBPARK_EV|${station.placeId.isNotEmpty ? station.placeId : station.name}|${station.latitude},${station.longitude}',
+                      size: 130,
+                      backgroundColor: Colors.white,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      amount > 0
+                          ? 'Reserved Amount: ₹${amount.toStringAsFixed(2)}'
+                          : 'Scan charger QR at station to begin',
+                      style: const TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ),
-            const Spacer(),
-              // Action Buttons
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => EvStartChargingScreen(
-                        station: station,
-                        amount: amount,
+              const Spacer(),
+              Row(
+                children: [
+                  Expanded(
+                    child: Pressable(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => EvQrScannerScreen(
+                              station: station,
+                              amount: amount,
+                              powerKw: powerKw,
+                              vehicleLabel: vehicleLabel,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        height: 52,
+                        decoration:
+                            AppColors.neumorphicDecoration(borderRadius: 10),
+                        alignment: Alignment.center,
+                        child: const Text(
+                          'Scan Charger QR',
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
                       ),
-                      ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.brandPrimary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Start Charging Now',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.brandContrast,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: UtilityPrimaryButton(
+                      label: 'Start Charging',
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => EvStartChargingScreen(
+                              station: station,
+                              amount: amount,
+                              powerKw: powerKw,
+                              vehicleLabel: vehicleLabel,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: OutlinedButton(
-                  onPressed: () {
-                    // Navigate to root (Home screen)
-                    Navigator.of(context).popUntil((route) => route.isFirst);
-                  },
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.brandPrimary, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Later',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 40),
             ],
           ),
         ),

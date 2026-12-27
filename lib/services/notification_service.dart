@@ -149,8 +149,8 @@ class NotificationService {
         sound: true,
       );
 
-      // 5. Request notification permission (Android 13+ and iOS)
-      await requestPermissions();
+      // 5. Notification permission is requested post-frame inside HomeScreen
+      // so fresh installs don't block main() or collide with location prompts.
 
       // 6. Attach FCM message & token listeners once
       if (!_listenersAttached) {

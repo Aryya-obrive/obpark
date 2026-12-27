@@ -323,7 +323,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   height: 52,
                   decoration: BoxDecoration(
                     gradient: AppColors.primaryBannerGradient,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.70),
                       width: 1.1,

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'PuccDetailScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/data/services/customer_garage_service.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'PuccDetailScreen.dart';
 
 class PuccScreen extends StatefulWidget {
   const PuccScreen({super.key});
@@ -13,6 +13,22 @@ class PuccScreen extends StatefulWidget {
 
 class _PuccScreenState extends State<PuccScreen> {
   final TextEditingController _vehicleNoController = TextEditingController();
+  List<CustomerVehicleDto>? _savedVehicles;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedVehicles();
+  }
+
+  Future<void> _loadSavedVehicles() async {
+    try {
+      final list = await CustomerGarageService().getVehicles();
+      if (mounted) setState(() => _savedVehicles = list);
+    } catch (_) {
+      if (mounted) setState(() => _savedVehicles = const []);
+    }
+  }
 
   @override
   void dispose() {
@@ -20,392 +36,150 @@ class _PuccScreenState extends State<PuccScreen> {
     super.dispose();
   }
 
+  void _checkStatus() {
+    final plate = _vehicleNoController.text.trim().toUpperCase();
+    if (plate.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter your vehicle number.')),
+      );
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PuccDetailScreen(vehicleNumber: plate),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // App Bar
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Column(
+          children: [
+            const UtilityAppBar(
+              title: 'PUC Certificate',
+              badgeLabel: 'PUC MADE EASY • LIVE RC CHECK',
+              supportTitle: 'PUC Verification Help',
+              supportBody:
+                  'Check live emission certificate validity, PUC number, and vehicle fuel norms directly from VAHAN records.',
+              supportPoints: [
+                'Tap the vehicle icon in the plate bar to select a saved garage vehicle.',
+                'Keep a valid PUCC at all times to avoid traffic penalties.',
+              ],
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const CustomBackButton(),
+                    UtilityPlateEntryCard(
+                      kicker: 'Check your PUC with',
+                      ctaLabel: 'Check PUC Status',
+                      controller: _vehicleNoController,
+                      savedVehicles: _savedVehicles,
+                      onSubmit: _checkStatus,
+                    ),
+                    const SizedBox(height: 26),
                     const Text(
-                      'PUC Certificate',
+                      'Why Check PUC with OBPARK',
                       style: TextStyle(
                         fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
+                    const SizedBox(height: 12),
                     Container(
-                      width: 40,
-                      height: 40,
-                      decoration: AppColors.frostedDecoration(borderRadius: 20),
-                      child: const Icon(
-                        Icons.headset_mic_outlined,
-                        color: AppColors.brandContrast,
-                        size: 20,
+                      padding: const EdgeInsets.all(16),
+                      decoration:
+                          AppColors.neumorphicDecoration(borderRadius: 12),
+                      child: const Column(
+                        children: [
+                          _PuccPoint(
+                            icon: Icons.eco_outlined,
+                            title: 'Live Emission Status',
+                            subtitle:
+                                'Instant check against official PUCC validity dates.',
+                          ),
+                          Divider(
+                              color: AppColors.frostedDivider, height: 22),
+                          _PuccPoint(
+                            icon: Icons.notifications_active_outlined,
+                            title: 'Avoid Heavy Fines',
+                            subtitle:
+                                'Spot expired certificates early before driving.',
+                          ),
+                          Divider(
+                              color: AppColors.frostedDivider, height: 22),
+                          _PuccPoint(
+                            icon: Icons.document_scanner_outlined,
+                            title: 'Digital Document Ready',
+                            subtitle:
+                                'View certificate numbers and emission norms in one place.',
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 6),
-              // Subtitle
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                  SizedBox(width: 8),
-                  Text(
-                    'PUC MADE EASY  •  DONE RIGHT',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      color: AppColors.textSecondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                  Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Main Card
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                padding: const EdgeInsets.all(20),
-                decoration: AppColors.frostedDecoration(borderRadius: 20),
-                    child: Column(
-                      children: [
-                        const Text(
-                          'Get your PUC with',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            color: Colors.grey,
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        const Text(
-                          'OBPARK',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            color: AppColors.textPrimary,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
-                        const SizedBox(height: 25),
-                        // Input Field
-                        Container(
-                          height: 55,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade300),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 70,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.brandPrimary,
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(11),
-                                    bottomLeft: Radius.circular(11),
-                                  ),
-                                ),
-                                child: const Center(
-                                  child: Text(
-                                    'IND',
-                                    style: TextStyle(
-                                      fontFamily: 'HelveticaNeue',
-                                      color: AppColors.brandContrast,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                                  child: TextField(
-                                    controller: _vehicleNoController,
-                                    textCapitalization: TextCapitalization.characters,
-                                    inputFormatters: [
-                                      TextInputFormatter.withFunction((oldValue, newValue) {
-                                        return newValue.copyWith(text: newValue.text.toUpperCase());
-                                      }),
-                                    ],
-                                    decoration: const InputDecoration(
-                                      border: InputBorder.none,
-                                      enabledBorder: InputBorder.none,
-                                      focusedBorder: InputBorder.none,
-                                      disabledBorder: InputBorder.none,
-                                      filled: false,
-                                      hintText: 'HP2101234',
-                                      hintStyle: TextStyle(
-                                        fontFamily: 'HelveticaNeue',
-                                        color: Colors.grey,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    style: const TextStyle(
-                                      fontFamily: 'HelveticaNeue',
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 25),
-                        // Check Button
-                        SizedBox(
-                          width: double.infinity,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: AppColors.primaryBannerGradient,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: ElevatedButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => PuccDetailScreen(
-                                      vehicleNumber: _vehicleNoController.text.toUpperCase(),
-                                    ),
-                                  ),
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: const Text(
-                                'Check PUC Status',
-                                style: TextStyle(
-                                  fontFamily: 'HelveticaNeue',
-                                  color: AppColors.brandContrast,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: AppColors.secondarySurface,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Text(
-                            'Price starting from \$60/-',
-                            style: TextStyle(
-                              fontFamily: 'HelveticaNeue',
-                              color: AppColors.textPrimary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  
-                  const SizedBox(height: 30),
-                  
-                  // Exclusive Benefits
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      children: [
-                        const Expanded(child: Divider(color: Colors.grey)),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 10),
-                          child: Text(
-                            'Exclusive OBPARK Benefits',
-                            style: TextStyle(
-                              fontFamily: 'HelveticaNeue',
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                        const Expanded(child: Divider(color: Colors.grey)),
-                      ],
-                    ),
-                  ),
-                  
-                  const SizedBox(height: 20),
-                  
-                  // Benefits Cards
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _buildBenefitCard(),
-                        _buildBenefitCard(),
-                        _buildBenefitCard(),
-                      ],
-                    ),
-                  ),
-                  
-                  const SizedBox(height: 30),
-                  
-                  // 90 Seconds
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      children: [
-                        const Expanded(child: Divider(color: Colors.grey)),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: RichText(
-                            text: const TextSpan(
-                              style: TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                color: Colors.grey,
-                                fontSize: 12,
-                              ),
-                              children: [
-                                TextSpan(text: 'Get your PUC in '),
-                                TextSpan(
-                                  text: '90 second',
-                                  style: TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const Expanded(child: Divider(color: Colors.grey)),
-                      ],
-                    ),
-                  ),
-                  
-                  const SizedBox(height: 20),
-                  
-                  // Process Steps
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 20),
-                    padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _buildProcessStep(Icons.book, 'Enter\nVehicle No.'),
-                        const Icon(Icons.chevron_right, color: Colors.grey),
-                        _buildProcessStep(Icons.access_time, 'Book\nSlot'),
-                        const Icon(Icons.chevron_right, color: Colors.grey),
-                        _buildProcessStep(Icons.payment, 'Make\nPayment'),
-                        const Icon(Icons.chevron_right, color: Colors.grey),
-                        _buildProcessStep(Icons.verified, 'PUC\nGenerated'),
-                      ],
-                    ),
-                  ),
-                  
-                  const SizedBox(height: 30),
-                ],
-              ),
             ),
-          ),
-    );
-  }
-
-  Widget _buildBenefitCard() {
-    return Container(
-      width: 100,
-      padding: const EdgeInsets.all(15),
-      decoration: AppColors.frostedDecoration(borderRadius: 16),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.secondarySurface,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.local_offer, color: AppColors.brandContrast, size: 20),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            '12000+',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              color: Colors.black87,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 2),
-          const Text(
-            'PUC completed',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              color: Colors.grey,
-              fontSize: 9,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
 
-  Widget _buildProcessStep(IconData icon, String text) {
-    return Column(
+class _PuccPoint extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  const _PuccPoint({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: AppColors.secondarySurface,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: AppColors.brandContrast, size: 20),
+          width: 40,
+          height: 40,
+          decoration: AppColors.claymorphicDecoration(borderRadius: 10),
+          child: Icon(icon, size: 20, color: AppColors.brandContrast),
         ),
-        const SizedBox(height: 8),
-        Text(
-          text,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: 'HelveticaNeue',
-            color: Colors.black87,
-            fontSize: 9,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
           ),
         ),
       ],

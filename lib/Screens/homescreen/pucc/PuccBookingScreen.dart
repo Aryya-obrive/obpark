@@ -1,412 +1,313 @@
 import 'package:flutter/material.dart';
-import 'PuccDocumentScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'PuccDocumentScreen.dart';
 
 class PuccBookingScreen extends StatefulWidget {
   final String vehicleNumber;
-  const PuccBookingScreen({super.key, required this.vehicleNumber});
+  final List<Map<String, dynamic>> centers;
+
+  const PuccBookingScreen({
+    super.key,
+    required this.vehicleNumber,
+    this.centers = const [],
+  });
 
   @override
   State<PuccBookingScreen> createState() => _PuccBookingScreenState();
 }
 
 class _PuccBookingScreenState extends State<PuccBookingScreen> {
-  int selectedCenterIndex = 0;
-  int selectedDateIndex = 0;
-  int selectedTimeIndex = 0;
+  int _selectedCenterIndex = 0;
+  int _selectedDateIndex = 0;
+  String _selectedTime = '09:00 AM';
+  final GlobalKey _timeKey = GlobalKey();
+  late final List<Map<String, String>> _dates;
 
-  final List<Map<String, dynamic>> centers = [
-    {'name': 'Green Drive PUC Center', 'distance': '1.2 km away', 'rating': '4.7 (230)', 'price': '₹60'},
-    {'name': 'Eco Check PUC Center', 'distance': '2.4 km away', 'rating': '4.5 (180)', 'price': '₹60'},
-    {'name': 'Clean Air PUC Center', 'distance': '3.7 km away', 'rating': '4.6 (210)', 'price': '₹60'},
+  static const List<String> _times = [
+    '09:00 AM',
+    '11:00 AM',
+    '01:00 PM',
+    '03:00 PM',
+    '05:00 PM',
   ];
-
-  late List<Map<String, String>> dates;
 
   @override
   void initState() {
     super.initState();
-    _generateDates();
+    _dates = _buildUpcomingDates();
   }
 
-  void _generateDates() {
-    dates = [];
+  List<Map<String, String>> _buildUpcomingDates() {
     final now = DateTime.now();
-    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    final weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-    for (int i = 0; i < 4; i++) {
-      final date = now.add(Duration(days: i));
-      String dayStr = i == 0 ? 'Today' : weekdays[date.weekday - 1];
-      String dateStr = '${date.day} ${months[date.month - 1]}';
-      dates.add({'day': dayStr, 'date': dateStr});
-    }
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return List.generate(4, (i) {
+      final d = now.add(Duration(days: i));
+      return {
+        'day': i == 0 ? 'Today' : weekdays[d.weekday - 1],
+        'date': '${d.day} ${months[d.month - 1]}',
+      };
+    });
   }
-  final List<String> times = [
-    '09:00 AM', '11:00 AM', '01:00 PM', '03:00 PM', '05:00 PM', '07:00 PM'
-  ];
 
   @override
   Widget build(BuildContext context) {
+    final centers = widget.centers;
+    final selectedAmount = centers.isNotEmpty
+        ? (centers[_selectedCenterIndex]['price']?.toString() ?? '0')
+        : '0';
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Dark Green Header Background
-          Container(
-            height: 250,
-            decoration: const BoxDecoration(
-              color: AppColors.brandPrimary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(30),
-                bottomRight: Radius.circular(30),
-              ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            UtilityAppBar(
+              title: 'Book PUC Test',
+              badgeLabel: widget.vehicleNumber.toUpperCase(),
             ),
-          ),
-          SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  // App Bar
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        CustomBackButton(),
-                        const Text(
-                          'PUC Certificate',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            color: AppColors.brandContrast,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        CircleAvatar(
-                          backgroundColor: Colors.white,
-                          radius: 20,
-                          child: const Icon(Icons.headset_mic_outlined, color: Colors.black, size: 20),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  // Subtitle
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'PUC MADE EASY  •  DONE RIGHT',
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          color: AppColors.brandContrast,
-                          fontSize: 10,
-                          letterSpacing: 1.2,
+            Expanded(
+              child: centers.isEmpty
+                  ? const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(
+                        child: UtilityEmptyStateCard(
+                          icon: Icons.location_searching_rounded,
+                          title: 'No Online PUC Centers Linked',
+                          message:
+                              'Authorized PUC testing centers in your area will appear here once center scheduling is enabled.',
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                    ],
-                  ),
-                  const SizedBox(height: 30),
-                  
-                  // Main Card
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 20),
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Center(
-                          child: Text(
-                            'Select PUC Center',
+                    )
+                  : SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Authorized PUC Centers',
                             style: TextStyle(
                               fontFamily: 'HelveticaNeue',
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
                               color: AppColors.textPrimary,
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                        
-                        // Centers List
-                        ...List.generate(centers.length, (index) {
-                          return _buildCenterOption(index);
-                        }),
-                        
-                        const SizedBox(height: 20),
-                        
-                        // Select Date
-                        const Text(
-                          'Select Date',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: List.generate(dates.length, (index) {
-                            return _buildDateOption(index);
-                          }),
-                        ),
-                        
-                        const SizedBox(height: 25),
-                        
-                        // Select Time Slot
-                        const Text(
-                          'Select Time Slot',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: List.generate(times.length, (index) {
-                            return _buildTimeOption(index);
-                          }),
-                        ),
-                        
-                        const SizedBox(height: 30),
-                        
-                        // Continue Button
-                        SizedBox(
-                          width: double.infinity,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
+                          const SizedBox(height: 12),
+                          ...List.generate(centers.length, (i) {
+                            final c = centers[i];
+                            final selected = _selectedCenterIndex == i;
+                            return Pressable(
+                              onTap: () =>
+                                  setState(() => _selectedCenterIndex = i),
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.all(14),
+                                decoration: selected
+                                    ? AppColors.frostedDecoration(
+                                        selected: true, borderRadius: 12)
+                                    : AppColors.neumorphicDecoration(
+                                        borderRadius: 12),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            c['name']?.toString() ??
+                                                'PUC Center',
+                                            style: const TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w800,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 3),
+                                          Text(
+                                            '${c['distance'] ?? ''} ${c['rating'] ?? ''}'
+                                                .trim(),
+                                            style: const TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 12,
+                                              color: AppColors.textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Text(
+                                      c['price']?.toString() ?? '—',
+                                      style: const TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppColors.brandContrast,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              borderRadius: BorderRadius.circular(12),
+                            );
+                          }),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Select Date',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
                             ),
-                            child: ElevatedButton(
-                              onPressed: () {
-                                String selectedPrice = centers[selectedCenterIndex]['price'];
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => PuccDocumentScreen(amount: selectedPrice, vehicleNumber: widget.vehicleNumber),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: List.generate(_dates.length, (i) {
+                              final selected = _selectedDateIndex == i;
+                              return Expanded(
+                                child: Pressable(
+                                  onTap: () =>
+                                      setState(() => _selectedDateIndex = i),
+                                  child: Container(
+                                    margin: EdgeInsets.only(
+                                        right: i == _dates.length - 1 ? 0 : 8),
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    decoration: selected
+                                        ? AppColors.frostedDecoration(
+                                            selected: true, borderRadius: 10)
+                                        : AppColors.tactileTileDecoration(
+                                            borderRadius: 10),
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          _dates[i]['day']!,
+                                          style: const TextStyle(
+                                            fontFamily: 'HelveticaNeue',
+                                            fontSize: 11,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          _dates[i]['date']!,
+                                          style: const TextStyle(
+                                            fontFamily: 'HelveticaNeue',
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
                                 ),
-                              ),
-                              child: const Text(
-                                'Continue',
-                                style: TextStyle(
-                                  fontFamily: 'HelveticaNeue',
-                                  color: AppColors.brandContrast,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                              );
+                            }),
+                          ),
+                          const SizedBox(height: 18),
+                          Pressable(
+                            onTap: () async {
+                              final chosen =
+                                  await showAnchoredOptionMenu<String>(
+                                context: context,
+                                anchorKey: _timeKey,
+                                title: 'Select Time Slot',
+                                selectedValue: _selectedTime,
+                                options: _times
+                                    .map((t) => (
+                                          value: t,
+                                          label: t,
+                                          subtitle: null,
+                                          icon: Icons.schedule_rounded,
+                                        ))
+                                    .toList(),
+                              );
+                              if (chosen != null) {
+                                setState(() => _selectedTime = chosen);
+                              }
+                            },
+                            child: Container(
+                              key: _timeKey,
+                              padding: const EdgeInsets.all(14),
+                              decoration: AppColors.neumorphicDecoration(
+                                  borderRadius: 12),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Preferred Time Slot',
+                                    style: TextStyle(
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        _selectedTime,
+                                        style: const TextStyle(
+                                          fontFamily: 'HelveticaNeue',
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.brandContrast,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        size: 18,
+                                        color: AppColors.brandContrast,
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 30),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCenterOption(int index) {
-    bool isSelected = selectedCenterIndex == index;
-    var center = centers[index];
-    
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedCenterIndex = index;
-        });
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? AppColors.brandPrimary : Colors.grey.shade200,
-            width: isSelected ? 1.5 : 1.0,
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-              color: isSelected ? AppColors.brandPrimary : Colors.grey.shade400,
-              size: 24,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    center['name'],
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    center['distance'],
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(Icons.star, color: Colors.orange, size: 14),
-                      const SizedBox(width: 4),
-                      Text(
-                        center['rating'],
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 12,
-                          color: Colors.grey.shade600,
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
             ),
-            Text(
-              center['price'],
-              style: const TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDateOption(int index) {
-    bool isSelected = selectedDateIndex == index;
-    var date = dates[index];
-    
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedDateIndex = index;
-        });
-      },
-      child: Container(
-        width: 65,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.brandPrimary : Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected ? AppColors.brandPrimary : Colors.grey.shade200,
-          ),
-        ),
-        child: Column(
-          children: [
-            Text(
-              date['day']!,
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 12,
-                color: isSelected ? AppColors.brandContrast : Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              date['date']!,
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 10,
-                color: isSelected ? AppColors.brandContrast : Colors.grey.shade600,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: UtilityPrimaryButton(
+                label: 'Upload Documents & Continue',
+                enabled: centers.isNotEmpty,
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PuccDocumentScreen(
+                        amount: selectedAmount,
+                        vehicleNumber: widget.vehicleNumber,
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTimeOption(int index) {
-    bool isSelected = selectedTimeIndex == index;
-    String time = times[index];
-    
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedTimeIndex = index;
-        });
-      },
-      child: Container(
-        width: (MediaQuery.of(context).size.width - 40 - 40 - 10) / 2, // 2 columns with spacing
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.brandPrimary : Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected ? AppColors.brandPrimary : Colors.grey.shade200,
-          ),
-        ),
-        child: Center(
-          child: Text(
-            time,
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 12,
-              color: isSelected ? AppColors.brandContrast : Colors.black87,
-            ),
-          ),
         ),
       ),
     );

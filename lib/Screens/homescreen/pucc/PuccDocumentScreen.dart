@@ -1,60 +1,69 @@
 import 'package:flutter/material.dart';
-import 'PuccPaymentScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/obpark_loader.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'PuccPaymentScreen.dart';
 
 class PuccDocumentScreen extends StatefulWidget {
   final String amount;
   final String vehicleNumber;
 
-  const PuccDocumentScreen({super.key, required this.amount, required this.vehicleNumber});
+  const PuccDocumentScreen({
+    super.key,
+    required this.amount,
+    required this.vehicleNumber,
+  });
 
   @override
   State<PuccDocumentScreen> createState() => _PuccDocumentScreenState();
 }
 
 class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
-  bool isRcUploaded = false;
-  bool isInsuranceUploaded = false;
-  bool isIdUploaded = false;
+  String? _rcUrl;
+  String? _insuranceUrl;
+  String? _idUrl;
+  String? _uploadingDoc;
 
-  void _handleUpload(int type) {
-    // Simulate upload delay
-    showDialog(
+  final GlobalKey _rcKey = GlobalKey();
+  final GlobalKey _insKey = GlobalKey();
+  final GlobalKey _idKey = GlobalKey();
+
+  Future<void> _upload({
+    required String title,
+    required GlobalKey anchorKey,
+    required ValueChanged<String> onUploaded,
+  }) async {
+    setState(() => _uploadingDoc = title);
+    final url = await pickAndUploadDocumentWithGlassMenu(
       context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator(color: AppColors.brandContrast)),
+      anchorKey: anchorKey,
+      documentTitle: title,
     );
-
-    Future.delayed(const Duration(seconds: 1), () {
-      if (!mounted) return;
-      Navigator.pop(context); // close dialog
-      setState(() {
-        if (type == 1) isRcUploaded = true;
-        if (type == 2) isInsuranceUploaded = true;
-        if (type == 3) isIdUploaded = true;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Document uploaded successfully!'), backgroundColor: Colors.green),
-      );
+    if (!mounted) return;
+    setState(() {
+      _uploadingDoc = null;
+      if (url != null) onUploaded(url);
     });
   }
 
   void _submitAndProceed() {
-    if (!isRcUploaded || !isInsuranceUploaded) {
+    if (_rcUrl == null || _insuranceUrl == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please upload all mandatory documents (RC & Insurance)'),
+          content: Text('Please upload mandatory documents (RC & Insurance).'),
           backgroundColor: AppColors.error,
         ),
       );
       return;
     }
-
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => PuccPaymentScreen(amount: widget.amount, vehicleNumber: widget.vehicleNumber),
+        builder: (_) => PuccPaymentScreen(
+          amount: widget.amount,
+          vehicleNumber: widget.vehicleNumber,
+        ),
       ),
     );
   }
@@ -63,255 +72,151 @@ class _PuccDocumentScreenState extends State<PuccDocumentScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Dark Green Header Background
-          Container(
-            height: 250,
-            decoration: const BoxDecoration(
-              color: AppColors.brandPrimary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(30),
-                bottomRight: Radius.circular(30),
-              ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            UtilityAppBar(
+              title: 'Upload Documents',
+              badgeLabel: widget.vehicleNumber.toUpperCase(),
             ),
-          ),
-          SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  // App Bar
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        CustomBackButton(),
-                        const Text(
-                          'PUC Certificate',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            color: AppColors.brandContrast,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        CircleAvatar(
-                          backgroundColor: Colors.white,
-                          radius: 20,
-                          child: const Icon(Icons.headset_mic_outlined, color: Colors.black, size: 20),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  // Subtitle
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'PUC MADE EASY  •  DONE RIGHT',
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          color: AppColors.brandContrast,
-                          fontSize: 10,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-                    ],
-                  ),
-                  const SizedBox(height: 30),
-                  
-                  // Main Card
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 20),
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        const Text(
-                          'Upload Documents',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 25),
-                        
-                        _buildDocumentCard(
-                          title: 'Registration Certificate (RC)',
-                          subtitle: 'Upload RC Copy',
-                          isUploaded: isRcUploaded,
-                          onTap: () => _handleUpload(1),
-                        ),
-                        const SizedBox(height: 15),
-                        
-                        _buildDocumentCard(
-                          title: 'Insurance Certificate',
-                          subtitle: 'Upload Insurance Copy',
-                          isUploaded: isInsuranceUploaded,
-                          onTap: () => _handleUpload(2),
-                        ),
-                        const SizedBox(height: 15),
-                        
-                        _buildDocumentCard(
-                          title: 'Identity Proof (Optional)',
-                          subtitle: 'Upload Aadhaar / DL / Voter ID',
-                          isUploaded: isIdUploaded,
-                          onTap: () => _handleUpload(3),
-                        ),
-                        const SizedBox(height: 30),
-                        
-                        // Safety Banner
-                        Container(
-                          padding: const EdgeInsets.all(15),
-                          decoration: BoxDecoration(
-                            color: AppColors.secondarySurface,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.verified_user, color: Colors.green, size: 30),
-                              const SizedBox(width: 15),
-                              const Expanded(
-                                child: Text(
-                                  'Your information is\nsafe and secure',
-                                  style: TextStyle(
-                                    fontFamily: 'HelveticaNeue',
-                                    color: AppColors.textPrimary,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  
-                  const SizedBox(height: 30),
-                  
-                  // Submit Button
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: ElevatedButton(
-                          onPressed: _submitAndProceed,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: const Text(
-                            'Submit & Proceed',
-                            style: TextStyle(
-                              fontFamily: 'HelveticaNeue',
-                              color: AppColors.brandContrast,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Required for PUC Testing',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 30),
-                ],
+                    const SizedBox(height: 14),
+                    _docCard(
+                      keyRef: _rcKey,
+                      title: 'Vehicle RC',
+                      subtitle: 'Mandatory registration certificate photo',
+                      icon: Icons.directions_car_filled_outlined,
+                      uploadedUrl: _rcUrl,
+                      isUploading: _uploadingDoc == 'Vehicle RC',
+                      onTap: () => _upload(
+                        title: 'Vehicle RC',
+                        anchorKey: _rcKey,
+                        onUploaded: (u) => _rcUrl = u,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _docCard(
+                      keyRef: _insKey,
+                      title: 'Insurance Copy',
+                      subtitle: 'Mandatory valid insurance document',
+                      icon: Icons.shield_outlined,
+                      uploadedUrl: _insuranceUrl,
+                      isUploading: _uploadingDoc == 'Insurance Copy',
+                      onTap: () => _upload(
+                        title: 'Insurance Copy',
+                        anchorKey: _insKey,
+                        onUploaded: (u) => _insuranceUrl = u,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _docCard(
+                      keyRef: _idKey,
+                      title: 'Owner ID (Optional)',
+                      subtitle: 'Optional ID proof for center check-in',
+                      icon: Icons.badge_outlined,
+                      uploadedUrl: _idUrl,
+                      isUploading: _uploadingDoc == 'Owner ID',
+                      onTap: () => _upload(
+                        title: 'Owner ID',
+                        anchorKey: _idKey,
+                        onUploaded: (u) => _idUrl = u,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: UtilityPrimaryButton(
+                label: 'Proceed to Payment',
+                onPressed: _submitAndProceed,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildDocumentCard({
+  Widget _docCard({
+    required GlobalKey keyRef,
     required String title,
     required String subtitle,
-    required bool isUploaded,
+    required IconData icon,
+    required String? uploadedUrl,
+    required bool isUploading,
     required VoidCallback onTap,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 12,
-                    color: Colors.grey.shade500,
-                  ),
-                ),
-              ],
+    final uploaded = uploadedUrl != null;
+    return Pressable(
+      onTap: isUploading ? () {} : onTap,
+      child: Container(
+        key: keyRef,
+        padding: const EdgeInsets.all(16),
+        decoration: uploaded
+            ? AppColors.frostedDecoration(selected: true, borderRadius: 12)
+            : AppColors.neumorphicDecoration(borderRadius: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: AppColors.claymorphicDecoration(borderRadius: 10),
+              child: Icon(icon, color: AppColors.brandContrast, size: 22),
             ),
-          ),
-          const SizedBox(width: 10),
-          GestureDetector(
-            onTap: isUploaded ? null : onTap,
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: isUploaded ? Colors.grey.shade200 : AppColors.secondarySurface,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                isUploaded ? Icons.check : Icons.upload_file,
-                color: isUploaded ? Colors.green : AppColors.brandPrimary,
-                size: 20,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    uploaded ? 'Uploaded & verified' : subtitle,
+                    style: TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 12,
+                      color: uploaded
+                          ? AppColors.success
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+            if (isUploading)
+              const ObparkLoader(size: 22)
+            else
+              Icon(
+                uploaded
+                    ? Icons.check_circle_rounded
+                    : Icons.cloud_upload_outlined,
+                color: uploaded ? AppColors.success : AppColors.brandContrast,
+              ),
+          ],
+        ),
       ),
     );
   }

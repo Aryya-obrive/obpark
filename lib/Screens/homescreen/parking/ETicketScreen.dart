@@ -1,13 +1,18 @@
-import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:screenshot/screenshot.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/providers/user_provider.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:screenshot/screenshot.dart';
+import 'package:share_plus/share_plus.dart';
+import '../../navigation/NavigationScreen.dart';
 
-class ETicketScreen extends StatefulWidget {
+class ETicketScreen extends ConsumerStatefulWidget {
   final int totalAmount;
   final String selectedSpot;
   final String floorLocation;
@@ -15,6 +20,9 @@ class ETicketScreen extends StatefulWidget {
   final String currentDate;
   final int selectedHours;
   final bool isPreviousBooking;
+  final String parkingName;
+  final String? customerName;
+  final String vehicleNumber;
 
   const ETicketScreen({
     super.key,
@@ -25,28 +33,30 @@ class ETicketScreen extends StatefulWidget {
     required this.currentDate,
     required this.selectedHours,
     this.isPreviousBooking = false,
+    this.parkingName = 'Phoenix Marketcity',
+    this.customerName,
+    this.vehicleNumber = 'KA 05 AB 1234',
   });
 
   @override
-  State<ETicketScreen> createState() => _ETicketScreenState();
+  ConsumerState<ETicketScreen> createState() => _ETicketScreenState();
 }
 
-class _ETicketScreenState extends State<ETicketScreen> {
+class _ETicketScreenState extends ConsumerState<ETicketScreen> {
   final ScreenshotController _screenshotController = ScreenshotController();
   bool _isDownloading = false;
 
   String _calculateExitTime() {
     try {
-      List<String> parts = widget.startTime.split(':');
+      final List<String> parts = widget.startTime.split(':');
       int hours = int.parse(parts[0].trim().split(' ')[0]);
-      int mins = int.parse(parts[1].trim().split(' ')[0]);
-      
-      hours += widget.selectedHours;
-      hours = hours % 24;
-      
-      String amPm = hours >= 12 ? 'PM' : 'AM';
-      int displayHour = hours > 12 ? hours - 12 : (hours == 0 ? 12 : hours);
-      
+      final int mins = int.parse(parts[1].trim().split(' ')[0]);
+
+      hours = (hours + widget.selectedHours) % 24;
+
+      final String amPm = hours >= 12 ? 'PM' : 'AM';
+      final int displayHour = hours > 12 ? hours - 12 : (hours == 0 ? 12 : hours);
+
       return '${displayHour.toString().padLeft(2, '0')}:${mins.toString().padLeft(2, '0')} $amPm';
     } catch (e) {
       return '${widget.startTime} + ${widget.selectedHours}h';
@@ -55,13 +65,13 @@ class _ETicketScreenState extends State<ETicketScreen> {
 
   String _formatArriveTime() {
     try {
-      List<String> parts = widget.startTime.split(':');
-      int hours = int.parse(parts[0].trim().split(' ')[0]);
-      int mins = int.parse(parts[1].trim().split(' ')[0]);
-      
-      String amPm = hours >= 12 ? 'PM' : 'AM';
-      int displayHour = hours > 12 ? hours - 12 : (hours == 0 ? 12 : hours);
-      
+      final List<String> parts = widget.startTime.split(':');
+      final int hours = int.parse(parts[0].trim().split(' ')[0]);
+      final int mins = int.parse(parts[1].trim().split(' ')[0]);
+
+      final String amPm = hours >= 12 ? 'PM' : 'AM';
+      final int displayHour = hours > 12 ? hours - 12 : (hours == 0 ? 12 : hours);
+
       return '${displayHour.toString().padLeft(2, '0')}:${mins.toString().padLeft(2, '0')} $amPm';
     } catch (e) {
       return widget.startTime;
@@ -70,245 +80,281 @@ class _ETicketScreenState extends State<ETicketScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final userName = ref.watch(userProvider).name;
+    final displayCustomer = (widget.customerName != null &&
+            widget.customerName!.trim().isNotEmpty)
+        ? widget.customerName!.trim()
+        : (userName.isNotEmpty && userName != 'Guest User'
+            ? userName
+            : 'OBPARK Member');
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
-              onPressed: () => Navigator.pop(context),
-            ),
-        ),
+        leading: const CustomBackButton(),
         title: const Text(
           'E-Ticket',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
           ),
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: _isDownloading
-                  ? const Padding(
-                      padding: EdgeInsets.all(4.0),
-                      child: SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
-                      ),
-                    )
-                  : IconButton(
-                      icon: const Icon(Icons.download, size: 18, color: Colors.black),
-                      onPressed: () async {
-                        setState(() { _isDownloading = true; });
-                        try {
-                          final Uint8List? image = await _screenshotController.capture();
-                          if (image != null) {
-                            final directory = await getTemporaryDirectory();
-                            final imagePath = await File('${directory.path}/ticket.png').create();
-                            await imagePath.writeAsBytes(image);
-                            await Share.shareXFiles([XFile(imagePath.path)], text: 'My OBPARK E-Ticket');
-                          }
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to download: $e')));
-                          }
+            padding: const EdgeInsets.only(right: 14.0),
+            child: Pressable(
+              onTap: _isDownloading
+                  ? null
+                  : () async {
+                      setState(() => _isDownloading = true);
+                      try {
+                        final Uint8List? image =
+                            await _screenshotController.capture();
+                        if (image != null) {
+                          final directory = await getTemporaryDirectory();
+                          final imagePath =
+                              await File('${directory.path}/ticket.png')
+                                  .create();
+                          await imagePath.writeAsBytes(image);
+                          await Share.shareXFiles(
+                            [XFile(imagePath.path)],
+                            text: 'My OBPARK E-Ticket',
+                          );
                         }
+                      } catch (e) {
                         if (context.mounted) {
-                          setState(() { _isDownloading = false; });
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Failed to download: $e')),
+                          );
                         }
-                      },
-                    ),
+                      }
+                      if (context.mounted) {
+                        setState(() => _isDownloading = false);
+                      }
+                    },
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: AppColors.neumorphicDecoration(isCircle: true),
+                child: _isDownloading
+                    ? const Padding(
+                        padding: EdgeInsets.all(10.0),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.brandContrast,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.download_rounded,
+                        size: 19,
+                        color: AppColors.brandContrast,
+                      ),
+              ),
             ),
           ),
-          const SizedBox(width: 8),
         ],
       ),
       body: Screenshot(
         controller: _screenshotController,
         child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-          child: Column(
-            children: [
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.secondarySurface, // Pale green wrapper
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0), // Padding to show the pale green border
-                    child: Column(
-                      children: [
-                        // Top part of ticket
-                        Expanded(
-                          flex: 5,
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.only(
-                                topLeft: Radius.circular(16),
-                                topRight: Radius.circular(16),
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22.0, vertical: 14.0),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Container(
+                    decoration: AppColors.neumorphicDecoration(borderRadius: 16),
+                    padding: const EdgeInsets.all(14.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.secondarySurface,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      padding: const EdgeInsets.all(12.0),
+                      child: Column(
+                        children: [
+                          // Top part of ticket (QR)
+                          Expanded(
+                            flex: 5,
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.only(
+                                  topLeft: Radius.circular(12),
+                                  topRight: Radius.circular(12),
+                                ),
+                              ),
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    QrImageView(
+                                      data:
+                                          'OBPARK-${widget.selectedSpot}-${widget.currentDate}',
+                                      version: QrVersions.auto,
+                                      size: 190.0,
+                                      gapless: false,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    const Text(
+                                      'OBPARK',
+                                      style: TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.textPrimary,
+                                        letterSpacing: 2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            child: Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  QrImageView(
-                                    data: 'OBPARK-${widget.selectedSpot}-${widget.currentDate}',
-                                    version: QrVersions.auto,
-                                    size: 200.0,
-                                    gapless: false,
+                          ),
+                          // Perforated Ticket Separator
+                          Container(
+                            color: Colors.white,
+                            height: 24,
+                            child: Stack(
+                              children: [
+                                Center(
+                                  child: CustomPaint(
+                                    size: const Size(double.infinity, 1),
+                                    painter: DottedLinePainter(),
                                   ),
-                                  const SizedBox(height: 8),
-                                  const Text(
-                                    'OBPARK',
-                                    style: TextStyle(
-                                      fontFamily: 'HelveticaNeue',
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
-                                      letterSpacing: 2,
+                                ),
+                                Positioned(
+                                  left: -12,
+                                  top: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    width: 24,
+                                    decoration: const BoxDecoration(
+                                      color: AppColors.secondarySurface,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
+                                  right: -12,
+                                  top: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    width: 24,
+                                    decoration: const BoxDecoration(
+                                      color: AppColors.secondarySurface,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Bottom part of ticket (Details)
+                          Expanded(
+                            flex: 6,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20.0,
+                                vertical: 14.0,
+                              ),
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.only(
+                                  bottomLeft: Radius.circular(12),
+                                  bottomRight: Radius.circular(12),
+                                ),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
+                                      children: [
+                                        _buildDetailItem('Name', displayCustomer),
+                                        _buildDetailItem(
+                                            'Parking', widget.parkingName),
+                                        _buildDetailItem(
+                                            'Arrive Time', _formatArriveTime()),
+                                        _buildDetailItem(
+                                            'Date', widget.currentDate),
+                                      ],
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
+                                      children: [
+                                        _buildDetailItem('Vehicle Number',
+                                            widget.vehicleNumber),
+                                        _buildDetailItem('Parking Slot',
+                                            '${widget.selectedSpot} (${widget.floorLocation})'),
+                                        _buildDetailItem(
+                                            'Exit Time', _calculateExitTime()),
+                                        _buildDetailItem('Total Payment',
+                                            '₹${widget.totalAmount}'),
+                                      ],
                                     ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
-                        ),
-                        // Separator
-                        Container(
-                          color: Colors.white,
-                          height: 24,
-                          child: Stack(
-                            children: [
-                              Center(
-                                child: CustomPaint(
-                                  size: const Size(double.infinity, 1),
-                                  painter: DottedLinePainter(),
-                                ),
-                              ),
-                              Positioned(
-                                left: -12,
-                                top: 0,
-                                bottom: 0,
-                                child: Container(
-                                  width: 24,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.secondarySurface,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                right: -12,
-                                top: 0,
-                                bottom: 0,
-                                child: Container(
-                                  width: 24,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.secondarySurface,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Bottom part of ticket
-                        Expanded(
-                          flex: 6,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.only(
-                                bottomLeft: Radius.circular(16),
-                                bottomRight: Radius.circular(16),
-                              ),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      _buildDetailItem('Name', 'Esther Howard'),
-                                      _buildDetailItem('Parking', 'Foram Mall'),
-                                      _buildDetailItem('Arrive Time', _formatArriveTime()),
-                                      _buildDetailItem('Date', widget.currentDate),
-                                    ],
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      _buildDetailItem('Vehicle Number', 'GR-456-EFGH'),
-                                      _buildDetailItem('Parking Slot', '${widget.selectedSpot} (${widget.floorLocation})'),
-                                      _buildDetailItem('Exit Time', _calculateExitTime()),
-                                      _buildDetailItem('Total Payment', '₹${widget.totalAmount}'),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 32),
-              // Bottom Button
-              if (!widget.isPreviousBooking)
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.brandPrimary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                    ),
-                    child: const Text(
-                      'Navigate to Parking Slot',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.brandContrast,
+                        ],
                       ),
                     ),
                   ),
                 ),
-              const SizedBox(height: 16),
-            ],
+                const SizedBox(height: 20),
+                if (!widget.isPreviousBooking)
+                  Pressable(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => NavigationScreen(
+                            onBackPressed: () => Navigator.pop(context),
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      height: 54,
+                      decoration: AppColors.skeuomorphicCtaDecoration(
+                        borderRadius: 10,
+                      ),
+                      child: const Center(
+                        child: Text(
+                          'Navigate to Parking Slot',
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.brandContrast,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -321,19 +367,21 @@ class _ETicketScreenState extends State<ETicketScreen> {
           label,
           style: const TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 12,
-            color: Colors.grey,
-            fontWeight: FontWeight.w400,
+            fontSize: 11.5,
+            color: AppColors.textSecondary,
+            fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 3),
         Text(
           value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 14,
-            color: Colors.black87,
-            fontWeight: FontWeight.w600,
+            fontSize: 13.5,
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -348,11 +396,11 @@ class DottedLinePainter extends CustomPainter {
       ..color = Colors.grey.shade300
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
-      
+
     const double dashWidth = 5;
     const double dashSpace = 5;
     double startX = 0;
-    
+
     while (startX < size.width) {
       canvas.drawLine(
         Offset(startX, size.height / 2),
@@ -364,7 +412,5 @@ class DottedLinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) {
-    return false;
-  }
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

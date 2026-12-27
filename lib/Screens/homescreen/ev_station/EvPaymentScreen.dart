@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import '../../../models/EvStationModel.dart';
-import 'EvPaymentSuccessScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/models/EvStationModel.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'EvPaymentSuccessScreen.dart';
 
 class EvPaymentScreen extends StatefulWidget {
   final EvStationModel station;
   final String selectedTimeSlot;
   final double estimatedCost;
   final double estimatedEnergy;
+  final String? connectorLabel;
+  final double? powerKw;
+  final String? vehicleLabel;
 
   const EvPaymentScreen({
     super.key,
@@ -17,6 +20,9 @@ class EvPaymentScreen extends StatefulWidget {
     required this.selectedTimeSlot,
     required this.estimatedCost,
     required this.estimatedEnergy,
+    this.connectorLabel,
+    this.powerKw,
+    this.vehicleLabel,
   });
 
   @override
@@ -25,327 +31,207 @@ class EvPaymentScreen extends StatefulWidget {
 
 class _EvPaymentScreenState extends State<EvPaymentScreen> {
   String _selectedPaymentMethod = 'UPI';
+  final GlobalKey _breakdownKey = GlobalKey();
+
+  static const List<({String id, String subtitle, IconData icon})> _methods = [
+    (id: 'UPI', subtitle: 'GPay, PhonePe, Paytm, BHIM', icon: Icons.qr_code_scanner_rounded),
+    (id: 'Credit / Debit Card', subtitle: 'Visa, Mastercard, RuPay', icon: Icons.credit_card_rounded),
+    (id: 'Net Banking', subtitle: 'All major Indian banks', icon: Icons.account_balance_rounded),
+    (id: 'Wallet', subtitle: 'OBPARK Wallet', icon: Icons.account_balance_wallet_outlined),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-      ),
-      child: Scaffold(
-        backgroundColor: AppColors.brandPrimary,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              _buildAppBar(context),
-              const SizedBox(height: 20),
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(24),
-                      topRight: Radius.circular(24),
+    final amountText = widget.estimatedCost > 0
+        ? '₹${widget.estimatedCost.toStringAsFixed(2)}'
+        : widget.station.tariffLabel;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const UtilityAppBar(
+              title: 'EV Checkout',
+              badgeLabel: 'SLOT RESERVATION',
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Pressable(
+                      onTap: () => showAnchoredSupportMenu(
+                        context: context,
+                        anchorKey: _breakdownKey,
+                        title: 'Charging Order Summary',
+                        body: widget.station.name,
+                        points: [
+                          'Slot: ${widget.selectedTimeSlot}',
+                          'Target Energy: ${widget.estimatedEnergy.toStringAsFixed(0)} kWh',
+                          if (widget.connectorLabel != null)
+                            'Connector: ${widget.connectorLabel}',
+                          if (widget.vehicleLabel != null)
+                            'Vehicle: ${widget.vehicleLabel}',
+                          'Tariff: $amountText',
+                        ],
+                      ),
+                      child: Container(
+                        key: _breakdownKey,
+                        padding: const EdgeInsets.all(18),
+                        decoration:
+                            AppColors.neumorphicDecoration(borderRadius: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    widget.station.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Slot ${widget.selectedTimeSlot} • ${widget.estimatedEnergy.toStringAsFixed(0)} kWh',
+                                    style: const TextStyle(
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 12,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  const Text(
+                                    'Tap to view breakdown',
+                                    style: TextStyle(
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.brandContrast,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              amountText,
+                              style: const TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 15,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.brandContrast,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Order Summary',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        _buildOrderSummaryCard(),
-                        const SizedBox(height: 32),
-                        const Text(
-                          'Payment Methods',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        _buildPaymentMethods(),
-                        const SizedBox(height: 30),
-                        _buildPayButton(context),
-                        const SizedBox(height: 20),
-                        Center(
+                    const SizedBox(height: 22),
+                    const Text(
+                      'Select Payment Method',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ..._methods.map((m) {
+                      final selected = _selectedPaymentMethod == m.id;
+                      return Pressable(
+                        onTap: () =>
+                            setState(() => _selectedPaymentMethod = m.id),
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(14),
+                          decoration: selected
+                              ? AppColors.frostedDecoration(
+                                  selected: true, borderRadius: 12)
+                              : AppColors.neumorphicDecoration(
+                                  borderRadius: 12),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: const [
-                              Icon(Icons.lock, size: 14, color: AppColors.brandContrast),
-                              SizedBox(width: 6),
-                              Text(
-                                '100% Secure Payment',
-                                style: TextStyle(
-                                  fontFamily: 'HelveticaNeue',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: AppColors.claymorphicDecoration(
+                                    borderRadius: 10),
+                                child: Icon(m.icon,
+                                    color: AppColors.brandContrast, size: 20),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      m.id,
+                                      style: const TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    Text(
+                                      m.subtitle,
+                                      style: const TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 11.5,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
                                 ),
+                              ),
+                              Icon(
+                                selected
+                                    ? Icons.check_circle_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                                color: selected
+                                    ? AppColors.brandContrast
+                                    : AppColors.textSecondary,
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 40),
-                      ],
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: UtilityPrimaryButton(
+                label: 'Confirm Slot',
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => EvPaymentSuccessScreen(
+                        amount: widget.estimatedCost,
+                        station: widget.station,
+                        powerKw: widget.powerKw ?? widget.station.maxPowerKw ?? 22.0,
+                        vehicleLabel: widget.vehicleLabel,
+                      ),
                     ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAppBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          CustomBackButton(),
-          const Text(
-            'Payment',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.brandContrast,
-            ),
-          ),
-          const SizedBox(width: 38), // placeholder to balance the row
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOrderSummaryCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.station.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '12 May 2025, ${widget.selectedTimeSlot}',
-            style: const TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 12,
-              color: Colors.grey,
-            ),
-          ),
-          const SizedBox(height: 20),
-          _buildSummaryRow('${widget.station.chargingSpeed} - 120 kW', '45 min'),
-          const SizedBox(height: 12),
-          _buildSummaryRow('Price per kWh', '₹${widget.station.pricePerKwh.toStringAsFixed(2)}'),
-          const SizedBox(height: 12),
-          _buildSummaryRow('Estimated Energy', '${widget.estimatedEnergy.toStringAsFixed(0)} kWh'),
-          const SizedBox(height: 16),
-          Divider(color: Colors.grey.shade200, thickness: 1.5),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const Expanded(
-                child: Text(
-                  'Total Price',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '₹${widget.estimatedCost.toStringAsFixed(2)}',
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSummaryRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          value,
-          style: const TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 13,
-            color: Colors.black87,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPaymentMethods() {
-    return Column(
-      children: [
-        _buildPaymentMethodOption('UPI', Icons.qr_code),
-        const SizedBox(height: 12),
-        _buildPaymentMethodOption('Credit / Debit Card', Icons.credit_card),
-        const SizedBox(height: 12),
-        _buildPaymentMethodOption('Net Banking', Icons.account_balance),
-        const SizedBox(height: 12),
-        _buildPaymentMethodOption('Wallet', Icons.account_balance_wallet),
-      ],
-    );
-  }
-
-  Widget _buildPaymentMethodOption(String title, IconData icon) {
-    bool isSelected = _selectedPaymentMethod == title;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedPaymentMethod = title;
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? AppColors.success : Colors.grey.shade200,
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-              color: isSelected ? AppColors.success : Colors.grey.shade400,
-              size: 20,
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
+                  );
+                },
               ),
             ),
-            Icon(icon, color: AppColors.brandContrast, size: 24),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPayButton(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 50,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: ElevatedButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => EvPaymentSuccessScreen(
-                  amount: widget.estimatedCost,
-                  station: widget.station,
-                ),
-              ),
-            );
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              'Pay ₹${widget.estimatedCost.toStringAsFixed(2)} Securely',
-              style: const TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.brandContrast,
-              ),
-            ),
-          ),
         ),
       ),
     );

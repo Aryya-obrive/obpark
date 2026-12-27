@@ -1,18 +1,35 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'VehicleDetailsScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/data/services/customer_garage_service.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'VehicleDetailsScreen.dart';
 
 class VehicleOwnerEntryScreen extends StatefulWidget {
   const VehicleOwnerEntryScreen({super.key});
 
   @override
-  State<VehicleOwnerEntryScreen> createState() => _VehicleOwnerEntryScreenState();
+  State<VehicleOwnerEntryScreen> createState() =>
+      _VehicleOwnerEntryScreenState();
 }
 
 class _VehicleOwnerEntryScreenState extends State<VehicleOwnerEntryScreen> {
   final TextEditingController _carNumberController = TextEditingController();
+  List<CustomerVehicleDto>? _savedVehicles;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedVehicles();
+  }
+
+  Future<void> _loadSavedVehicles() async {
+    try {
+      final list = await CustomerGarageService().getVehicles();
+      if (mounted) setState(() => _savedVehicles = list);
+    } catch (_) {
+      if (mounted) setState(() => _savedVehicles = const []);
+    }
+  }
 
   @override
   void dispose() {
@@ -20,366 +37,152 @@ class _VehicleOwnerEntryScreenState extends State<VehicleOwnerEntryScreen> {
     super.dispose();
   }
 
+  void _lookup() {
+    final carNumber = _carNumberController.text.trim().toUpperCase();
+    if (carNumber.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter your vehicle number.')),
+      );
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => VehicleDetailsScreen(carNumber: carNumber),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              _buildAppBar(context),
-              const SizedBox(height: 10),
-              _buildHeaderSubtitle(),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: _buildInputCard(),
-              ),
-              const SizedBox(height: 32),
-              _buildSectionHeader('Exclusive OBPARK Benefits'),
-              const SizedBox(height: 16),
-              _buildBenefitsRow(),
-              const SizedBox(height: 32),
-              _buildSectionHeader('Check vehicle details in seconds'),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: _buildStepperCard(),
-              ),
-              const SizedBox(height: 40),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAppBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const CustomBackButton(),
-          const Text(
-            'Vehicle details',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: AppColors.frostedDecoration(borderRadius: 20),
-            child: const Icon(Icons.headset_mic_outlined, size: 20, color: AppColors.brandContrast),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeaderSubtitle() {
-    return const Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-        SizedBox(width: 8),
-        Text(
-          'VEHICLE DETAILS • INSTANT LOOKUP',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
-            letterSpacing: 1.2,
-          ),
-        ),
-        SizedBox(width: 8),
-        Icon(Icons.star, color: AppColors.brandContrast, size: 12),
-      ],
-    );
-  }
-
-  Widget _buildInputCard() {
-    return Container(
-      padding: const EdgeInsets.all(24.0),
-      decoration: AppColors.frostedDecoration(borderRadius: 20),
-      child: Column(
-        children: [
-          const Text(
-            'Check vehicle details with',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 16,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'OBPARK',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 32,
-              fontWeight: FontWeight.w900,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 24),
-          
-          // License Plate Input
-          Container(
-            height: 56,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 80,
-                  decoration: const BoxDecoration(
-                    color: AppColors.brandPrimary,
-                    borderRadius: BorderRadius.horizontal(left: Radius.circular(7)),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    'IND',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.brandContrast,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: TextField(
-                    controller: _carNumberController,
-                    textCapitalization: TextCapitalization.characters,
-                    inputFormatters: [
-                      UpperCaseTextFormatter(),
-                    ],
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 2.0,
-                    ),
-                    decoration: const InputDecoration(
-                      hintText: 'HP210I1234',
-                      hintStyle: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.border,
-                        letterSpacing: 2.0,
-                      ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
-                      filled: false,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 16),
-                    ),
-                  ),
-                ),
+        child: Column(
+          children: [
+            const UtilityAppBar(
+              title: 'Vehicle Details',
+              badgeLabel: 'VEHICLE DETAILS • LIVE RC LOOKUP',
+              supportTitle: 'RC & Compliance Lookup',
+              supportBody:
+                  'Retrieve live RC registration, owner count, insurance validity, PUCC, fitness, and pending challan data.',
+              supportPoints: [
+                'Tap the car icon inside the plate box to choose a saved garage vehicle.',
+                'All data is queried live from official transport records.',
               ],
             ),
-          ),
-          const SizedBox(height: 24),
-          Container(
-            decoration: BoxDecoration(
-              gradient: AppColors.primaryBannerGradient,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => VehicleDetailsScreen(
-                      carNumber: _carNumberController.text.trim(),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    UtilityPlateEntryCard(
+                      kicker: 'Check full RC & owner history with',
+                      ctaLabel: 'Search Vehicle Details',
+                      controller: _carNumberController,
+                      savedVehicles: _savedVehicles,
+                      onSubmit: _lookup,
                     ),
-                  ),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                    const SizedBox(height: 26),
+                    const Text(
+                      'What You Get Instantly',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration:
+                          AppColors.neumorphicDecoration(borderRadius: 12),
+                      child: const Column(
+                        children: [
+                          _FeatureRow(
+                            icon: Icons.badge_outlined,
+                            title: 'Owner & RTO Profile',
+                            subtitle:
+                                'Owner name, ownership count, registration date & RTO.',
+                          ),
+                          Divider(
+                              color: AppColors.frostedDivider, height: 22),
+                          _FeatureRow(
+                            icon: Icons.verified_user_outlined,
+                            title: 'Insurance & PUCC Dates',
+                            subtitle:
+                                'Insurer, policy number, PUCC, fitness & road tax validity.',
+                          ),
+                          Divider(
+                              color: AppColors.frostedDivider, height: 22),
+                          _FeatureRow(
+                            icon: Icons.receipt_long_outlined,
+                            title: 'Live Pending Challans',
+                            subtitle:
+                                'Combined challan summary linked to the same vehicle.',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                minimumSize: const Size(double.infinity, 50),
-                elevation: 0,
-              ),
-              child: const Text(
-                'Check Details',
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.brandContrast,
-                ),
               ),
             ),
-          ),
-          
-          // Glowing text container below the button
-          Transform.translate(
-            offset: const Offset(0, -5), // Slide it up under the button slightly
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.secondarySurface,
-                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
-              ),
-              child: const Text(
-                'Price starting from ₹100/-',
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: Row(
-        children: [
-          Expanded(child: Container(height: 1, color: AppColors.border)),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-          Expanded(child: Container(height: 1, color: AppColors.border)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBenefitsRow() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: Row(
-        children: [
-          _buildBenefitCard(),
-          const SizedBox(width: 16),
-          _buildBenefitCard(),
-          const SizedBox(width: 16),
-          _buildBenefitCard(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBenefitCard() {
-    return Container(
-      width: 110,
-      padding: const EdgeInsets.all(16.0),
-      decoration: AppColors.frostedDecoration(borderRadius: 18),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: const BoxDecoration(
-              color: AppColors.secondarySurfaceBadge,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.percent, color: AppColors.brandContrast, size: 20),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            '12000+\npolicies issued',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 10,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStepperCard() {
-    return Container(
-      padding: const EdgeInsets.all(16.0),
-      decoration: AppColors.frostedDecoration(borderRadius: 18),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _buildStepItem(Icons.article_outlined, 'Enter\nNumber'),
-          const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-          _buildStepItem(Icons.search_rounded, 'Fetch\nRecords'),
-          const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-          _buildStepItem(Icons.description_outlined, 'Review\nSpecs'),
-          const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-          _buildStepItem(Icons.verified_user, 'Details\nReady', isGreen: true),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStepItem(IconData iconData, String title, {bool isGreen = false}) {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: isGreen ? AppColors.brandPrimary.withValues(alpha: 0.35) : AppColors.secondarySurfaceBadge,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            iconData,
-            color: isGreen ? AppColors.success : AppColors.brandContrast,
-            size: 20,
-          ),
+          ],
         ),
-        const SizedBox(height: 8),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 9,
-            color: AppColors.textSecondary,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class UpperCaseTextFormatter extends TextInputFormatter {
+class _FeatureRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  const _FeatureRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    return TextEditingValue(
-      text: newValue.text.toUpperCase(),
-      selection: newValue.selection,
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: AppColors.claymorphicDecoration(borderRadius: 10),
+          child: Icon(icon, size: 20, color: AppColors.brandContrast),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

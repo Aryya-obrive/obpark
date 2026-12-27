@@ -202,7 +202,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
               const SizedBox(height: 16),
               _buildLabel('Card Holder Name'),
               const SizedBox(height: 8),
-              _buildTextField(_nameController, 'Esther Howard', false),
+              _buildTextField(_nameController, 'Cardholder Name', false),
               const SizedBox(height: 16),
               _buildLabel('Card Number'),
               const SizedBox(height: 8),

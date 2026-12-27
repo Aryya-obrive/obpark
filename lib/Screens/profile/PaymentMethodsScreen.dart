@@ -37,13 +37,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     }
   }
 
-  final List<Map<String, dynamic>> _savedUpi = [
-    {
-      'type': 'Google Pay',
-      'id': 'esther.howard@okicici',
-      'icon': Icons.account_balance_wallet,
-    }
-  ];
+  final List<Map<String, dynamic>> _savedUpi = [];
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +88,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                         ),
                         SizedBox(height: 8),
                         Text(
-                          '₹120.00',
+                          '₹0.00',
                           style: TextStyle(
                             fontFamily: 'HelveticaNeue',
                             fontSize: 24,
@@ -194,11 +188,24 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            ..._savedUpi.map((upi) => _buildMethodTile(upi['icon'], upi['type'], upi['id'], () {
-              setState(() {
-                _savedUpi.remove(upi);
-              });
-            })),
+            if (_savedUpi.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'No UPI IDs added yet.',
+                  style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
+                    color: Colors.grey,
+                  ),
+                ),
+              )
+            else
+              ..._savedUpi.map((upi) => _buildMethodTile(upi['icon'], upi['type'], upi['id'], () {
+                setState(() {
+                  _savedUpi.remove(upi);
+                });
+              })),
             _buildAddOption(Icons.add, 'Add UPI', () {
               _showAddUpiDialog();
             }),

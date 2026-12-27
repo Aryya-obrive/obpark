@@ -1,337 +1,208 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import '../../../models/EvStationModel.dart';
-import 'EvSessionSummaryScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/models/EvStationModel.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'EvSessionSummaryScreen.dart';
 
-class EvChargingProgressScreen extends StatelessWidget {
+class EvChargingProgressScreen extends StatefulWidget {
   final EvStationModel station;
   final double amount;
+  final double powerKw;
+  final String? vehicleLabel;
 
   const EvChargingProgressScreen({
-    super.key, 
+    super.key,
     required this.station,
     required this.amount,
+    this.powerKw = 22.0,
+    this.vehicleLabel,
   });
 
   @override
+  State<EvChargingProgressScreen> createState() =>
+      _EvChargingProgressScreenState();
+}
+
+class _EvChargingProgressScreenState extends State<EvChargingProgressScreen> {
+  Timer? _timer;
+  int _elapsedSeconds = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _elapsedSeconds++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  String get _formattedElapsed {
+    final mins = (_elapsedSeconds ~/ 60).toString().padLeft(2, '0');
+    final secs = (_elapsedSeconds % 60).toString().padLeft(2, '0');
+    return '$mins:$secs';
+  }
+
+  double get _deliveredKwh =>
+      (_elapsedSeconds / 3600.0) * widget.powerKw;
+
+  @override
   Widget build(BuildContext context) {
+    final s = widget.station;
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Background Header
-          Container(
-            height: 120,
-            decoration: const BoxDecoration(
-              color: AppColors.brandPrimary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(30),
-                bottomRight: Radius.circular(30),
-              ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            const UtilityAppBar(
+              title: 'Charging in Progress',
+              badgeLabel: 'LIVE TELEMETRY',
             ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                _buildAppBar(context),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(24.0),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.05),
-                              blurRadius: 10,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(22),
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 14),
+                  child: Column(
+                    children: [
+                      Text(
+                        s.name,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
                         ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${s.chargingSpeed} • ${widget.powerKw.toStringAsFixed(0)} kW',
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 26),
+                      Container(
+                        width: 170,
+                        height: 170,
+                        decoration:
+                            AppColors.claymorphicDecoration(isCircle: true),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Text(
-                              'Charging in Progress',
-                              style: TextStyle(
+                            const Icon(
+                              Icons.bolt_rounded,
+                              size: 38,
+                              color: AppColors.success,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _formattedElapsed,
+                              style: const TextStyle(
                                 fontFamily: 'HelveticaNeue',
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
+                                fontSize: 28,
+                                fontWeight: FontWeight.w900,
                                 color: AppColors.textPrimary,
                               ),
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              '${station.chargingSpeed} - 120 kW',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: Colors.grey,
-                              ),
-                            ),
-                            const SizedBox(height: 40),
-                            
-                            const Center(
-                              child: Text(
-                                'Charging...',
-                                style: TextStyle(
-                                  fontFamily: 'HelveticaNeue',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 30),
-                            
-                            // Circular Progress Indicator
-                            Center(
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  SizedBox(
-                                    width: 180,
-                                    height: 180,
-                                    child: CircularProgressIndicator(
-                                      value: 0.65,
-                                      strokeWidth: 14,
-                                      backgroundColor: AppColors.secondarySurface,
-                                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.success),
-                                      strokeCap: StrokeCap.round,
-                                    ),
-                                  ),
-                                  Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                                        textBaseline: TextBaseline.alphabetic,
-                                        children: const [
-                                          Text(
-                                            '65',
-                                            style: TextStyle(
-                                              fontSize: 48,
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.textPrimary,
-                                            ),
-                                          ),
-                                          Text(
-                                            '%',
-                                            style: TextStyle(
-                                              fontSize: 24,
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.textPrimary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      const Text(
-                                        'State of Charge',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.grey,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 50),
-                            
-                            // Stats Row
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceAround,
-                              children: [
-                                _buildStatColumn('Energy', '5.8', ' kWh'),
-                                _buildStatColumn('Time Elapsed', '18', ' min'),
-                                _buildStatColumn('Power', '42.3', ' kW'),
-                              ],
-                            ),
-                            
-                            const SizedBox(height: 40),
-                            
-                            // Estimated Cost Container
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF7F7F7),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: const [
-                                      Icon(Icons.ev_station, size: 14, color: AppColors.success),
-                                      SizedBox(width: 4),
-                                      Text(
-                                        'Estimated Cost',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.grey,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '₹${amount.toStringAsFixed(2)}',
-                                    style: const TextStyle(
-                                      fontFamily: 'HelveticaNeue',
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Container(
-                                    width: 40,
-                                    height: 3,
-                                    decoration: BoxDecoration(
-                                      color: Colors.deepOrange,
-                                      borderRadius: BorderRadius.circular(1.5),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            
-                            const SizedBox(height: 40),
-                            
-                            SizedBox(
-                              width: double.infinity,
-                              height: 50,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: ElevatedButton(
-                                  onPressed: () {
-                                    Navigator.pushReplacement(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => EvSessionSummaryScreen(
-                                          station: station,
-                                          amount: amount,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    shadowColor: Colors.transparent,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'Stop Charging',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.brandContrast,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            
-                            const SizedBox(height: 16),
-                            const Center(
-                              child: Text(
-                                'You can stop anytime',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                ),
+                            const Text(
+                              'Elapsed Time',
+                              style: TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 11.5,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 26),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _statTile(
+                              'Power Output',
+                              '${widget.powerKw.toStringAsFixed(0)} kW',
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _statTile(
+                              'Delivered',
+                              '${_deliveredKwh.toStringAsFixed(3)} kWh',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAppBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          CustomBackButton(),
-          const Text(
-            'Charging in Progress',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.brandContrast,
-            ),
-          ),
-          const Icon(Icons.headset_mic_outlined, color: AppColors.brandContrast, size: 24),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatColumn(String label, String value, String unit) {
-    return Column(
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: Colors.grey,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
               ),
             ),
-            Text(
-              unit,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: UtilityPrimaryButton(
+                label: 'Stop Charging & View Summary',
+                onPressed: () {
+                  _timer?.cancel();
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => EvSessionSummaryScreen(
+                        station: s,
+                        amount: widget.amount,
+                        elapsedSeconds: _elapsedSeconds,
+                        energyDeliveredKwh: _deliveredKwh,
+                        powerKw: widget.powerKw,
+                        vehicleLabel: widget.vehicleLabel,
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],
         ),
-      ],
+      ),
+    );
+  }
+
+  Widget _statTile(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: AppColors.tactileTileDecoration(borderRadius: 10),
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: 'HelveticaNeue',
+              fontSize: 11.5,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontFamily: 'HelveticaNeue',
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

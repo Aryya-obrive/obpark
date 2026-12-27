@@ -1,227 +1,196 @@
 import 'package:flutter/material.dart';
-import 'PuccSuccessScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'PuccSuccessScreen.dart';
 
 class PuccPaymentScreen extends StatefulWidget {
   final String amount;
   final String vehicleNumber;
 
-  const PuccPaymentScreen({super.key, required this.amount, required this.vehicleNumber});
+  const PuccPaymentScreen({
+    super.key,
+    required this.amount,
+    required this.vehicleNumber,
+  });
 
   @override
   State<PuccPaymentScreen> createState() => _PuccPaymentScreenState();
 }
 
 class _PuccPaymentScreenState extends State<PuccPaymentScreen> {
-  String _selectedPaymentMethod = 'Wallet';
+  String _selectedPaymentMethod = 'UPI';
+  final GlobalKey _breakdownKey = GlobalKey();
 
-  Widget _buildSectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 8),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontFamily: 'HelveticaNeue',
-          fontSize: 14,
-          fontWeight: FontWeight.bold,
-          color: AppColors.textPrimary,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPaymentOption({
-    required String value,
-    required String title,
-    required Widget icon,
-    bool showBorder = true,
-  }) {
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _selectedPaymentMethod = value;
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: showBorder ? Border.all(color: Colors.grey.shade300) : null,
-          borderRadius: showBorder ? BorderRadius.circular(16) : null,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              child: icon,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 16,
-                  color: Colors.grey,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            Radio<String>(
-              value: value,
-              groupValue: _selectedPaymentMethod,
-              activeColor: AppColors.brandPrimary,
-              onChanged: (String? newValue) {
-                if (newValue != null) {
-                  setState(() {
-                    _selectedPaymentMethod = newValue;
-                  });
-                }
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  static const List<({String id, String subtitle, IconData icon})> _methods = [
+    (id: 'UPI', subtitle: 'GPay, PhonePe, Paytm, BHIM', icon: Icons.qr_code_scanner_rounded),
+    (id: 'Wallet', subtitle: 'OBPARK Wallet', icon: Icons.account_balance_wallet_outlined),
+    (id: 'Card', subtitle: 'Credit or Debit Card', icon: Icons.credit_card_rounded),
+    (id: 'Net Banking', subtitle: 'All major banks', icon: Icons.account_balance_rounded),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: const CustomBackButton(),
-        title: const Text(
-          'Payment Method',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
-        ),
-        centerTitle: true,
-      ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildSectionTitle('Wallet'),
-              _buildPaymentOption(
-                value: 'Wallet',
-                title: 'Wallet',
-                icon: const Icon(Icons.account_balance_wallet, color: AppColors.brandContrast),
-              ),
-              
-              _buildSectionTitle('Credit & Debit Card'),
-              _buildPaymentOption(
-                value: 'Card',
-                title: 'Add Card',
-                icon: const Icon(Icons.credit_card, color: AppColors.brandContrast),
-              ),
-
-              _buildSectionTitle('More Payment Option'),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.grey.shade300),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      children: [
-                        _buildPaymentOption(
-                          value: 'PayPal',
-                          title: 'PayPal',
-                          icon: const Icon(Icons.payment, color: Colors.blue),
-                          showBorder: false,
-                        ),
-                        Divider(height: 1, color: Colors.grey.shade200, indent: 16, endIndent: 16),
-                        _buildPaymentOption(
-                          value: 'Apple Pay',
-                          title: 'Apple Pay',
-                          icon: const Icon(Icons.apple, color: Colors.black),
-                          showBorder: false,
-                        ),
-                        Divider(height: 1, color: Colors.grey.shade200, indent: 16, endIndent: 16),
-                        _buildPaymentOption(
-                          value: 'Google Pay',
-                          title: 'Google Pay',
-                          icon: const Icon(Icons.g_mobiledata, color: Colors.red, size: 36),
-                          showBorder: false,
-                        ),
-                        Divider(height: 1, color: Colors.grey.shade200, indent: 16, endIndent: 16),
-                        _buildPaymentOption(
-                          value: 'PhonePe',
-                          title: 'PhonePe',
-                          icon: const Icon(Icons.mobile_friendly, color: Colors.purple),
-                          showBorder: false,
-                        ),
-                        Divider(height: 1, color: Colors.grey.shade200, indent: 16, endIndent: 16),
-                        _buildPaymentOption(
-                          value: 'Paytm',
-                          title: 'Paytm',
-                          icon: const Icon(Icons.account_balance_wallet_outlined, color: Colors.blueAccent),
-                          showBorder: false,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: ElevatedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Payment Successful! Paid ${widget.amount} via $_selectedPaymentMethod'),
-                        backgroundColor: Colors.green,
+        child: Column(
+          children: [
+            const UtilityAppBar(
+              title: 'PUC Payment',
+              badgeLabel: 'SECURE CHECKOUT',
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Pressable(
+                      onTap: () => showAnchoredSupportMenu(
+                        context: context,
+                        anchorKey: _breakdownKey,
+                        title: 'PUC Test Fee Summary',
+                        body: 'Vehicle: ${widget.vehicleNumber.toUpperCase()}',
+                        points: ['Testing Fee: ${widget.amount}'],
                       ),
-                    );
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (context) => PuccSuccessScreen(vehicleNumber: widget.vehicleNumber)),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    padding: const EdgeInsets.symmetric(vertical: 18),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+                      child: Container(
+                        key: _breakdownKey,
+                        padding: const EdgeInsets.all(18),
+                        decoration:
+                            AppColors.neumorphicDecoration(borderRadius: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Amount Payable',
+                                  style: TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 12.5,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                                SizedBox(height: 3),
+                                Text(
+                                  'Tap for summary',
+                                  style: TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.brandContrast,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              widget.amount,
+                              style: const TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 20,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    'Confirm Payment - ${widget.amount}',
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      color: AppColors.brandContrast,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                    const SizedBox(height: 22),
+                    const Text(
+                      'Select Payment Method',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                    ..._methods.map((m) {
+                      final selected = _selectedPaymentMethod == m.id;
+                      return Pressable(
+                        onTap: () =>
+                            setState(() => _selectedPaymentMethod = m.id),
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(14),
+                          decoration: selected
+                              ? AppColors.frostedDecoration(
+                                  selected: true, borderRadius: 12)
+                              : AppColors.neumorphicDecoration(
+                                  borderRadius: 12),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: AppColors.claymorphicDecoration(
+                                    borderRadius: 10),
+                                child: Icon(m.icon,
+                                    color: AppColors.brandContrast, size: 20),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      m.id,
+                                      style: const TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    Text(
+                                      m.subtitle,
+                                      style: const TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 11.5,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                selected
+                                    ? Icons.check_circle_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                                color: selected
+                                    ? AppColors.brandContrast
+                                    : AppColors.textSecondary,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
                 ),
               ),
-              const SizedBox(height: 48),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: UtilityPrimaryButton(
+                label: 'Confirm Payment (${widget.amount})',
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PuccSuccessScreen(
+                        vehicleNumber: widget.vehicleNumber,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );

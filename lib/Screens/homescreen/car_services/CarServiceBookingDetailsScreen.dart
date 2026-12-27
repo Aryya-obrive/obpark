@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
-import 'package:flutter/services.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
-import 'PaymentMethodScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/data/services/customer_garage_service.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'PaymentMethodScreen.dart';
 
 class CarServiceBookingDetailsScreen extends StatefulWidget {
   final String shopTitle;
@@ -16,593 +16,375 @@ class CarServiceBookingDetailsScreen extends StatefulWidget {
   });
 
   @override
-  State<CarServiceBookingDetailsScreen> createState() => _CarServiceBookingDetailsScreenState();
+  State<CarServiceBookingDetailsScreen> createState() =>
+      _CarServiceBookingDetailsScreenState();
 }
 
-class _CarServiceBookingDetailsScreenState extends State<CarServiceBookingDetailsScreen> {
+class _CarServiceBookingDetailsScreenState
+    extends State<CarServiceBookingDetailsScreen> {
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
-  String _selectedVehicleName = 'Maruti Suzuki Dzire';
-  String _selectedVehicleNumber = 'MH01AB1234';
+  CustomerVehicleDto? _selectedVehicle;
+  List<CustomerVehicleDto>? _savedVehicles;
+  final GlobalKey _vehiclePickerKey = GlobalKey();
+  final GlobalKey _timeKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDefaultVehicle();
+  }
+
+  Future<void> _loadDefaultVehicle() async {
+    try {
+      final list = await CustomerGarageService().getVehicles();
+      if (!mounted) return;
+      setState(() {
+        _savedVehicles = list;
+        if (list.isNotEmpty) {
+          _selectedVehicle = list.firstWhere(
+            (v) => v.isDefault,
+            orElse: () => list.first,
+          );
+        }
+      });
+    } catch (_) {
+      if (mounted) setState(() => _savedVehicles = const []);
+    }
+  }
+
+  int get _totalAmount {
+    int total = 0;
+    for (final s in widget.selectedServices) {
+      final raw = (s['price'] ?? '').toString().replaceAll(RegExp(r'[^0-9]'), '');
+      total += int.tryParse(raw) ?? 0;
+    }
+    return total;
+  }
 
   @override
   Widget build(BuildContext context) {
-    int totalAmount = 0;
-    for (var service in widget.selectedServices) {
-      String priceString = service['price'].replaceAll('₹', '').replaceAll(',', '');
-      totalAmount += int.tryParse(priceString) ?? 0;
-    }
+    final totalAmount = _totalAmount;
+    final formattedTotal =
+        '₹${totalAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}';
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.brandPrimary,
-        elevation: 0,
-        leading: const CustomBackButton(),
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        title: const Text(
-          'Booking Details',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 18,
-            color: AppColors.brandContrast,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: Stack(
-        children: [
-          // Background Header Card (Matches EvStationFinderScreen style, "biggest" size)
-          Container(
-            height: 180,
-            decoration: const BoxDecoration(
-              color: AppColors.brandPrimary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(30),
-                bottomRight: Radius.circular(30),
-              ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            const UtilityAppBar(
+              title: 'Booking Details',
+              supportTitle: 'Booking Review',
+              supportBody:
+                  'Select a vehicle from your garage and pick your preferred appointment slot.',
             ),
-          ),
-          Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildShopSummaryCard(),
-                      const SizedBox(height: 16),
-                      _buildSelectedServicesSection(),
-                      const SizedBox(height: 16),
-                      _buildDateTimeSection(),
-                      const SizedBox(height: 16),
-                      _buildVehicleSection(),
-                      const SizedBox(height: 16),
-                      _buildTotalAmountSection(totalAmount),
-                    ],
-                  ),
-                ),
-              ),
-              _buildBottomActionArea(totalAmount),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildShopSummaryCard() {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.05),
-            spreadRadius: 1,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade200,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Center(
-              child: Icon(Icons.car_repair, size: 40, color: Colors.grey),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.shopTitle,
-                  style: const TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  '0.8 km • Marol, Mumbai',
-                  style: TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Open 24/7',
-                  style: TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  '20% OFF Applied',
-                  style: TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.success,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSelectedServicesSection() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.05),
-            spreadRadius: 1,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Selected Services (${widget.selectedServices.length})',
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pop(context);
-                },
-                child: const Text(
-                  'Edit',
-                  style: TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.success,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ...widget.selectedServices.map((service) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    service['title'],
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 14,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  Text(
-                    service['price'],
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDateTimeSection() {
-    String dateStr = _selectedDate != null 
-        ? '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}' 
-        : 'Tomorrow, 12 May 2025';
-    String timeStr = _selectedTime != null
-        ? _selectedTime!.format(context)
-        : '10:00 AM - 12:00 PM';
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.05),
-            spreadRadius: 1,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Date & Time',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          GestureDetector(
-            onTap: () async {
-              DateTime? pickedDate = await showDatePicker(
-                context: context,
-                initialDate: DateTime.now().add(const Duration(days: 1)),
-                firstDate: DateTime.now(),
-                lastDate: DateTime.now().add(const Duration(days: 365)),
-              );
-              if (pickedDate != null) {
-                TimeOfDay? pickedTime = await showTimePicker(
-                  context: context,
-                  initialTime: const TimeOfDay(hour: 10, minute: 0),
-                );
-                if (pickedTime != null) {
-                  setState(() {
-                    _selectedDate = pickedDate;
-                    _selectedTime = pickedTime;
-                  });
-                }
-              }
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      dateStr,
-                      style: const TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 14,
-                        color: AppColors.textPrimary,
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration:
+                          AppColors.neumorphicDecoration(borderRadius: 12),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: AppColors.claymorphicDecoration(
+                                borderRadius: 10),
+                            child: const Icon(Icons.storefront_outlined,
+                                color: AppColors.brandContrast),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.shopTitle,
+                                  style: const TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  '${widget.selectedServices.length} service(s) selected',
+                                  style: const TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      timeStr,
-                      style: const TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 14,
-                        color: AppColors.textPrimary,
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration:
+                          AppColors.neumorphicDecoration(borderRadius: 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Date & Time Slot',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Pressable(
+                                  onTap: () async {
+                                    final picked = await showDatePicker(
+                                      context: context,
+                                      initialDate: DateTime.now(),
+                                      firstDate: DateTime.now(),
+                                      lastDate: DateTime.now()
+                                          .add(const Duration(days: 30)),
+                                    );
+                                    if (picked != null) {
+                                      setState(() => _selectedDate = picked);
+                                    }
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration:
+                                        AppColors.tactileTileDecoration(
+                                            borderRadius: 10),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.calendar_today_outlined,
+                                            size: 16,
+                                            color: AppColors.brandContrast),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            _selectedDate == null
+                                                ? 'Pick Date'
+                                                : '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}',
+                                            style: const TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Pressable(
+                                  onTap: () async {
+                                    final chosen =
+                                        await showAnchoredOptionMenu<TimeOfDay>(
+                                      context: context,
+                                      anchorKey: _timeKey,
+                                      title: 'Select Time Slot',
+                                      selectedValue: _selectedTime,
+                                      options: const [
+                                        (
+                                          value: TimeOfDay(hour: 9, minute: 0),
+                                          label: '09:00 AM',
+                                          subtitle: 'Morning Slot',
+                                          icon: Icons.schedule_rounded
+                                        ),
+                                        (
+                                          value: TimeOfDay(hour: 11, minute: 0),
+                                          label: '11:00 AM',
+                                          subtitle: 'Mid-Morning Slot',
+                                          icon: Icons.schedule_rounded
+                                        ),
+                                        (
+                                          value: TimeOfDay(hour: 14, minute: 0),
+                                          label: '02:00 PM',
+                                          subtitle: 'Afternoon Slot',
+                                          icon: Icons.schedule_rounded
+                                        ),
+                                        (
+                                          value: TimeOfDay(hour: 16, minute: 30),
+                                          label: '04:30 PM',
+                                          subtitle: 'Evening Slot',
+                                          icon: Icons.schedule_rounded
+                                        ),
+                                      ],
+                                    );
+                                    if (chosen != null) {
+                                      setState(() => _selectedTime = chosen);
+                                    }
+                                  },
+                                  child: Container(
+                                    key: _timeKey,
+                                    padding: const EdgeInsets.all(12),
+                                    decoration:
+                                        AppColors.tactileTileDecoration(
+                                            borderRadius: 10),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.access_time_rounded,
+                                            size: 16,
+                                            color: AppColors.brandContrast),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            _selectedTime == null
+                                                ? 'Pick Time'
+                                                : _selectedTime!.format(context),
+                                            style: const TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Pressable(
+                      onTap: () async {
+                        final chosen = await showSavedVehicleGlassPicker(
+                          context: context,
+                          anchorKey: _vehiclePickerKey,
+                          preloadedVehicles: _savedVehicles,
+                        );
+                        if (chosen != null) {
+                          setState(() => _selectedVehicle = chosen);
+                        }
+                      },
+                      child: Container(
+                        key: _vehiclePickerKey,
+                        padding: const EdgeInsets.all(16),
+                        decoration:
+                            AppColors.neumorphicDecoration(borderRadius: 12),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 42,
+                              height: 42,
+                              decoration: AppColors.claymorphicDecoration(
+                                  borderRadius: 10),
+                              child: const Icon(
+                                Icons.directions_car_outlined,
+                                color: AppColors.brandContrast,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _selectedVehicle?.displayName ??
+                                        'Select Vehicle',
+                                    style: const TextStyle(
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  Text(
+                                    _selectedVehicle?.registrationNumber ??
+                                        'Tap to pick from your saved garage',
+                                    style: const TextStyle(
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 12,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.keyboard_arrow_down_rounded,
+                                color: AppColors.brandContrast),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration:
+                          AppColors.neumorphicDecoration(borderRadius: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total Payable',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            formattedTotal,
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.brandContrast,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                const Icon(Icons.calendar_today_outlined, color: AppColors.brandContrast, size: 24),
-              ],
+              ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildVehicleSection() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.05),
-            spreadRadius: 1,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Vehicle',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _selectedVehicleName,
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 14,
-                      color: AppColors.textPrimary,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: UtilityPrimaryButton(
+                label: 'Proceed to Payment ($formattedTotal)',
+                onPressed: () {
+                  if (_selectedVehicle == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text('Please select a saved vehicle.')),
+                    );
+                    return;
+                  }
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PaymentMethodScreen(
+                        totalAmount: totalAmount,
+                        shopTitle: widget.shopTitle,
+                        selectedServices: widget.selectedServices,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _selectedVehicleNumber,
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 14,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-              GestureDetector(
-                onTap: () {
-                  _showVehicleSelectionSheet();
-                },
-                child: const Text(
-                  'Change',
-                  style: TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.success,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showVehicleSelectionSheet() {
-    showLiquidGlassBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Select Vehicle',
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              ListTile(
-                title: const Text('Maruti Suzuki Dzire', style: TextStyle(fontFamily: 'HelveticaNeue')),
-                subtitle: const Text('MH01AB1234', style: TextStyle(fontFamily: 'HelveticaNeue')),
-                onTap: () {
-                  setState(() {
-                    _selectedVehicleName = 'Maruti Suzuki Dzire';
-                    _selectedVehicleNumber = 'MH01AB1234';
-                  });
-                  Navigator.pop(context);
+                  );
                 },
               ),
-              ListTile(
-                title: const Text('Hyundai i20', style: TextStyle(fontFamily: 'HelveticaNeue')),
-                subtitle: const Text('MH02CD5678', style: TextStyle(fontFamily: 'HelveticaNeue')),
-                onTap: () {
-                  setState(() {
-                    _selectedVehicleName = 'Hyundai i20';
-                    _selectedVehicleNumber = 'MH02CD5678';
-                  });
-                  Navigator.pop(context);
-                },
-              ),
-              const SizedBox(height: 24),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildTotalAmountSection(int totalAmount) {
-    // Basic formatting for dummy total
-    String formattedTotal = '₹${totalAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}';
-    
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.05),
-            spreadRadius: 1,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Total Amount',
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              Text(
-                formattedTotal,
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'You saved ₹480',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: AppColors.success,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBottomActionArea(int totalAmount) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.1),
-              spreadRadius: 1,
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => PaymentMethodScreen(
-                      totalAmount: totalAmount,
-                      shopTitle: widget.shopTitle,
-                      selectedServices: widget.selectedServices,
-                    ),
-                  ),
-                );
-              },
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Center(
-                  child: Text(
-                    'Proceed to Payment',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.brandContrast,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.lock_outline, size: 16, color: AppColors.brandContrast),
-                SizedBox(width: 8),
-                Text(
-                  'Secure Booking',
-                  style: TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ],
             ),
           ],
         ),

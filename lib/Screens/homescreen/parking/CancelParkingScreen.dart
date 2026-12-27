@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/pressable.dart';
 
 class CancelParkingScreen extends StatefulWidget {
   const CancelParkingScreen({super.key});
@@ -18,7 +20,7 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
     'Change of Plan',
     'Want to Book Another Slot',
     'Booking Mistake',
-    'Other'
+    'Other',
   ];
 
   @override
@@ -30,61 +32,39 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background, // Light background based on screenshot
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
-              onPressed: () => Navigator.pop(context),
-            ),
-        ),
+        leading: const CustomBackButton(),
         title: const Text(
           'Cancel Parking Slot',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
           ),
         ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.search, size: 18, color: Colors.black),
-                onPressed: () {},
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
       body: SafeArea(
+        top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Please Select the reason for Cancellations:',
+                'Please select the reason for cancellation:',
                 style: TextStyle(
                   fontFamily: 'HelveticaNeue',
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               Expanded(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
@@ -92,80 +72,85 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ..._reasons.map((reason) => _buildRadioOption(reason)),
-                      const SizedBox(height: 16),
-                      Divider(color: Colors.grey.shade300),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       const Text(
-                        'Other',
+                        'Additional Notes',
                         style: TextStyle(
                           fontFamily: 'HelveticaNeue',
-                          fontSize: 14,
-                          color: Colors.grey,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.grey.shade200),
+                          color: const Color(0xFFE9EEEC),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.8),
+                            width: 1.0,
+                          ),
                         ),
                         child: TextField(
                           controller: _otherReasonController,
                           maxLines: 4,
-                          decoration: InputDecoration(
-                            hintText: 'Enter Your Reason',
+                          decoration: const InputDecoration(
+                            hintText: 'Enter your reason...',
                             hintStyle: TextStyle(
                               fontFamily: 'HelveticaNeue',
-                              color: Colors.grey.shade400,
-                              fontSize: 14,
+                              color: AppColors.textSecondary,
+                              fontSize: 13.5,
                             ),
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
                             focusedBorder: InputBorder.none,
                             disabledBorder: InputBorder.none,
                             filled: false,
-                            contentPadding: const EdgeInsets.all(16),
+                            contentPadding: EdgeInsets.all(14),
                           ),
                           style: const TextStyle(
                             fontFamily: 'HelveticaNeue',
-                            fontSize: 14,
-                            color: Colors.black87,
+                            fontSize: 13.5,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 20),
                     ],
                   ),
                 ),
               ),
-              // Cancel Button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    // Process cancellation, maybe show success then go Home
-                    Navigator.popUntil(context, (route) => route.isFirst);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.brandPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+              const SizedBox(height: 12),
+              Pressable(
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Parking booking cancelled.'),
+                      backgroundColor: AppColors.darkBackground,
                     ),
+                  );
+                  Navigator.popUntil(context, (route) => route.isFirst);
+                },
+                child: Container(
+                  width: double.infinity,
+                  height: 54,
+                  decoration: AppColors.skeuomorphicCtaDecoration(
+                    borderRadius: 10,
                   ),
-                  child: const Text(
-                    'Cancel Booking',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.brandContrast,
+                  child: const Center(
+                    child: Text(
+                      'Cancel Booking',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.brandContrast,
+                      ),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
             ],
           ),
         ),
@@ -174,48 +159,59 @@ class _CancelParkingScreenState extends State<CancelParkingScreen> {
   }
 
   Widget _buildRadioOption(String reason) {
-    bool isSelected = _selectedReason == reason;
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _selectedReason = reason;
-        });
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12.0),
+    final bool isSelected = _selectedReason == reason;
+    return Pressable(
+      onTap: () => setState(() => _selectedReason = reason),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        decoration: isSelected
+            ? AppColors.neumorphicDecoration(borderRadius: 10).copyWith(
+                border: Border.all(color: AppColors.brandContrast, width: 1.4),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.brandPrimary.withValues(alpha: 0.22),
+                    const Color(0xFFF3F6F4),
+                  ],
+                ),
+              )
+            : AppColors.neumorphicDecoration(borderRadius: 10),
         child: Row(
           children: [
             Container(
-              width: 24,
-              height: 24,
+              width: 22,
+              height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
+                color: isSelected ? AppColors.brandContrast : Colors.transparent,
                 border: Border.all(
-                  color: isSelected ? AppColors.brandPrimary : Colors.grey.shade400,
+                  color: isSelected
+                      ? AppColors.brandContrast
+                      : AppColors.textSecondary,
                   width: 1.5,
                 ),
               ),
               child: isSelected
-                  ? Center(
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: const BoxDecoration(
-                          color: AppColors.brandPrimary,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
+                  ? const Icon(
+                      Icons.check,
+                      size: 13,
+                      color: AppColors.brandPrimary,
                     )
                   : null,
             ),
             const SizedBox(width: 12),
-            Text(
-              reason,
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 14,
-                color: isSelected ? AppColors.brandPrimary : Colors.grey.shade600,
-                fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
+            Expanded(
+              child: Text(
+                reason,
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 14,
+                  color: AppColors.textPrimary,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                ),
               ),
             ),
           ],

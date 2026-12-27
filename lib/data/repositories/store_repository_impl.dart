@@ -253,14 +253,16 @@ class StoreRepositoryImpl implements StoreRepository {
   Future<List<BillingAddressDto>> getBillingAddresses() async {
     try {
       final response = await _apiClient.get('/billing', authenticated: true);
-      if (response.statusCode == 200) {
+      if (response.statusCode >= 200 && response.statusCode < 300) {
         final decoded = jsonDecode(response.body);
-        if (decoded is List) {
-          return decoded
-              .whereType<Map<String, dynamic>>()
-              .map((item) => BillingAddressDto.fromJson(item))
-              .toList();
-        }
+        final rawList = _extractList(
+          decoded,
+          ['addresses', 'billing', 'items', 'data'],
+        );
+        return rawList
+            .whereType<Map>()
+            .map((item) => BillingAddressDto.fromJson(Map<String, dynamic>.from(item)))
+            .toList();
       }
     } catch (e) {
       debugPrint('Error fetching billing addresses: $e');
@@ -270,18 +272,25 @@ class StoreRepositoryImpl implements StoreRepository {
 
   @override
   Future<BillingAddressDto?> createBillingAddress(CreateBillingDetailsDto dto) async {
-    try {
-      final response = await _apiClient.post('/billing', body: dto.toJson(), authenticated: true);
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final decoded = jsonDecode(response.body);
-        if (decoded is Map<String, dynamic>) {
-          return BillingAddressDto.fromJson(decoded);
-        }
+    final response = await _apiClient.post(
+      '/billing',
+      body: dto.toJson(),
+      authenticated: true,
+    );
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      final decoded = jsonDecode(response.body);
+      final map = _extractMap(decoded, ['billing', 'address', 'data']);
+      if (map != null) {
+        return BillingAddressDto.fromJson(map);
       }
-    } catch (e) {
-      debugPrint('Error creating billing address: $e');
+      throw Exception('Invalid billing address response from server.');
     }
-    return null;
+    throw Exception(
+      _extractErrorMessage(
+        response.body,
+        'Failed to save delivery address (HTTP ${response.statusCode}).',
+      ),
+    );
   }
 
   @override
@@ -329,18 +338,26 @@ class StoreRepositoryImpl implements StoreRepository {
 
   @override
   Future<PaymentOrderResponseDto?> createPaymentOrder(CreatePaymentOrderDto dto) async {
-    try {
-      final response = await _apiClient.post('/payment/create', body: dto.toJson(), authenticated: true);
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final decoded = jsonDecode(response.body);
-        if (decoded is Map<String, dynamic>) {
-          return PaymentOrderResponseDto.fromJson(decoded);
-        }
+    final response = await _apiClient.post(
+      '/payment/create',
+      body: dto.toJson(),
+      authenticated: true,
+    );
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map) {
+        return PaymentOrderResponseDto.fromJson(
+          Map<String, dynamic>.from(decoded),
+        );
       }
-    } catch (e) {
-      debugPrint('Error creating payment order: $e');
+      throw Exception('Invalid payment order response from backend.');
     }
-    return null;
+    throw Exception(
+      _extractErrorMessage(
+        response.body,
+        'Failed to create payment order (HTTP ${response.statusCode}).',
+      ),
+    );
   }
 
   @override

@@ -107,7 +107,7 @@ class BookingCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
-      decoration: AppColors.frostedDecoration(borderRadius: 20),
+      decoration: AppColors.neumorphicDecoration(borderRadius: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -115,18 +115,19 @@ class BookingCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.secondarySurfaceBadge,
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.secondarySurface,
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   _isMechanic ? Icons.build_circle_outlined : Icons.directions_car_outlined,
-                  color: primaryDark,
+                  color: AppColors.brandContrast,
                   size: 20,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,17 +136,18 @@ class BookingCard extends StatelessWidget {
                       _isMechanic ? 'Mechanic Service' : 'Driver Booking',
                       style: const TextStyle(
                         fontFamily: 'HelveticaNeue',
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
                         color: primaryDark,
                       ),
                     ),
                     if (booking.bookingCode.isNotEmpty)
                       Text(
                         '#${booking.bookingCode}',
-                        style: TextStyle(
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
                           fontSize: 11,
-                          color: Colors.grey.shade600,
+                          color: AppColors.textSecondary,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -156,13 +158,14 @@ class BookingCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: _statusBgColor(),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   _statusLabel(),
                   style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
                     fontSize: 11,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                     color: _statusTextColor(),
                   ),
                 ),
@@ -170,106 +173,136 @@ class BookingCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.frostedDivider),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
-          // Pickup / Location
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.location_on_outlined, size: 16, color: primaryDark),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  booking.pickupAddress.isNotEmpty
-                      ? booking.pickupAddress
-                      : 'Pickup location unavailable',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: Colors.black87,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          if (booking.dropoffAddress != null &&
-              booking.dropoffAddress!.trim().isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Row(
+          // Recessed Neumorphic Route & Schedule Well
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE9EEEC),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.flag_outlined, size: 16, color: Colors.grey.shade600),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    booking.dropoffAddress!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade700,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 16,
+                      color: AppColors.brandContrast,
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        booking.pickupAddress.isNotEmpty
+                            ? booking.pickupAddress
+                            : 'Pickup location unavailable',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12.5,
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ],
-
-          const SizedBox(height: 8),
-
-          // Scheduled Date/Time & Fare
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    _isScheduled ? Icons.event_available : Icons.schedule,
-                    size: 15,
-                    color: _isScheduled ? const Color(0xFF1565C0) : Colors.grey.shade600,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    _formatDateTime(dateToShow),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: _isScheduled ? FontWeight.w600 : FontWeight.normal,
-                      color: _isScheduled ? const Color(0xFF1565C0) : Colors.grey.shade700,
-                    ),
+                if (booking.dropoffAddress != null &&
+                    booking.dropoffAddress!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.flag_outlined,
+                        size: 16,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          booking.dropoffAddress!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-              ),
-              if (displayFare > 0)
-                Text(
-                  '₹${displayFare.toStringAsFixed(0)}',
-                  style: const TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: primaryDark,
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          _isScheduled ? Icons.event_available : Icons.schedule,
+                          size: 15,
+                          color: _isScheduled
+                              ? const Color(0xFF1565C0)
+                              : AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          _formatDateTime(dateToShow),
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 11.5,
+                            fontWeight:
+                                _isScheduled ? FontWeight.w600 : FontWeight.w500,
+                            color: _isScheduled
+                                ? const Color(0xFF1565C0)
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (displayFare > 0)
+                      Text(
+                        '₹${displayFare.toStringAsFixed(0)}',
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.brandContrast,
+                        ),
+                      ),
+                  ],
+                ),
+                if (booking.crewName != null &&
+                    booking.crewName!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.person_outline,
+                        size: 15,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Assigned: ${booking.crewName}',
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 11.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-            ],
-          ),
-
-          if (booking.crewName != null && booking.crewName!.trim().isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(Icons.person_outline, size: 15, color: Colors.grey.shade600),
-                const SizedBox(width: 6),
-                Text(
-                  'Assigned: ${booking.crewName}',
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
-                ),
+                ],
               ],
             ),
-          ],
+          ),
 
           if (_canCancel || _isActive) ...[
             const SizedBox(height: 12),

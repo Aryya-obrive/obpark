@@ -141,19 +141,12 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
           // Search Bar
           Container(
             decoration: BoxDecoration(
-              color: AppColors.frostedFieldFill,
-              borderRadius: BorderRadius.circular(18),
+              color: const Color(0xFFE9EEEC),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.84),
-                width: 1.1,
+                color: Colors.white.withValues(alpha: 0.8),
+                width: 1.0,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.textPrimary.withValues(alpha: 0.04),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
             ),
             child: TextField(
               controller: _searchController,
@@ -211,7 +204,7 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
           filteredPopular.isEmpty
               ? Container(
                   padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-                  decoration: AppColors.frostedDecoration(borderRadius: 20),
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                   child: Center(
                     child: Text(
                       'No services found for "$_searchQuery"',
@@ -290,7 +283,7 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
         );
       },
       child: Container(
-        decoration: AppColors.frostedDecoration(borderRadius: 20),
+        decoration: AppColors.neumorphicDecoration(borderRadius: 12),
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -353,7 +346,7 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
         );
       },
       child: Container(
-        decoration: AppColors.frostedDecoration(borderRadius: 18),
+        decoration: AppColors.neumorphicDecoration(borderRadius: 12),
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

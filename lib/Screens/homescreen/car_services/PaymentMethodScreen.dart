@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'PaymentSuccessScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'PaymentSuccessScreen.dart';
 
 class PaymentMethodScreen extends StatefulWidget {
   final int totalAmount;
@@ -19,258 +21,204 @@ class PaymentMethodScreen extends StatefulWidget {
 }
 
 class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
-  String _selectedMethod = 'Wallet';
+  String _selectedMethod = 'UPI';
+  final GlobalKey _breakdownKey = GlobalKey();
 
-  final List<Map<String, dynamic>> _moreOptions = [
-    {'name': 'PayPal', 'icon': Icons.payment, 'color': Colors.blue},
-    {'name': 'Apple Pay', 'icon': Icons.apple, 'color': Colors.black},
-    {'name': 'Google Pay', 'icon': Icons.g_mobiledata, 'color': Colors.blue},
-    {'name': 'PhonePe', 'icon': Icons.phone_android, 'color': Colors.purple},
-    {'name': 'Paytm', 'icon': Icons.account_balance_wallet, 'color': Colors.blueGrey},
+  static const List<({String name, String subtitle, IconData icon})> _methods =
+      [
+    (
+      name: 'UPI',
+      subtitle: 'GPay, PhonePe, Paytm, BHIM',
+      icon: Icons.qr_code_scanner_rounded
+    ),
+    (
+      name: 'Card',
+      subtitle: 'Credit or Debit Card',
+      icon: Icons.credit_card_rounded
+    ),
+    (
+      name: 'Net Banking',
+      subtitle: 'All major Indian banks',
+      icon: Icons.account_balance_rounded
+    ),
+    (
+      name: 'Wallet',
+      subtitle: 'OBPARK Wallet',
+      icon: Icons.account_balance_wallet_outlined
+    ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    String formattedTotal = '₹${widget.totalAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}';
+    final formattedTotal =
+        '₹${widget.totalAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}';
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16.0),
-          child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.brandContrast, size: 24),
-              onPressed: () => Navigator.pop(context),
-            ),
-        ),
-        title: const Text(
-          'Payment Method',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 18,
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildSectionTitle('Wallet'),
-                  const SizedBox(height: 12),
-                  _buildPaymentOption(
-                    title: 'Wallet',
-                    icon: Icons.account_balance_wallet,
-                    iconColor: AppColors.brandPrimary,
-                    value: 'Wallet',
-                  ),
-                  const SizedBox(height: 24),
-                  _buildSectionTitle('Credit & Debit Card'),
-                  const SizedBox(height: 12),
-                  _buildPaymentOption(
-                    title: 'Add Card',
-                    icon: Icons.credit_card,
-                    iconColor: AppColors.brandPrimary,
-                    value: 'Add Card',
-                  ),
-                  const SizedBox(height: 24),
-                  _buildSectionTitle('More Payment Option'),
-                  const SizedBox(height: 12),
-                  _buildMoreOptionsContainer(),
-                ],
-              ),
-            ),
-          ),
-          _buildBottomAction(formattedTotal),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontFamily: 'HelveticaNeue',
-        fontSize: 14,
-        fontWeight: FontWeight.bold,
-        color: AppColors.textPrimary,
-      ),
-    );
-  }
-
-  Widget _buildPaymentOption({
-    required String title,
-    required IconData icon,
-    required Color iconColor,
-    required String value,
-  }) {
-    bool isSelected = _selectedMethod == value;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedMethod = value;
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
-        ),
-        child: Row(
+      body: SafeArea(
+        child: Column(
           children: [
-            Icon(icon, color: iconColor, size: 24),
-            const SizedBox(width: 16),
+            const UtilityAppBar(
+              title: 'Payment Method',
+              supportTitle: 'Secure Payment',
+              supportBody:
+                  'Review your selected services and pick a payment method.',
+            ),
             Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 14,
-                  color: AppColors.textPrimary,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Pressable(
+                      onTap: () => showAnchoredSupportMenu(
+                        context: context,
+                        anchorKey: _breakdownKey,
+                        title: 'Summary',
+                        body:
+                            '${widget.shopTitle} • ${widget.selectedServices.length} service(s)',
+                        points: widget.selectedServices
+                            .map((s) =>
+                                '${s['title'] ?? 'Service'}: ${s['price'] ?? '—'}')
+                            .toList(),
+                      ),
+                      child: Container(
+                        key: _breakdownKey,
+                        padding: const EdgeInsets.all(16),
+                        decoration:
+                            AppColors.neumorphicDecoration(borderRadius: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Amount Payable',
+                                  style: TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  'Tap for item breakdown',
+                                  style: TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.brandContrast,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              formattedTotal,
+                              style: const TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 20,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    const Text(
+                      'Choose Payment Method',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ..._methods.map((m) {
+                      final selected = _selectedMethod == m.name;
+                      return Pressable(
+                        onTap: () => setState(() => _selectedMethod = m.name),
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(14),
+                          decoration: selected
+                              ? AppColors.frostedDecoration(
+                                  selected: true, borderRadius: 12)
+                              : AppColors.neumorphicDecoration(
+                                  borderRadius: 12),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: AppColors.claymorphicDecoration(
+                                    borderRadius: 10),
+                                child: Icon(m.icon,
+                                    color: AppColors.brandContrast, size: 20),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      m.name,
+                                      style: const TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    Text(
+                                      m.subtitle,
+                                      style: const TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 11.5,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                selected
+                                    ? Icons.check_circle_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                                color: selected
+                                    ? AppColors.brandContrast
+                                    : AppColors.textSecondary,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
                 ),
               ),
             ),
-            Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isSelected ? AppColors.success : Colors.grey.shade300,
-                  width: isSelected ? 6 : 1,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMoreOptionsContainer() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Column(
-        children: _moreOptions.asMap().entries.map((entry) {
-          int index = entry.key;
-          var option = entry.value;
-          bool isSelected = _selectedMethod == option['name'];
-
-          return Column(
-            children: [
-              GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _selectedMethod = option['name'];
-                  });
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: UtilityPrimaryButton(
+                label: 'Confirm Payment ($formattedTotal)',
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PaymentSuccessScreen(
+                        shopTitle: widget.shopTitle,
+                        selectedServices: widget.selectedServices,
+                      ),
+                    ),
+                  );
                 },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                  color: Colors.transparent,
-                  child: Row(
-                    children: [
-                      Icon(option['icon'], color: option['color'], size: 24),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Text(
-                          option['name'],
-                          style: const TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 14,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        width: 24,
-                        height: 24,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected ? AppColors.success : Colors.grey.shade300,
-                            width: isSelected ? 6 : 1,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ),
-              if (index < _moreOptions.length - 1)
-                Divider(height: 1, color: Colors.grey.shade100, indent: 16, endIndent: 16),
-            ],
-          );
-        }).toList(),
-      ),
-    );
-  }
-
-  Widget _buildBottomAction(String formattedTotal) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.1),
-              spreadRadius: 1,
-              blurRadius: 10,
-              offset: const Offset(0, -2),
             ),
           ],
-        ),
-        child: GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => PaymentSuccessScreen(
-                  shopTitle: widget.shopTitle,
-                  selectedServices: widget.selectedServices,
-                ),
-              ),
-            );
-          },
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-              borderRadius: BorderRadius.circular(30),
-            ),
-            child: Center(
-              child: Text(
-                'Pay - $formattedTotal',
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.brandContrast,
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );

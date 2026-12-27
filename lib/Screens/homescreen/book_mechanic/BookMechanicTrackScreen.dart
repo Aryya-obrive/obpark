@@ -33,7 +33,7 @@ class BookMechanicTrackScreen extends StatefulWidget {
     super.key,
     this.bookingId,
     this.serviceTitle = 'Mechanic Service',
-    this.registrationNumber = 'KA 05 AB 1234',
+    this.registrationNumber = '',
     this.startOtp,
     this.mechanicName,
     this.mechanicPhone,
@@ -464,17 +464,7 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
               top: false,
               child: Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.14),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
+                decoration: AppColors.neumorphicDecoration(borderRadius: 14),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -552,7 +542,7 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
                               foregroundColor: primaryDark,
                               side: const BorderSide(color: primaryDark),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(10),
                               ),
                             ),
                           ),
@@ -567,7 +557,7 @@ class _BookMechanicTrackScreenState extends State<BookMechanicTrackScreen> {
                               backgroundColor: AppColors.brandPrimary,
                               foregroundColor: AppColors.brandContrast,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(10),
                               ),
                             ),
                           ),

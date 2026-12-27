@@ -1,222 +1,149 @@
 import 'package:flutter/material.dart';
-import '../../../models/EvStationModel.dart';
-import 'EvChargingProgressScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/models/EvStationModel.dart';
+import 'package:ob_park/widgets/utility_section_chrome.dart';
+import 'EvChargingProgressScreen.dart';
 
 class EvStartChargingScreen extends StatelessWidget {
   final EvStationModel station;
   final double amount;
+  final double powerKw;
+  final String? vehicleLabel;
 
   const EvStartChargingScreen({
-    super.key, 
+    super.key,
     required this.station,
     required this.amount,
+    this.powerKw = 22.0,
+    this.vehicleLabel,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Background Header
-          Container(
-            height: 120,
-            decoration: const BoxDecoration(
-              color: AppColors.brandPrimary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(30),
-                bottomRight: Radius.circular(30),
-              ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            const UtilityAppBar(
+              title: 'Ready to Charge',
+              badgeLabel: 'CHARGER CONNECTED',
             ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                _buildAppBar(context),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(24.0),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.05),
-                              blurRadius: 10,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        station.name,
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              station.name,
-                              style: const TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              '${station.chargingSpeed} - 120 kW',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: Colors.grey,
-                              ),
-                            ),
-                            const SizedBox(height: 40),
-                            
-                            // Car image
-                            Center(
-                              child: Image.asset(
-                                'assets/images/ev.jpg',
-                                height: 180,
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) {
-                                  // Fallback in case the image path is different or missing
-                                  return Container(
-                                    height: 180,
-                                    width: double.infinity,
-                                    color: Colors.grey.shade100,
-                                    child: const Center(
-                                      child: Icon(Icons.electric_car, size: 80, color: Colors.grey),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            
-                            const SizedBox(height: 40),
-                            
-                            const Text(
-                              'Instructions',
-                              style: TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            _buildInstructionStep('1.', 'Plug in your vehicle'),
-                            const SizedBox(height: 12),
-                            _buildInstructionStep('2.', 'Tap \'Start Charging\''),
-                            const SizedBox(height: 12),
-                            _buildInstructionStep('3.', 'Charging will begin shortly'),
-                            const SizedBox(height: 40),
-                            
-                            SizedBox(
-                              width: double.infinity,
-                              height: 50,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [AppColors.brandPrimary, AppColors.brandPrimary],
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${station.chargingSpeed} • ${powerKw.toStringAsFixed(0)} kW',
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      if (vehicleLabel != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Vehicle: $vehicleLabel',
+                          style: const TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.brandContrast,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      Center(
+                        child: Container(
+                          height: 175,
+                          width: double.infinity,
+                          decoration:
+                              AppColors.tactileTileDecoration(borderRadius: 12),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.asset(
+                              'assets/images/ev.jpg',
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Center(
+                                child: Icon(
+                                  Icons.electric_car_rounded,
+                                  size: 76,
+                                  color: AppColors.brandContrast,
                                 ),
-                                child: ElevatedButton(
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => EvChargingProgressScreen(
-                                          station: station,
-                                          amount: amount,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    shadowColor: Colors.transparent,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'Start Charging',
-                                    style: TextStyle(
-                                      fontFamily: 'HelveticaNeue',
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.brandContrast,
-                                    ),
-                                  ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration:
+                            AppColors.claymorphicDecoration(borderRadius: 10),
+                        child: const Row(
+                          children: [
+                            Icon(
+                              Icons.bolt_rounded,
+                              color: AppColors.brandContrast,
+                            ),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Ensure charging cable is securely latched before starting.',
+                                style: TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 12.5,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAppBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          CustomBackButton(),
-          const Text(
-            'Start Charging',
-            style: TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.brandContrast,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: UtilityPrimaryButton(
+                label: 'Start Charging Session',
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => EvChargingProgressScreen(
+                        station: station,
+                        amount: amount,
+                        powerKw: powerKw,
+                        vehicleLabel: vehicleLabel,
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-          const Icon(Icons.headset_mic_outlined, color: AppColors.brandContrast, size: 24),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInstructionStep(String number, String instruction) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          number,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
+          ],
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            instruction,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

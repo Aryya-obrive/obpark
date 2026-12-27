@@ -1,14 +1,14 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/pressable.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../../data/models/store_models.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/store_provider.dart';
 import '../../providers/user_provider.dart';
 import 'CartPaymentSuccessScreen.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
-import 'package:ob_park/core/theme/app_colors.dart';
 
 class CartPaymentGatewayScreen extends ConsumerStatefulWidget {
   final double amount;
@@ -19,14 +19,57 @@ class CartPaymentGatewayScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<CartPaymentGatewayScreen> createState() => _CartPaymentGatewayScreenState();
+  ConsumerState<CartPaymentGatewayScreen> createState() =>
+      _CartPaymentGatewayScreenState();
 }
 
-class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScreen> {
+enum _GatewayPaymentMethod {
+  upi(
+    id: 'upi',
+    title: 'UPI & QR Code',
+    subtitle: 'Google Pay, PhonePe, Paytm, CRED & BHIM',
+    icon: Icons.qr_code_scanner_rounded,
+  ),
+  card(
+    id: 'card',
+    title: 'Credit / Debit Card',
+    subtitle: 'Visa, MasterCard, RuPay & Amex',
+    icon: Icons.credit_card_rounded,
+  ),
+  netbanking(
+    id: 'netbanking',
+    title: 'Netbanking',
+    subtitle: 'HDFC, ICICI, SBI, Axis & all major banks',
+    icon: Icons.account_balance_rounded,
+  ),
+  wallet(
+    id: 'wallet',
+    title: 'Digital Wallets',
+    subtitle: 'Paytm Wallet, Amazon Pay & Mobikwik',
+    icon: Icons.account_balance_wallet_outlined,
+  );
+
+  final String id;
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  const _GatewayPaymentMethod({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
+}
+
+class _CartPaymentGatewayScreenState
+    extends ConsumerState<CartPaymentGatewayScreen> {
+  static const Color _recessedWellColor = Color(0xFFE9EEEC);
+
   late Razorpay _razorpay;
   bool _isProcessing = false;
   PaymentOrderResponseDto? _orderResponse;
   String? _errorMessage;
+  _GatewayPaymentMethod _selectedMethod = _GatewayPaymentMethod.upi;
 
   @override
   void initState() {
@@ -48,6 +91,109 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
     super.dispose();
   }
 
+  Future<void> _ensureBillingAddressSynced() async {
+    final repo = ref.read(storeRepositoryProvider);
+    final cartState = ref.read(cartProvider);
+    final userState = ref.read(userProvider);
+    final selected = cartState.selectedAddress;
+
+    final existing = await repo.getBillingAddresses();
+    final hasCompleteRemote = existing.any((b) =>
+        b.addressLine1.trim().isNotEmpty &&
+        b.city.trim().isNotEmpty &&
+        b.zipCode.trim().isNotEmpty &&
+        b.phoneNumber.trim().isNotEmpty);
+
+    if (selected == null) {
+      if (!hasCompleteRemote) {
+        throw Exception('Please add a complete delivery address in your cart first.');
+      }
+      return;
+    }
+
+    final house = selected['houseNo']?.toString().trim() ?? '';
+    final street = selected['streetAddress']?.toString().trim() ??
+        selected['fullAddress']?.toString().trim() ??
+        selected['address']?.toString().trim() ??
+        '';
+    final line1 = [house, street]
+        .where((s) => s.isNotEmpty)
+        .join(' ')
+        .trim();
+
+    final city = selected['city']?.toString().trim() ?? '';
+    final pinMatch = RegExp(r'\b\d{6}\b').firstMatch(
+      '${selected['zipCode'] ?? ''} ${selected['fullAddress'] ?? ''} $street',
+    );
+    final zipCode = (selected['zipCode']?.toString().trim().isNotEmpty == true)
+        ? selected['zipCode'].toString().trim()
+        : (pinMatch?.group(0) ?? '');
+    if (city.isEmpty || zipCode.isEmpty) {
+      throw Exception('Please select or add a delivery address with a valid city and 6-digit PIN code.');
+    }
+
+    final alreadySynced = hasCompleteRemote &&
+        existing.any((b) =>
+            b.addressLine1.trim().toLowerCase() == line1.toLowerCase() ||
+            (city.isNotEmpty &&
+                b.city.trim().toLowerCase() == city.toLowerCase() &&
+                b.zipCode.trim() == zipCode));
+    if (alreadySynced) return;
+
+    final fullName = (selected['name']?.toString().trim().isNotEmpty == true)
+        ? selected['name'].toString().trim()
+        : userState.name.trim();
+    if (fullName.isEmpty) {
+      throw Exception('Please add your name in Profile or delivery address before paying.');
+    }
+    final nameParts = fullName.split(RegExp(r'\s+'));
+    final firstName = selected['firstName']?.toString().trim().isNotEmpty == true
+        ? selected['firstName'].toString().trim()
+        : nameParts.first;
+    final lastName = selected['lastName']?.toString().trim().isNotEmpty == true
+        ? selected['lastName'].toString().trim()
+        : (nameParts.length > 1 ? nameParts.sublist(1).join(' ') : firstName);
+
+    final phone = (selected['phoneNumber']?.toString().trim().isNotEmpty == true)
+        ? selected['phoneNumber'].toString().trim()
+        : ((selected['contact']?.toString().trim().isNotEmpty == true)
+            ? selected['contact'].toString().trim()
+            : userState.phoneNumber.trim());
+    if (phone.isEmpty) {
+      throw Exception('Please add a contact phone number to your delivery address or profile.');
+    }
+
+    final email = (selected['email']?.toString().trim().isNotEmpty == true)
+        ? selected['email'].toString().trim()
+        : userState.email.trim();
+    if (email.isEmpty) {
+      throw Exception('Please add your email address in Profile before paying.');
+    }
+
+    final landmark = selected['landmark']?.toString().trim();
+    final stateName = selected['state']?.toString().trim().isNotEmpty == true
+        ? selected['state'].toString().trim()
+        : city;
+
+    await repo.createBillingAddress(
+      CreateBillingDetailsDto(
+        firstName: firstName,
+        lastName: lastName,
+        phoneNumber: phone,
+        email: email,
+        addressLine1: line1.isNotEmpty ? line1 : city,
+        addressLine2: (landmark != null && landmark.isNotEmpty) ? landmark : null,
+        city: city,
+        state: stateName,
+        zipCode: zipCode,
+        country: 'India',
+        isDefault: true,
+        updates: false,
+      ),
+    );
+    ref.invalidate(billingAddressesProvider);
+  }
+
   Future<void> _fetchOrder() async {
     setState(() {
       _isProcessing = true;
@@ -58,6 +204,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
     final cartState = ref.read(cartProvider);
 
     try {
+      await _ensureBillingAddressSynced();
       final orderItems = cartState.items
           .map((i) => {
                 'productId': i.productId ?? i.id,
@@ -91,8 +238,11 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
   void _handlePaymentSuccess(PaymentSuccessResponse response) async {
     setState(() => _isProcessing = true);
     final repo = ref.read(storeRepositoryProvider);
-    final finalOrderId = response.orderId ?? _orderResponse?.orderId ?? 'order_${DateTime.now().millisecondsSinceEpoch}';
-    final paymentId = response.paymentId ?? 'pay_${DateTime.now().millisecondsSinceEpoch}';
+    final finalOrderId = response.orderId ??
+        _orderResponse?.orderId ??
+        'order_${DateTime.now().millisecondsSinceEpoch}';
+    final paymentId =
+        response.paymentId ?? 'pay_${DateTime.now().millisecondsSinceEpoch}';
     final signature = response.signature ?? '';
 
     try {
@@ -130,7 +280,6 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
     if (!mounted) return;
     setState(() => _isProcessing = false);
 
-    debugPrint('Razorpay Error: code=${response.code}, message=${response.message}');
     final rawMsg = response.message?.trim().toLowerCase() ?? '';
     final isCancelled = response.code == Razorpay.PAYMENT_CANCELLED ||
         rawMsg == 'undefined' ||
@@ -142,7 +291,9 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
 
     final String displayMsg = isCancelled
         ? 'Payment cancelled'
-        : (response.message != null && response.message!.isNotEmpty && rawMsg != 'undefined'
+        : (response.message != null &&
+                response.message!.isNotEmpty &&
+                rawMsg != 'undefined'
             ? response.message!
             : 'Payment could not be processed');
 
@@ -152,7 +303,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
           children: [
             Icon(
               isCancelled ? Icons.info_outline : Icons.error_outline,
-              color: Colors.white,
+              color: isCancelled ? AppColors.brandPrimary : Colors.white,
               size: 18,
             ),
             const SizedBox(width: 10),
@@ -169,9 +320,9 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
             ),
           ],
         ),
-        backgroundColor: isCancelled ? AppColors.brandPrimary : AppColors.error,
+        backgroundColor: isCancelled ? AppColors.darkBackground : AppColors.error,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         margin: const EdgeInsets.all(16),
         duration: const Duration(seconds: 3),
       ),
@@ -197,6 +348,7 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
     try {
       PaymentOrderResponseDto? order = _orderResponse;
       if (order == null || order.orderId.isEmpty) {
+        await _ensureBillingAddressSynced();
         final orderItems = cartState.items
             .map((i) => {
                   'productId': i.productId ?? i.id,
@@ -214,14 +366,26 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
         _orderResponse = order;
       }
 
-      final keyId = order?.keyId;
-      if (keyId == null || keyId.isEmpty) {
-        throw Exception('Razorpay Key ID not received from backend. Please ensure backend has RAZORPAY_KEY_ID configured.');
+      if (order == null || order.orderId.isEmpty) {
+        throw Exception('Could not create Razorpay payment order.');
       }
 
-      // Calculate amount in paise (Razorpay expects sub-units)
+      final envKeyId = const String.fromEnvironment(
+        'RAZORPAY_KEY_ID',
+        defaultValue: '',
+      ).trim();
+      final keyId = (order.keyId != null && order.keyId!.trim().isNotEmpty)
+          ? order.keyId!.trim()
+          : envKeyId;
+      if (keyId.isEmpty) {
+        throw Exception(
+          'Backend order (${order.orderId}) did not include a Razorpay Key ID. '
+          'Ensure /payment/create returns keyId matching /bookings/:id/payment/initiate.',
+        );
+      }
+
       int amountInPaise;
-      if (order != null && order.amount > 0) {
+      if (order.amount > 0) {
         if (order.amount >= (widget.amount * 50)) {
           amountInPaise = order.amount.round();
         } else {
@@ -231,9 +395,9 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
         amountInPaise = (widget.amount * 100).round();
       }
 
-      // Check if orderId is a valid Razorpay order string
-      final rzpOrderId = order?.orderId;
-      final String? validRzpOrderId = (rzpOrderId != null && rzpOrderId.startsWith('order_')) ? rzpOrderId : null;
+      final rzpOrderId = order.orderId;
+      final String? validRzpOrderId =
+          rzpOrderId.startsWith('order_') ? rzpOrderId : null;
 
       final options = <String, dynamic>{
         'key': keyId,
@@ -243,17 +407,17 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
         if (validRzpOrderId != null) 'order_id': validRzpOrderId,
         'prefill': {
           'contact': userState.phoneNumber.replaceAll(RegExp(r'[^\d+]'), ''),
-          'email': userState.email.isNotEmpty ? userState.email : 'customer@obpark.com',
+          if (userState.email.trim().isNotEmpty) 'email': userState.email.trim(),
+          'method': _selectedMethod.id,
         },
         'theme': {
-          'color': '#135452',
+          'color': '#2A2720',
         },
         'external': {
-          'wallets': ['paytm']
-        }
+          'wallets': ['paytm'],
+        },
       };
 
-      debugPrint('Opening Razorpay with options: key=$keyId, amount=$amountInPaise, order_id=$validRzpOrderId');
       _razorpay.open(options);
     } catch (e) {
       if (mounted) {
@@ -272,6 +436,8 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
 
   @override
   Widget build(BuildContext context) {
+    final cartState = ref.watch(cartProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -279,406 +445,347 @@ class _CartPaymentGatewayScreenState extends ConsumerState<CartPaymentGatewayScr
         elevation: 0,
         leading: const CustomBackButton(),
         title: const Text(
-          'Payment Gateway',
+          'Secure Checkout',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: AppColors.brandContrast,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
           ),
         ),
         centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.close, color: AppColors.brandContrast),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
       ),
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 1. Price Summary Header
-              _buildPriceSummaryHeader(),
-
-              const SizedBox(height: 20),
-
-              // 2. Main Gateway Card
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      // Razorpay Trusted Badge
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: AppColors.secondarySurface,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.verified_user, size: 16, color: AppColors.brandContrast),
-                            SizedBox(width: 8),
-                            Text(
-                              'Razorpay Official Secure Checkout',
-                              style: TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 24),
-
-                      // Supported Methods Grid
-                      const Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Payment Options Available:',
-                          style: TextStyle(
+              // 1. Neumorphic Amount Payable Invoice Card (NO app logo)
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: AppColors.neumorphicDecoration(borderRadius: 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '${cartState.itemCount} ${cartState.itemCount == 1 ? 'ITEM' : 'ITEMS'} IN ORDER',
+                          style: const TextStyle(
                             fontFamily: 'HelveticaNeue',
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
                             color: AppColors.textSecondary,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-
-                      _buildPaymentOptionTile(
-                        icon: Icons.qr_code_scanner,
-                        iconColor: AppColors.brandPrimary,
-                        title: 'UPI & QR Code',
-                        subtitle: 'Google Pay, PhonePe, Paytm, CRED, BHIM & more',
-                        onTap: _openRazorpayCheckout,
-                      ),
-                      const SizedBox(height: 10),
-
-                      _buildPaymentOptionTile(
-                        icon: Icons.credit_card,
-                        iconColor: const Color(0xFF1976D2),
-                        title: 'Credit / Debit Cards',
-                        subtitle: 'Visa, MasterCard, RuPay, Maestro & Diners',
-                        onTap: _openRazorpayCheckout,
-                      ),
-                      const SizedBox(height: 10),
-
-                      _buildPaymentOptionTile(
-                        icon: Icons.account_balance,
-                        iconColor: const Color(0xFF388E3C),
-                        title: 'Netbanking',
-                        subtitle: 'All Indian Banks (HDFC, ICICI, SBI, Axis, etc.)',
-                        onTap: _openRazorpayCheckout,
-                      ),
-                      const SizedBox(height: 10),
-
-                      _buildPaymentOptionTile(
-                        icon: Icons.account_balance_wallet,
-                        iconColor: AppColors.warning,
-                        title: 'Digital Wallets',
-                        subtitle: 'Paytm Wallet, Mobikwik & more',
-                        onTap: _openRazorpayCheckout,
-                      ),
-
-                      const SizedBox(height: 24),
-
-                      if (_errorMessage != null) ...[
-                        Text(
-                          _errorMessage!,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 10,
-                            color: Colors.red,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-
-                      // Primary Launch Button
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: ElevatedButton(
-                          onPressed: _isProcessing ? null : _openRazorpayCheckout,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.brandPrimary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            elevation: 2,
+                          decoration: BoxDecoration(
+                            color: AppColors.brandPrimary,
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                          child: _isProcessing
-                              ? const Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: AppColors.brandContrast,
-                                      ),
-                                    ),
-                                    SizedBox(width: 10),
-                                    Text(
-                                      'Connecting Gateway...',
-                                      style: TextStyle(
-                                        fontFamily: 'HelveticaNeue',
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.brandContrast,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : Text(
-                                  'PAY ₹${widget.amount.toStringAsFixed(2)} VIA RAZORPAY',
-                                  style: const TextStyle(
-                                    fontFamily: 'HelveticaNeue',
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.5,
-                                    color: AppColors.brandContrast,
-                                  ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.verified_user_outlined,
+                                size: 13,
+                                color: AppColors.brandContrast,
+                              ),
+                              SizedBox(width: 5),
+                              Text(
+                                'Fee Waived',
+                                style: TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.brandContrast,
                                 ),
+                              ),
+                            ],
+                          ),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    // Recessed well for exact total
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
                       ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // 3. Razorpay Footer
-              _buildRazorpayFooter(),
-
-              const SizedBox(height: 24),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPaymentOptionTile({
-    required IconData icon,
-    required Color iconColor,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppColors.background,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(icon, color: iconColor, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 9,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.textSecondary),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPriceSummaryHeader() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.brandPrimary,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-      ),
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: AppColors.brandContrast.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        'O',
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          color: AppColors.brandContrast,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                        ),
+                      decoration: BoxDecoration(
+                        color: _recessedWellColor,
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'OBPARK',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      color: AppColors.brandContrast,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Amount Payable',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 11,
-                      color: AppColors.brandContrast,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '₹${widget.amount.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.brandContrast,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.secondarySurface,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.check_circle, size: 14, color: AppColors.brandContrast),
-                    SizedBox(width: 4),
-                    Text(
-                      'Gateway Fee Waived',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 9,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.brandContrast,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Amount Payable',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          Text(
+                            '₹${widget.amount.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.brandContrast,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
+
+              const SizedBox(height: 22),
+
+              // 2. Interactive Neumorphic Payment Method Selector
+              const Text(
+                'CHOOSE PAYMENT METHOD',
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              ..._GatewayPaymentMethod.values.map((method) {
+                final bool isSelected = _selectedMethod == method;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Pressable(
+                    onTap: () => setState(() => _selectedMethod = method),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: isSelected
+                              ? [
+                                  const Color(0xFFFFFFFF),
+                                  AppColors.secondarySurface,
+                                ]
+                              : const [
+                                  Color(0xFFF8FAF9),
+                                  Color(0xFFEDF1EE),
+                                ],
+                        ),
+                        border: Border.all(
+                          color: isSelected
+                              ? AppColors.brandContrast
+                              : Colors.white.withValues(alpha: 0.8),
+                          width: isSelected ? 1.5 : 1.0,
+                        ),
+                        boxShadow: [
+                          const BoxShadow(
+                            color: Colors.white,
+                            offset: Offset(-5, -5),
+                            blurRadius: 12,
+                          ),
+                          BoxShadow(
+                            color: const Color(0xFF1F2D2A).withValues(
+                              alpha: isSelected ? 0.14 : 0.10,
+                            ),
+                            offset: const Offset(5, 5),
+                            blurRadius: 12,
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.brandPrimary
+                                  : _recessedWellColor,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(
+                              method.icon,
+                              size: 20,
+                              color: AppColors.brandContrast,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  method.title,
+                                  style: const TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  method.subtitle,
+                                  style: const TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isSelected
+                                  ? AppColors.brandContrast
+                                  : Colors.transparent,
+                              border: Border.all(
+                                color: isSelected
+                                    ? AppColors.brandContrast
+                                    : AppColors.textSecondary,
+                                width: 1.6,
+                              ),
+                            ),
+                            child: isSelected
+                                ? const Icon(
+                                    Icons.check,
+                                    size: 13,
+                                    color: AppColors.brandPrimary,
+                                  )
+                                : null,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
+
+              if (_errorMessage != null) ...[
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: AppColors.error.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: Text(
+                    _errorMessage!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11.5,
+                      color: AppColors.error,
+                    ),
+                  ),
+                ),
+              ],
+
+              const SizedBox(height: 16),
+
+              // 3. Pay CTA Button
+              Pressable(
+                enabled: !_isProcessing,
+                onTap: _isProcessing ? null : _openRazorpayCheckout,
+                child: Container(
+                  width: double.infinity,
+                  height: 54,
+                  decoration: AppColors.skeuomorphicCtaDecoration(
+                    borderRadius: 10,
+                  ),
+                  child: Center(
+                    child: _isProcessing
+                        ? const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.brandContrast,
+                                ),
+                              ),
+                              SizedBox(width: 10),
+                              Text(
+                                'Connecting Gateway...',
+                                style: TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.brandContrast,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Text(
+                            'Pay ₹${widget.amount.toStringAsFixed(2)} via ${_selectedMethod.title}',
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.brandContrast,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // 4. SSL Security Footer
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(
+                    Icons.lock_outline_rounded,
+                    size: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                  SizedBox(width: 6),
+                  Text(
+                    '256-Bit SSL Encrypted • Secured by Razorpay',
+                    style: TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
-        ],
+        ),
       ),
-    );
-  }
-
-  Widget _buildRazorpayFooter() {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.lock, size: 14, color: Colors.grey.shade600),
-            const SizedBox(width: 6),
-            Text(
-              '100% Secure 256-Bit SSL Encryption',
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey.shade600,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Secured by Razorpay Payments India',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 9,
-            color: Colors.grey.shade500,
-          ),
-        ),
-      ],
     );
   }
 }

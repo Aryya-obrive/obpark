@@ -253,7 +253,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         height: 54,
         decoration: BoxDecoration(
           gradient: AppColors.primaryBannerGradient,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.72),
             width: 1.1,

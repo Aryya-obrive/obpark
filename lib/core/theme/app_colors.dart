@@ -39,7 +39,7 @@ class AppColors {
   /// Clean elevated card decoration for `#F4F6F5` near-white background.
   static BoxDecoration frostedDecoration({
     bool selected = false,
-    double borderRadius = 20.0,
+    double borderRadius = 12.0,
   }) {
     return BoxDecoration(
       gradient: LinearGradient(
@@ -72,7 +72,7 @@ class AppColors {
 
   /// Soft neumorphic decoration with dual highlight & depth shadows on `#F4F6F5`.
   static BoxDecoration neumorphicDecoration({
-    double borderRadius = 20.0,
+    double borderRadius = 12.0,
     bool isCircle = false,
   }) {
     return BoxDecoration(
@@ -107,7 +107,7 @@ class AppColors {
 
   /// Soft neumorphic raised tile decoration for service grids on `#F4F6F5`.
   static BoxDecoration tactileTileDecoration({
-    double borderRadius = 18.0,
+    double borderRadius = 10.0,
   }) {
     return BoxDecoration(
       color: Colors.white,
@@ -133,7 +133,7 @@ class AppColors {
 
   /// Refined claymorphic pillow decoration for Profile cards and pills on `#F4F6F5`.
   static BoxDecoration claymorphicDecoration({
-    double borderRadius = 28.0,
+    double borderRadius = 14.0,
     bool isCircle = false,
   }) {
     return BoxDecoration(
@@ -173,7 +173,7 @@ class AppColors {
 
   /// Subtle skeuomorphic tactile decoration for primary lime CTAs & banners.
   static BoxDecoration skeuomorphicCtaDecoration({
-    double borderRadius = 18.0,
+    double borderRadius = 10.0,
   }) {
     return BoxDecoration(
       gradient: primaryBannerGradient,
@@ -200,7 +200,7 @@ class AppColors {
   /// Shared translucent Liquid Glass decoration matching the floating navbar.
   /// Pair with `ClipRRect(borderRadius: ...)` and `BackdropFilter(sigmaX: 20, sigmaY: 20)`.
   static BoxDecoration liquidGlassDecoration({
-    double borderRadius = 28.0,
+    double borderRadius = 16.0,
   }) {
     return BoxDecoration(
       gradient: LinearGradient(

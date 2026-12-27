@@ -789,7 +789,7 @@ class _SearchBarState extends State<_SearchBar> {
       height: 52,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.15),
@@ -1068,13 +1068,13 @@ class _PlaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(16),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: AppColors.liquidGlassDecoration(
-            borderRadius: 24,
+            borderRadius: 16,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

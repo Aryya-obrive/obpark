@@ -348,7 +348,7 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: AppColors.frostedFieldFill,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.84),
                     width: 1.1,
@@ -399,7 +399,7 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
                   height: 52,
                   decoration: BoxDecoration(
                     gradient: AppColors.primaryBannerGradient,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.70),
                       width: 1.1,

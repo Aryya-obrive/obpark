@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import '../models/auth_tokens_dto.dart';
 import 'api_client.dart';
@@ -10,43 +9,52 @@ class AuthRemoteService {
   AuthRemoteService({ApiClient? apiClient}) : _apiClient = apiClient ?? ApiClient();
 
   Future<AuthTokensDto> loginWithFirebaseToken(String firebaseIdToken) async {
-    try {
-      final response = await _apiClient.post(
-        '/auth/login',
-        authenticated: false,
-        body: {'firebaseIdToken': firebaseIdToken},
-      );
+    Object? lastError;
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = jsonDecode(response.body);
-        final tokens = AuthTokensDto.fromJson(data);
-        await _apiClient.saveTokens(
-          accessToken: tokens.accessToken,
-          refreshToken: tokens.refreshToken,
-          userId: tokens.userId,
+    // Retry once on transient cold-start / network errors so a user's very
+    // first login on a fresh install doesn't fail silently.
+    for (int attempt = 0; attempt < 2; attempt++) {
+      try {
+        final response = await _apiClient.post(
+          '/auth/login',
+          authenticated: false,
+          body: {'firebaseIdToken': firebaseIdToken},
         );
-        return tokens;
-      } else {
-        debugPrint('[AUTH] Backend /auth/login returned status ${response.statusCode}: ${response.body}');
+
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          final data = jsonDecode(response.body);
+          final tokens = AuthTokensDto.fromJson(data);
+          await _apiClient.saveTokens(
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken,
+            userId: tokens.userId,
+          );
+          return tokens;
+        }
+
+        lastError =
+            'Server login failed (${response.statusCode}). Please try again.';
+        debugPrint(
+          '[AUTH] Backend /auth/login attempt ${attempt + 1} returned ${response.statusCode}: ${response.body}',
+        );
+        if (response.statusCode < 500 && response.statusCode != 429) {
+          break;
+        }
+      } catch (e) {
+        lastError = e;
+        debugPrint(
+          '[AUTH] Backend /auth/login attempt ${attempt + 1} exception: $e',
+        );
       }
-    } catch (e) {
-      debugPrint('[AUTH] Backend /auth/login request exception: $e');
+
+      if (attempt == 0) {
+        await Future<void>.delayed(const Duration(milliseconds: 800));
+      }
     }
 
-    // Graceful fallback: If the backend server has an internal error (500) or is unreachable,
-    // authenticate locally using the verified Firebase session so user login is never blocked.
-    final currentUser = FirebaseAuth.instance.currentUser;
-    final fallbackTokens = AuthTokensDto(
-      accessToken: firebaseIdToken,
-      refreshToken: firebaseIdToken,
-      userId: currentUser?.uid ?? '',
-    );
-    await _apiClient.saveTokens(
-      accessToken: fallbackTokens.accessToken,
-      refreshToken: fallbackTokens.refreshToken,
-      userId: fallbackTokens.userId,
-    );
-    return fallbackTokens;
+    // Never save a raw Firebase ID token as a backend JWT — doing so causes
+    // every booking API call to fail with 401 until the user restarts/re-logs in.
+    throw Exception(lastError?.toString() ?? 'Unable to sign in right now. Please try again.');
   }
 
   Future<bool> logout() async {

@@ -33,7 +33,7 @@ class BookMechanicAssignedScreen extends StatefulWidget {
   const BookMechanicAssignedScreen({
     super.key,
     this.serviceTitle = 'General Service',
-    this.registrationNumber = 'KA 05 AB 1234',
+    this.registrationNumber = '',
     this.bookingId,
     this.startOtp,
     this.mechanicName,
@@ -430,7 +430,7 @@ class _BookMechanicAssignedScreenState
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                       child: Container(
-                        decoration: AppColors.frostedDecoration(borderRadius: 20),
+                        decoration: AppColors.neumorphicDecoration(borderRadius: 12),
                         padding: const EdgeInsets.all(20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -735,16 +735,8 @@ class _BookMechanicAssignedScreenState
                         child: Container(
                           width: double.infinity,
                           height: 54,
-                          decoration: BoxDecoration(
-                            gradient: AppColors.primaryBannerGradient,
-                            borderRadius: BorderRadius.circular(18),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.brandPrimary.withValues(alpha: 0.35),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                          decoration: AppColors.skeuomorphicCtaDecoration(
+                            borderRadius: 10,
                           ),
                           child: const Center(
                             child: Text(
@@ -817,10 +809,10 @@ class _BookMechanicAssignedScreenState
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: AppColors.frostedDecoration(borderRadius: 14),
+          decoration: AppColors.neumorphicDecoration(borderRadius: 10),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
