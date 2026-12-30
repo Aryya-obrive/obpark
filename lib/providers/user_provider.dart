@@ -313,8 +313,7 @@ class UserNotifier extends Notifier<UserState> {
       }
       return errorMsg;
     } catch (e) {
-      // ignore: avoid_print
-      print('[UPLOAD PROVIDER] EXCEPTION: $e');
+      debugPrint('[UPLOAD PROVIDER] EXCEPTION: $e');
       state = state.copyWith(
         isLoading: false,
         profileImage: previousImage,
@@ -322,6 +321,26 @@ class UserNotifier extends Notifier<UserState> {
       );
       return 'Exception: $e';
     }
+  }
+
+  /// Clears in-memory profile state and cached avatar files on logout.
+  Future<void> clearOnLogout() async {
+    state = UserState();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('cached_profile');
+      await prefs.remove('cached_profile_photo_path');
+    } catch (_) {}
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      const prefix = 'obpark_profile_photo_';
+      for (final entity in dir.listSync()) {
+        if (entity is File && entity.uri.pathSegments.last.startsWith(prefix)) {
+          await FileImage(entity).evict();
+          await entity.delete();
+        }
+      }
+    } catch (_) {}
   }
 
   Future<bool> deleteProfileImage() async {

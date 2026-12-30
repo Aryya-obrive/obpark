@@ -9,9 +9,10 @@ class AppColors {
   static const Color brandContrast = Color(0xFF2A2720); // Logo contrast, secondary buttons, icons, headings
 
   // Backgrounds & Surfaces
-  static const Color background = Color(0xFFF4F6F5); // Soft Near-White App Background
+  static const Color background = Color(0xFFF8FAF5); // Soft Ivory-White App Background
   static const Color surface = Color(0xFFFFFFFF); // Surface (cards, sheets, dialogs, nav bar)
-  static const Color secondarySurface = Color(0xFFE3ECE7); // Soft Secondary Surface tint for chips/banners
+  static const Color formCard = Color(0xFFEAF2EF); // Form Card & Input Surface
+  static const Color secondarySurface = Color(0xFFEAF2EF); // Soft Secondary Surface tint for chips/banners
   static const Color secondarySurfaceMuted = Color(0xFF839D92); // Muted Sage Secondary Surface
   static const Color darkBackground = Color(0xFF101817); // Dark Background (dark accents/overlays)
 
@@ -28,7 +29,7 @@ class AppColors {
   // Frosted Glass & Neumorphic Helpers
   static const Color secondarySurfaceBadge = Color(0x38839D92);
   static const Color frostedDivider = Color(0x52839D92);
-  static const Color frostedFieldFill = Color(0xFFFFFFFF);
+  static const Color frostedFieldFill = Color(0xFFEAF2EF);
 
   static const LinearGradient primaryBannerGradient = LinearGradient(
     begin: Alignment.topLeft,
@@ -36,7 +37,7 @@ class AppColors {
     colors: [Color(0xFFD5E24A), Color(0xFFC6D43B)],
   );
 
-  /// Clean elevated card decoration for `#F4F6F5` near-white background.
+  /// Clean elevated card decoration for `#F8FAF5` background.
   static BoxDecoration frostedDecoration({
     bool selected = false,
     double borderRadius = 12.0,
@@ -70,7 +71,7 @@ class AppColors {
     );
   }
 
-  /// Soft neumorphic decoration with dual highlight & depth shadows on `#F4F6F5`.
+  /// Soft neumorphic decoration with dual highlight & depth shadows on `#F8FAF5`.
   static BoxDecoration neumorphicDecoration({
     double borderRadius = 12.0,
     bool isCircle = false,
@@ -82,8 +83,8 @@ class AppColors {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color(0xFFF8FAF9),
-          Color(0xFFEDF1EE),
+          Color(0xFFF8FAF5),
+          Color(0xFFECEFE8),
         ],
       ),
       border: Border.all(
@@ -105,7 +106,7 @@ class AppColors {
     );
   }
 
-  /// Soft neumorphic raised tile decoration for service grids on `#F4F6F5`.
+  /// Soft neumorphic raised tile decoration for service grids on `#F8FAF5`.
   static BoxDecoration tactileTileDecoration({
     double borderRadius = 10.0,
   }) {
@@ -131,7 +132,7 @@ class AppColors {
     );
   }
 
-  /// Refined claymorphic pillow decoration for Profile cards and pills on `#F4F6F5`.
+  /// Refined claymorphic pillow decoration for Profile cards and pills on `#F8FAF5`.
   static BoxDecoration claymorphicDecoration({
     double borderRadius = 14.0,
     bool isCircle = false,
@@ -144,7 +145,7 @@ class AppColors {
         end: Alignment.bottomRight,
         colors: [
           Color(0xFFFFFFFF),
-          Color(0xFFEFF4F0),
+          Color(0xFFEFF2EB),
         ],
       ),
       border: Border.all(
@@ -168,6 +169,20 @@ class AppColors {
           blurRadius: 8,
         ),
       ],
+    );
+  }
+
+  /// Clean borderless icon/badge container that blends seamlessly into neumorphic cards.
+  static BoxDecoration flatIconBadgeDecoration({
+    double borderRadius = 10.0,
+    bool isCircle = false,
+    Color? color,
+    Color? borderColor,
+  }) {
+    return BoxDecoration(
+      shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+      borderRadius: isCircle ? null : BorderRadius.circular(borderRadius),
+      color: color ?? Colors.transparent,
     );
   }
 
@@ -209,7 +224,7 @@ class AppColors {
         colors: [
           Colors.white.withValues(alpha: 0.46),
           Colors.white.withValues(alpha: 0.24),
-          const Color(0xFFF2F5F3).withValues(alpha: 0.36),
+          const Color(0xFFF4F7F0).withValues(alpha: 0.36),
         ],
       ),
       borderRadius: BorderRadius.circular(borderRadius),

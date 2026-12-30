@@ -121,9 +121,11 @@ class _ETicketScreenState extends ConsumerState<ETicketScreen> {
                               await File('${directory.path}/ticket.png')
                                   .create();
                           await imagePath.writeAsBytes(image);
-                          await Share.shareXFiles(
-                            [XFile(imagePath.path)],
-                            text: 'My OBPARK E-Ticket',
+                          await SharePlus.instance.share(
+                            ShareParams(
+                              files: [XFile(imagePath.path)],
+                              text: 'My OBPARK E-Ticket',
+                            ),
                           );
                         }
                       } catch (e) {

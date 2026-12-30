@@ -73,7 +73,7 @@ class ProfileScreen extends ConsumerWidget {
                     child: Container(
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Color(0xFFF2F6F3),
+                        color: AppColors.background,
                       ),
                       // Letter placeholder always renders underneath; the photo
                       // (if any) paints on top of it. If the image file/URL fails

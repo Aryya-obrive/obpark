@@ -204,7 +204,7 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: Colors.grey.shade200,
                         border: Border.all(
-                          color: primaryDark.withOpacity(0.15),
+                          color: primaryDark.withValues(alpha: 0.15),
                           width: 1.5,
                         ),
                       ),
@@ -342,7 +342,7 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: primaryDark.withOpacity(0.08),
+            color: primaryDark.withValues(alpha: 0.08),
           ),
           child: Icon(
             icon,

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
+import 'package:ob_park/widgets/vehicle_picker_menu.dart';
 import 'package:ob_park/data/services/customer_garage_service.dart';
 import 'BookMechanicChooseLocationScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/plate_scanner_sheet.dart';
 import 'package:ob_park/widgets/pressable.dart';
 
 class BookMechanicVehicleDetailsScreen extends StatefulWidget {
@@ -30,6 +33,7 @@ class _BookMechanicVehicleDetailsScreenState
   static const Color primaryDark = AppColors.textPrimary;
 
   final GlobalKey _garageSelectorKey = GlobalKey();
+  final GlobalKey _regBarKey = GlobalKey();
   final CustomerGarageService _garageService = CustomerGarageService();
   List<CustomerVehicleDto> _garageVehicles = [];
   CustomerVehicleDto? _selectedVehicle;
@@ -96,109 +100,455 @@ class _BookMechanicVehicleDetailsScreenState
     final modelController = TextEditingController();
     final fuelController = TextEditingController();
     final regController = TextEditingController();
+    final brandKey = GlobalKey();
+    final modelKey = GlobalKey();
+    final fuelKey = GlobalKey();
+    final plateKey = GlobalKey();
     bool isSaving = false;
 
-    showDialog(
+    showGeneralDialog<void>(
       context: context,
-      builder: (dialogCtx) {
+      barrierDismissible: true,
+      barrierLabel: 'Add New Vehicle',
+      barrierColor: const Color(0xFF1A2521).withValues(alpha: 0.35),
+      transitionDuration: const Duration(milliseconds: 260),
+      transitionBuilder: (ctx, animation, _, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+            child: child,
+          ),
+        );
+      },
+      pageBuilder: (dialogCtx, _, __) {
         return StatefulBuilder(
-          builder: (ctx, setDialogState) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            title: const Text(
-              'Add New Vehicle',
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                color: primaryDark,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+          builder: (ctx, setDialogState) {
+            Widget buildField({
+              required String label,
+              required TextEditingController controller,
+              required String hint,
+              GlobalKey? fieldKey,
+              bool isDropdown = true,
+              VoidCallback? onTap,
+            }) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TextField(
-                    controller: makerController,
-                    decoration: const InputDecoration(
-                      labelText: 'Make (e.g. Honda, Tata)',
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: modelController,
-                    decoration: const InputDecoration(
-                      labelText: 'Model (e.g. City, Nexon)',
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: fuelController,
-                    decoration: const InputDecoration(
-                      labelText: 'Fuel Type (e.g. Petrol, Diesel, EV)',
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: regController,
-                    textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      labelText: 'Registration (e.g. KA03EV1122)',
+                  const SizedBox(height: 6),
+                  Container(
+                    key: fieldKey,
+                    decoration: AppColors.neumorphicDecoration(borderRadius: 12),
+                    child: TextField(
+                      controller: controller,
+                      readOnly: isDropdown,
+                      onTap: onTap,
+                      textCapitalization: isDropdown
+                          ? TextCapitalization.none
+                          : TextCapitalization.characters,
+                      inputFormatters: isDropdown
+                          ? null
+                          : [
+                              TextInputFormatter.withFunction(
+                                (oldValue, newValue) => newValue.copyWith(
+                                  text: newValue.text.toUpperCase(),
+                                ),
+                              ),
+                            ],
+                      style: const TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: hint,
+                        hintStyle: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 13,
+                        ),
+                        suffixIcon: isDropdown
+                            ? const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: AppColors.brandContrast,
+                                size: 20,
+                              )
+                            : IconButton(
+                                onPressed: () async {
+                                  final scanned = await scanVehiclePlate(
+                                    dialogCtx,
+                                    anchorKey: fieldKey,
+                                  );
+                                  if (scanned != null &&
+                                      scanned.isNotEmpty &&
+                                      dialogCtx.mounted) {
+                                    setDialogState(() {
+                                      controller.text = scanned;
+                                    });
+                                  }
+                                },
+                                icon: const Icon(
+                                  Icons.qr_code_scanner_rounded,
+                                  color: AppColors.brandContrast,
+                                  size: 20,
+                                ),
+                              ),
+                      ),
                     ),
                   ),
                 ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: isSaving ? null : () => Navigator.pop(dialogCtx),
-                child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.brandPrimary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              );
+            }
+
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  18,
+                  20,
+                  18,
+                  20 + MediaQuery.of(ctx).viewInsets.bottom,
                 ),
-                onPressed: isSaving
-                    ? null
-                    : () async {
-                        final reg = regController.text.trim().toUpperCase();
-                        if (reg.isEmpty) return;
-                        setDialogState(() => isSaving = true);
-                        try {
-                          final added = await _garageService.addVehicle(
-                            registrationNumber: reg,
-                            maker: makerController.text.trim().isNotEmpty
-                                ? makerController.text.trim()
-                                : null,
-                            model: modelController.text.trim().isNotEmpty
-                                ? modelController.text.trim()
-                                : null,
-                            fuelType: fuelController.text.trim().isNotEmpty
-                                ? fuelController.text.trim()
-                                : null,
-                          );
-                          if (!mounted) return;
-                          setState(() {
-                            _garageVehicles = [added, ..._garageVehicles];
-                            _selectVehicle(added);
-                          });
-                          Navigator.pop(dialogCtx);
-                        } catch (e) {
-                          setDialogState(() => isSaving = false);
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(e.toString())),
-                            );
-                          }
-                        }
-                      },
-                child: Text(
-                  isSaving ? 'Saving...' : 'Save Vehicle',
-                  style: const TextStyle(color: AppColors.brandContrast),
+                child: Material(
+                  color: Colors.transparent,
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFE2E8E6)),
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              const Color(0xFF1A2521).withValues(alpha: 0.16),
+                          blurRadius: 28,
+                          offset: const Offset(0, 14),
+                        ),
+                      ],
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: AppColors.flatIconBadgeDecoration(
+                                  borderRadius: 10,
+                                  color: AppColors.brandPrimary
+                                      .withValues(alpha: 0.22),
+                                ),
+                                child: const Icon(
+                                  Icons.directions_car_filled_outlined,
+                                  color: AppColors.brandContrast,
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Add New Vehicle',
+                                      style: TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        color: AppColors.textPrimary,
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    SizedBox(height: 2),
+                                    Text(
+                                      'Save to your OBPARK garage',
+                                      style: TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        color: AppColors.textSecondary,
+                                        fontSize: 11.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: isSaving
+                                    ? null
+                                    : () => Navigator.pop(dialogCtx),
+                                child: Container(
+                                  width: 30,
+                                  height: 30,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.background,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                    color: AppColors.brandContrast,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 18),
+                          buildField(
+                            label: 'Select Brand',
+                            controller: makerController,
+                            hint: 'e.g. Toyota',
+                            fieldKey: brandKey,
+                            onTap: () => showVehicleOptionPicker(
+                              context: dialogCtx,
+                              anchorKey: brandKey,
+                              title: 'Select Brand',
+                              items: kObparkBrandCarModels.keys.toList(),
+                              currentValue: makerController.text,
+                              onSelected: (brand) {
+                                setDialogState(() {
+                                  makerController.text = brand;
+                                  modelController.clear();
+                                });
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          buildField(
+                            label: 'Select Car',
+                            controller: modelController,
+                            hint: 'e.g. Fortuner',
+                            fieldKey: modelKey,
+                            onTap: () {
+                              final selectedBrand = makerController.text.trim();
+                              if (selectedBrand.isEmpty) {
+                                ScaffoldMessenger.of(context)
+                                  ..clearSnackBars()
+                                  ..showSnackBar(
+                                    SnackBar(
+                                      content: const Text(
+                                        'Please select a brand first',
+                                        style: TextStyle(
+                                          fontFamily: 'HelveticaNeue',
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.brandContrast,
+                                        ),
+                                      ),
+                                      backgroundColor: AppColors.brandPrimary,
+                                      behavior: SnackBarBehavior.floating,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      duration: const Duration(seconds: 2),
+                                    ),
+                                  );
+                                return;
+                              }
+                              final models =
+                                  kObparkBrandCarModels[selectedBrand] ?? [];
+                              showVehicleOptionPicker(
+                                context: dialogCtx,
+                                anchorKey: modelKey,
+                                title: 'Select Model ($selectedBrand)',
+                                items: models,
+                                currentValue: modelController.text,
+                                onSelected: (model) {
+                                  setDialogState(() {
+                                    modelController.text = model;
+                                  });
+                                },
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          buildField(
+                            label: 'Fuel Type',
+                            controller: fuelController,
+                            hint: 'e.g. Petrol, Diesel, EV',
+                            fieldKey: fuelKey,
+                            onTap: () => showVehicleOptionPicker(
+                              context: dialogCtx,
+                              anchorKey: fuelKey,
+                              title: 'Select Fuel Type',
+                              items: kObparkFuelTypes,
+                              currentValue: fuelController.text,
+                              showSearch: false,
+                              maxHeight: 280,
+                              onSelected: (fuel) {
+                                setDialogState(() {
+                                  fuelController.text = fuel;
+                                });
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          buildField(
+                            label: 'Car Number Plate',
+                            controller: regController,
+                            hint: 'e.g. KA03EV1122',
+                            fieldKey: plateKey,
+                            isDropdown: false,
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Pressable(
+                                  onTap: isSaving
+                                      ? null
+                                      : () => Navigator.pop(dialogCtx),
+                                  child: Container(
+                                    height: 46,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.background,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: const Color(0xFFDCE3E0),
+                                      ),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: const Text(
+                                      'Cancel',
+                                      style: TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                flex: 2,
+                                child: Pressable(
+                                  onTap: isSaving
+                                      ? null
+                                      : () async {
+                                          final reg = regController.text
+                                              .trim()
+                                              .toUpperCase();
+                                          if (reg.isEmpty) {
+                                            ScaffoldMessenger.of(context)
+                                              ..clearSnackBars()
+                                              ..showSnackBar(
+                                                const SnackBar(
+                                                  content: Text(
+                                                    'Please enter car number plate',
+                                                  ),
+                                                ),
+                                              );
+                                            return;
+                                          }
+                                          setDialogState(() => isSaving = true);
+                                          try {
+                                            final added =
+                                                await _garageService.addVehicle(
+                                              registrationNumber: reg,
+                                              maker: makerController.text
+                                                      .trim()
+                                                      .isNotEmpty
+                                                  ? makerController.text.trim()
+                                                  : null,
+                                              model: modelController.text
+                                                      .trim()
+                                                      .isNotEmpty
+                                                  ? modelController.text.trim()
+                                                  : null,
+                                              fuelType: fuelController.text
+                                                      .trim()
+                                                      .isNotEmpty
+                                                  ? fuelController.text.trim()
+                                                  : null,
+                                            );
+                                            if (!mounted) return;
+                                            setState(() {
+                                              _garageVehicles = [
+                                                added,
+                                                ..._garageVehicles,
+                                              ];
+                                              _selectVehicle(added);
+                                            });
+                                            if (dialogCtx.mounted) {
+                                              Navigator.pop(dialogCtx);
+                                            }
+                                          } catch (e) {
+                                            setDialogState(
+                                              () => isSaving = false,
+                                            );
+                                            if (mounted) {
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
+                                                SnackBar(
+                                                  content: Text(e.toString()),
+                                                ),
+                                              );
+                                            }
+                                          }
+                                        },
+                                  child: Container(
+                                    height: 46,
+                                    decoration:
+                                        AppColors.skeuomorphicCtaDecoration(
+                                      borderRadius: 10,
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: isSaving
+                                        ? const SizedBox(
+                                            width: 18,
+                                            height: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: AppColors.brandContrast,
+                                            ),
+                                          )
+                                        : const Text(
+                                            'Save Vehicle',
+                                            style: TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 13.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: AppColors.brandContrast,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
@@ -365,6 +715,7 @@ class _BookMechanicVehicleDetailsScreenState
 
                             // Registration Input Container
                             Container(
+                              key: _regBarKey,
                               decoration: BoxDecoration(
                                 color: const Color(0xFFE9EEEC),
                                 borderRadius: BorderRadius.circular(10),
@@ -382,21 +733,38 @@ class _BookMechanicVehicleDetailsScreenState
                                   letterSpacing: 1.2,
                                   color: Colors.black87,
                                 ),
-                                decoration: const InputDecoration(
+                                decoration: InputDecoration(
                                   hintText: 'e.g. KA 05 AB 1234',
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
                                   focusedBorder: InputBorder.none,
                                   disabledBorder: InputBorder.none,
                                   filled: false,
-                                  contentPadding: EdgeInsets.symmetric(
+                                  contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 16,
                                     vertical: 16,
                                   ),
-                                  suffixIcon: Icon(
-                                    Icons.qr_code_scanner_rounded,
-                                    color: primaryDark,
-                                    size: 26,
+                                  suffixIcon: IconButton(
+                                    tooltip: 'Scan Number Plate',
+                                    onPressed: () async {
+                                      final scanned = await scanVehiclePlate(
+                                        context,
+                                        anchorKey: _regBarKey,
+                                      );
+                                      if (scanned != null &&
+                                          scanned.isNotEmpty &&
+                                          mounted) {
+                                        setState(() {
+                                          _registrationController.text =
+                                              scanned;
+                                        });
+                                      }
+                                    },
+                                    icon: const Icon(
+                                      Icons.qr_code_scanner_rounded,
+                                      color: primaryDark,
+                                      size: 26,
+                                    ),
                                   ),
                                 ),
                               ),

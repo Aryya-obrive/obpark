@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/widgets/obpark_loader.dart';
 import 'package:ob_park/widgets/pressable.dart';
@@ -179,7 +179,7 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
             Container(
               width: 44,
               height: 44,
-              decoration: AppColors.claymorphicDecoration(borderRadius: 10),
+              decoration: AppColors.flatIconBadgeDecoration(borderRadius: 10),
               child: Icon(icon, color: AppColors.brandContrast, size: 22),
             ),
             const SizedBox(width: 12),

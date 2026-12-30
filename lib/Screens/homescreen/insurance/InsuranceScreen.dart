@@ -181,7 +181,7 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
           Container(
             width: 38,
             height: 38,
-            decoration: AppColors.claymorphicDecoration(borderRadius: 10),
+            decoration: AppColors.flatIconBadgeDecoration(borderRadius: 10),
             child: Icon(icon, size: 19, color: AppColors.brandContrast),
           ),
           const SizedBox(height: 8),
@@ -229,7 +229,7 @@ class _StepRow extends StatelessWidget {
         Container(
           width: 32,
           height: 32,
-          decoration: AppColors.claymorphicDecoration(borderRadius: 8),
+          decoration: AppColors.flatIconBadgeDecoration(borderRadius: 8),
           alignment: Alignment.center,
           child: Text(
             step,

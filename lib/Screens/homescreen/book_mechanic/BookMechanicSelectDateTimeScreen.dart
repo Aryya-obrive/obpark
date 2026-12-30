@@ -175,10 +175,10 @@ class _BookMechanicSelectDateTimeScreenState
                           Container(
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE9EEEC),
+                              color: AppColors.formCard,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.8),
+                                color: const Color(0xFFD5E1DC),
                                 width: 1.0,
                               ),
                             ),
@@ -240,7 +240,7 @@ class _BookMechanicSelectDateTimeScreenState
                                 decoration: BoxDecoration(
                                   color: AppColors.secondarySurface,
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: primaryDark.withOpacity(0.2)),
+                                  border: Border.all(color: primaryDark.withValues(alpha: 0.2)),
                                 ),
                                 child: const Row(
                                   children: [
@@ -336,7 +336,7 @@ class _BookMechanicSelectDateTimeScreenState
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w500,
                                                   color: isSelected
-                                                      ? AppColors.brandContrast.withOpacity(0.9)
+                                                      ? AppColors.brandContrast.withValues(alpha: 0.9)
                                                       : Colors.grey.shade600,
                                                 ),
                                               ),
@@ -405,57 +405,68 @@ class _BookMechanicSelectDateTimeScreenState
                             const SizedBox(height: 10),
 
                             // Radio List of Time Slots
-                            ListView.separated(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: allSlotsForDisplay.length,
-                              separatorBuilder: (context, index) =>
-                                  Divider(color: Colors.grey.shade200, height: 1),
-                              itemBuilder: (context, index) {
-                                final slotText = allSlotsForDisplay[index];
-                                final isSelected = slotText == _selectedTimeSlot;
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 4,
+                              ),
+                              decoration: AppColors.neumorphicDecoration(
+                                borderRadius: 12,
+                              ),
+                              child: ListView.separated(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: allSlotsForDisplay.length,
+                                separatorBuilder: (context, index) => Divider(
+                                  color: AppColors.frostedDivider,
+                                  height: 1,
+                                ),
+                                itemBuilder: (context, index) {
+                                  final slotText = allSlotsForDisplay[index];
+                                  final isSelected = slotText == _selectedTimeSlot;
 
-                                return InkWell(
-                                  onTap: () {
-                                    setState(() {
-                                      _selectedTimeSlot = slotText;
-                                    });
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 14.0,
-                                      horizontal: 4.0,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          isSelected
-                                              ? Icons.radio_button_checked_rounded
-                                              : Icons.radio_button_off_rounded,
-                                          color: isSelected
-                                              ? primaryDark
-                                              : Colors.grey.shade400,
-                                          size: 22,
-                                        ),
-                                        const SizedBox(width: 14),
-                                        Text(
-                                          slotText,
-                                          style: TextStyle(
-                                            fontFamily: 'HelveticaNeue',
-                                            fontSize: 14,
-                                            fontWeight: isSelected
-                                                ? FontWeight.bold
-                                                : FontWeight.w500,
+                                  return InkWell(
+                                    onTap: () {
+                                      setState(() {
+                                        _selectedTimeSlot = slotText;
+                                      });
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 14.0,
+                                        horizontal: 4.0,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            isSelected
+                                                ? Icons.radio_button_checked_rounded
+                                                : Icons.radio_button_off_rounded,
                                             color: isSelected
                                                 ? primaryDark
-                                                : Colors.grey.shade800,
+                                                : Colors.grey.shade400,
+                                            size: 22,
                                           ),
-                                        ),
-                                      ],
+                                          const SizedBox(width: 14),
+                                          Text(
+                                            slotText,
+                                            style: TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 14,
+                                              fontWeight: isSelected
+                                                  ? FontWeight.bold
+                                                  : FontWeight.w500,
+                                              color: isSelected
+                                                  ? primaryDark
+                                                  : Colors.grey.shade800,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                );
-                              },
+                                  );
+                                },
+                              ),
                             ),
 
                             const SizedBox(height: 20),
@@ -570,7 +581,7 @@ class _BookMechanicSelectDateTimeScreenState
                     end: Alignment.bottomRight,
                     colors: [
                       AppColors.brandPrimary.withValues(alpha: 0.22),
-                      const Color(0xFFF3F6F4),
+                      AppColors.background,
                     ],
                   ),
                 )

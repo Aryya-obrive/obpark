@@ -135,7 +135,9 @@ class _WalletScreenState extends State<WalletScreen> {
           ),
         );
       },
-    );
+    ).whenComplete(() {
+      Future.delayed(const Duration(milliseconds: 300), amountController.dispose);
+    });
   }
 
   @override

@@ -6,6 +6,7 @@ import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/data/services/customer_garage_service.dart';
 import 'package:ob_park/data/services/media_upload_service.dart';
 import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
+import 'package:ob_park/widgets/plate_scanner_sheet.dart';
 import 'package:ob_park/widgets/pressable.dart';
 
 /// Uppercase input formatter for Indian vehicle registration numbers.
@@ -109,37 +110,6 @@ class UtilityAppBar extends StatelessWidget {
             ],
           ),
         ),
-        if (badgeLabel != null && badgeLabel!.trim().isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: AppColors.claymorphicDecoration(borderRadius: 10),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                    color: AppColors.brandPrimary,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  badgeLabel!,
-                  style: const TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textSecondary,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -623,6 +593,7 @@ class UtilityPlateEntryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pickerKey = GlobalKey();
+    final scanKey = GlobalKey();
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: AppColors.neumorphicDecoration(borderRadius: 12),
@@ -701,6 +672,31 @@ class UtilityPlateEntryCard extends StatelessWidget {
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
                       contentPadding: EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                  ),
+                ),
+                Pressable(
+                  onTap: () async {
+                    final scanned = await scanVehiclePlate(
+                      context,
+                      anchorKey: scanKey,
+                    );
+                    if (scanned != null && scanned.trim().isNotEmpty) {
+                      controller.text = scanned.trim().toUpperCase();
+                    }
+                  },
+                  child: Container(
+                    key: scanKey,
+                    margin: const EdgeInsets.only(right: 6),
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: AppColors.secondarySurface,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.qr_code_scanner_rounded,
+                      size: 16,
+                      color: AppColors.brandContrast,
                     ),
                   ),
                 ),

@@ -362,17 +362,35 @@ class StoreRepositoryImpl implements StoreRepository {
 
   @override
   Future<Map<String, dynamic>?> verifyPayment(VerifyPaymentDto dto) async {
-    try {
-      final response = await _apiClient.post('/payment/verify', body: dto.toJson(), authenticated: true);
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final decoded = jsonDecode(response.body);
-        if (decoded is Map<String, dynamic>) {
-          return decoded;
-        }
+    final response = await _apiClient.post(
+      '/payment/verify',
+      body: dto.toJson(),
+      authenticated: true,
+    );
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (response.body.trim().isEmpty) {
+        return <String, dynamic>{'verified': true};
       }
-    } catch (e) {
-      debugPrint('Error verifying payment: $e');
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map) {
+        final map = Map<String, dynamic>.from(decoded);
+        if (map['verified'] == false || map['success'] == false) {
+          throw Exception(
+            _extractErrorMessage(
+              response.body,
+              'Payment verification failed.',
+            ),
+          );
+        }
+        return map;
+      }
+      return <String, dynamic>{'verified': true};
     }
-    return null;
+    throw Exception(
+      _extractErrorMessage(
+        response.body,
+        'Payment verification failed (HTTP ${response.statusCode}).',
+      ),
+    );
   }
 }

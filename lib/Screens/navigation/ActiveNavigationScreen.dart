@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
@@ -52,19 +53,63 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
   final Set<Polyline> _polylines = {};
   final Set<Marker> _markers = {};
 
+  late RouteInfo _routeInfo;
+
   @override
   void initState() {
     super.initState();
+    _routeInfo = widget.routeInfo;
     _currentLatLng = widget.startLocation;
-    _remainingDistanceMeters = widget.routeInfo.distanceMeters;
-    _remainingDurationSeconds = widget.routeInfo.durationSeconds;
-    if (widget.routeInfo.steps.isNotEmpty) {
-      _distanceToNextStepMeters = widget.routeInfo.steps.first.distanceMeters.toDouble();
+    _remainingDistanceMeters = _routeInfo.distanceMeters;
+    _remainingDurationSeconds = _routeInfo.durationSeconds;
+    if (_routeInfo.steps.isNotEmpty) {
+      _distanceToNextStepMeters = _routeInfo.steps.first.distanceMeters.toDouble();
     }
 
     _initTts();
     _buildInitialRoute();
     _startLocationTracking();
+    if (_routeInfo.steps.isEmpty || _routeInfo.polylinePoints.length <= 2) {
+      _upgradeRouteWithSteps();
+    }
+  }
+
+  Future<void> _upgradeRouteWithSteps() async {
+    try {
+      final envKey = dotenv.isInitialized
+          ? (dotenv.maybeGet('MAPS_API_KEY')?.trim() ?? '')
+          : '';
+      final apiKey = envKey.isNotEmpty
+          ? envKey
+          : const String.fromEnvironment('MAPS_API_KEY');
+      if (apiKey.trim().isEmpty) return;
+
+      final upgraded = await GoogleMapsService(apiKey).getRoute(
+        origin: _currentLatLng ?? widget.startLocation,
+        destination: widget.destination.location,
+        includeSteps: true,
+      );
+      if (!mounted || upgraded == null) return;
+      setState(() {
+        _routeInfo = upgraded;
+        _currentStepIndex = 0;
+        _remainingDistanceMeters = upgraded.distanceMeters;
+        _remainingDurationSeconds = upgraded.durationSeconds;
+        if (upgraded.steps.isNotEmpty) {
+          _distanceToNextStepMeters =
+              upgraded.steps.first.distanceMeters.toDouble();
+        }
+        _buildInitialRoute();
+      });
+      if (!_isVoiceMuted && upgraded.steps.isNotEmpty) {
+        _speakStep(
+          upgraded.steps.first,
+          prefix: 'Head towards ${widget.destination.name}. ',
+        );
+      }
+    } catch (e) {
+      debugPrint('Route upgrade error: $e');
+    }
   }
 
   @override
@@ -125,10 +170,10 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
     }
 
     // Initial voice prompt
-    if (widget.routeInfo.steps.isNotEmpty) {
+    if (_routeInfo.steps.isNotEmpty) {
       Future.delayed(const Duration(milliseconds: 600), () {
-        if (mounted && !_isVoiceMuted) {
-          _speakStep(widget.routeInfo.steps.first, prefix: 'Head towards ${widget.destination.name}. ');
+        if (mounted && !_isVoiceMuted && _routeInfo.steps.isNotEmpty) {
+          _speakStep(_routeInfo.steps.first, prefix: 'Head towards ${widget.destination.name}. ');
         }
       });
     }
@@ -174,7 +219,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
     _polylines.add(
       Polyline(
         polylineId: const PolylineId('route_casing'),
-        points: widget.routeInfo.polylinePoints,
+        points: _routeInfo.polylinePoints,
         color: AppColors.brandPrimary,
         width: 10,
         zIndex: 1,
@@ -185,7 +230,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
     _polylines.add(
       Polyline(
         polylineId: const PolylineId('route_inner'),
-        points: widget.routeInfo.polylinePoints,
+        points: _routeInfo.polylinePoints,
         color: AppColors.success,
         width: 6,
         zIndex: 2,
@@ -202,7 +247,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
           title: widget.destination.name,
           snippet: widget.destination.address,
         ),
-        zIndex: 3,
+        zIndexInt: 3,
       ),
     );
 
@@ -220,7 +265,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
         flat: true,
         anchor: const Offset(0.5, 0.5),
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure),
-        zIndex: 10,
+        zIndexInt: 10,
       ),
     );
   }
@@ -260,8 +305,6 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
   }
 
   void _updateNavigationProgress(LatLng userLoc) {
-    if (widget.routeInfo.steps.isEmpty) return;
-
     // Check arrival to destination
     final distToDest = Geolocator.distanceBetween(
       userLoc.latitude,
@@ -281,7 +324,16 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
       return;
     }
 
-    final currentStep = widget.routeInfo.steps[_currentStepIndex];
+    if (_routeInfo.steps.isEmpty) {
+      final speed = _currentSpeed > 2.0 ? _currentSpeed : 8.33;
+      setState(() {
+        _remainingDistanceMeters = distToDest.round();
+        _remainingDurationSeconds = (distToDest / speed).round();
+      });
+      return;
+    }
+
+    final currentStep = _routeInfo.steps[_currentStepIndex];
 
     // Distance to current step's end
     final distToStepEnd = Geolocator.distanceBetween(
@@ -296,11 +348,11 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
     });
 
     // Advance to next step if user is close enough (<= 25 meters)
-    if (distToStepEnd <= 25.0 && _currentStepIndex < widget.routeInfo.steps.length - 1) {
+    if (distToStepEnd <= 25.0 && _currentStepIndex < _routeInfo.steps.length - 1) {
       setState(() {
         _currentStepIndex++;
       });
-      final nextStep = widget.routeInfo.steps[_currentStepIndex];
+      final nextStep = _routeInfo.steps[_currentStepIndex];
       _speakStep(nextStep);
     } else if (distToStepEnd <= 100.0 && distToStepEnd >= 70.0) {
       // Prompt upcoming turn when 100m away
@@ -309,8 +361,8 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
 
     // Recalculate remaining distance along remaining steps
     int remainingDist = distToStepEnd.round();
-    for (int i = _currentStepIndex + 1; i < widget.routeInfo.steps.length; i++) {
-      remainingDist += widget.routeInfo.steps[i].distanceMeters;
+    for (int i = _currentStepIndex + 1; i < _routeInfo.steps.length; i++) {
+      remainingDist += _routeInfo.steps[i].distanceMeters;
     }
 
     // Estimate remaining duration based on average driving speed
@@ -353,7 +405,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
     setState(() {
       _isFollowingUser = false;
     });
-    final points = widget.routeInfo.polylinePoints;
+    final points = _routeInfo.polylinePoints;
     if (points.isEmpty) return;
 
     double minLat = points.first.latitude;
@@ -473,7 +525,7 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.brandPrimary.withOpacity(0.3),
+                      color: AppColors.brandPrimary.withValues(alpha: 0.3),
                       blurRadius: 16,
                       offset: const Offset(0, 4),
                     ),
@@ -551,9 +603,9 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
 
   @override
   Widget build(BuildContext context) {
-    final currentStep = widget.routeInfo.steps.isNotEmpty &&
-            _currentStepIndex < widget.routeInfo.steps.length
-        ? widget.routeInfo.steps[_currentStepIndex]
+    final currentStep = _routeInfo.steps.isNotEmpty &&
+            _currentStepIndex < _routeInfo.steps.length
+        ? _routeInfo.steps[_currentStepIndex]
         : null;
 
     return Scaffold(
@@ -616,10 +668,10 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: AppColors.brandContrast.withOpacity(0.12),
+                        color: AppColors.brandContrast.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: AppColors.success.withOpacity(0.5),
+                          color: AppColors.success.withValues(alpha: 0.5),
                           width: 1.5,
                         ),
                       ),
@@ -642,7 +694,9 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                           Text(
                             currentStep != null
                                 ? _formatDistance(_distanceToNextStepMeters.round())
-                                : 'Calculating...',
+                                : (_remainingDistanceMeters > 0
+                                    ? _formatDistance(_remainingDistanceMeters)
+                                    : 'On Route'),
                             style: const TextStyle(
                               fontFamily: 'HelveticaNeue',
                               fontSize: 22,
@@ -653,7 +707,8 @@ class _ActiveNavigationScreenState extends State<ActiveNavigationScreen>
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            currentStep?.instruction ?? 'Proceed to the highlighted route',
+                            currentStep?.instruction ??
+                                'Head towards ${widget.destination.name}',
                             style: const TextStyle(
                               fontFamily: 'HelveticaNeue',
                               fontSize: 14,

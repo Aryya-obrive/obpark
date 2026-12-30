@@ -123,7 +123,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                                           width: 52,
                                           height: 52,
                                           decoration:
-                                              AppColors.claymorphicDecoration(
+                                              AppColors.flatIconBadgeDecoration(
                                                   borderRadius: 10),
                                           child: const Icon(
                                             Icons.directions_car_rounded,
@@ -288,7 +288,7 @@ class _VehicleDetailsScreenState extends ConsumerState<VehicleDetailsScreen> {
                                         width: 42,
                                         height: 42,
                                         decoration:
-                                            AppColors.claymorphicDecoration(
+                                            AppColors.flatIconBadgeDecoration(
                                                 borderRadius: 10),
                                         child: Icon(
                                           Icons.receipt_long_outlined,

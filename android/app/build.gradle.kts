@@ -82,6 +82,12 @@ android {
             // The configuration guard above prevents an unsigned/debug-signed
             // artifact from being mistaken for a production release.
             signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }

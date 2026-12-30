@@ -147,7 +147,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9F7),
+      backgroundColor: AppColors.background,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _handleTapToSkip,
@@ -178,8 +178,8 @@ class _SplashScreenState extends State<SplashScreen>
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                                Color(0xFFF7F9F7),
-                                Color(0xFFEAF2EF),
+                                AppColors.background,
+                                Color(0xFFECF2E7),
                                 AppColors.brandPrimary,
                               ],
                               stops: [0.0, 0.58, 1.0],

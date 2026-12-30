@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
+import 'package:ob_park/widgets/vehicle_picker_menu.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/services/customer_garage_service.dart';
 import '../../providers/vehicle_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/plate_scanner_sheet.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 
 class AddVehicleScreen extends ConsumerStatefulWidget {
@@ -18,6 +19,9 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
   final TextEditingController _brandController = TextEditingController();
   final TextEditingController _carController = TextEditingController();
   final TextEditingController _plateController = TextEditingController();
+  final GlobalKey _brandFieldKey = GlobalKey();
+  final GlobalKey _carFieldKey = GlobalKey();
+  final GlobalKey _plateFieldKey = GlobalKey();
   final CustomerGarageService _garageService = CustomerGarageService();
   bool _saving = false;
   bool _loadingGarage = true;
@@ -110,6 +114,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
               onPressed: savingEdit
                   ? null
                   : () async {
+                      final messenger = ScaffoldMessenger.of(context);
                       setDialogState(() => savingEdit = true);
                       try {
                         await _garageService.updateVehicle(
@@ -123,7 +128,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                       } catch (e) {
                         if (!ctx.mounted) return;
                         setDialogState(() => savingEdit = false);
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        messenger.showSnackBar(
                           SnackBar(content: Text(e.toString())),
                         );
                       }
@@ -189,11 +194,26 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildInputField('Select Brand', _brandController, hint: 'e.g. Toyota'),
+                    _buildInputField(
+                      'Select Brand',
+                      _brandController,
+                      hint: 'e.g. Toyota',
+                      fieldKey: _brandFieldKey,
+                    ),
                     const SizedBox(height: 24),
-                    _buildInputField('Select Car', _carController, hint: 'e.g. Fortuner'),
+                    _buildInputField(
+                      'Select Car',
+                      _carController,
+                      hint: 'e.g. Fortuner',
+                      fieldKey: _carFieldKey,
+                    ),
                     const SizedBox(height: 24),
-                    _buildInputField('Car Number Plate', _plateController, hint: 'e.g. KA58LK2368'),
+                    _buildInputField(
+                      'Car Number Plate',
+                      _plateController,
+                      hint: 'e.g. KA58LK2368',
+                      fieldKey: _plateFieldKey,
+                    ),
                     const SizedBox(height: 28),
                     const Text(
                       'Saved Garage Vehicles',
@@ -409,90 +429,36 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
     }
   }
 
-  void _showSelectionBottomSheet(String title, List<String> items, TextEditingController controller, {bool isBrand = false}) {
-    showLiquidGlassBottomSheet(
+  void _showSelectionMenu(
+    GlobalKey anchorKey,
+    String title,
+    List<String> items,
+    TextEditingController controller, {
+    bool isBrand = false,
+  }) {
+    showVehicleOptionPicker(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) {
-        return Container(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.65,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: const Icon(Icons.close, size: 20, color: Colors.grey),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: ListView.separated(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  itemCount: items.length,
-                  separatorBuilder: (_, __) => Divider(height: 1, color: Colors.grey.shade100),
-                  itemBuilder: (context, index) {
-                    final item = items[index];
-                    final isSelected = controller.text == item;
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 2),
-                      title: Text(
-                        item,
-                        style: TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 14,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                          color: isSelected ? AppColors.success : AppColors.textPrimary,
-                        ),
-                      ),
-                      trailing: isSelected
-                          ? const Icon(Icons.check_circle, color: AppColors.success, size: 20)
-                          : null,
-                      onTap: () {
-                        setState(() {
-                          controller.text = item;
-                          if (isBrand) {
-                            // Reset selected car if brand changed
-                            _carController.clear();
-                          }
-                        });
-                        Navigator.pop(context);
-                      },
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        );
+      anchorKey: anchorKey,
+      title: title,
+      items: items,
+      currentValue: controller.text,
+      onSelected: (item) {
+        setState(() {
+          controller.text = item;
+          if (isBrand) {
+            _carController.clear();
+          }
+        });
       },
     );
   }
 
-  Widget _buildInputField(String label, TextEditingController controller, {String? hint}) {
+  Widget _buildInputField(
+    String label,
+    TextEditingController controller, {
+    String? hint,
+    GlobalKey? fieldKey,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -507,6 +473,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
         ),
         const SizedBox(height: 10),
         Container(
+          key: fieldKey,
           decoration: AppColors.claymorphicDecoration(borderRadius: 18),
           child: TextField(
             controller: controller,
@@ -530,16 +497,39 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
               disabledBorder: InputBorder.none,
               filled: false,
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              suffixIcon: label != 'Car Number Plate' ? const Icon(
-                Icons.keyboard_arrow_down,
-                size: 20,
-                color: AppColors.brandContrast,
-              ) : null,
+              suffixIcon: label != 'Car Number Plate'
+                  ? const Icon(
+                      Icons.keyboard_arrow_down,
+                      size: 20,
+                      color: AppColors.brandContrast,
+                    )
+                  : IconButton(
+                      tooltip: 'Scan Number Plate',
+                      onPressed: () async {
+                        final scanned = await scanVehiclePlate(
+                          context,
+                          anchorKey: _plateFieldKey,
+                        );
+                        if (scanned != null &&
+                            scanned.isNotEmpty &&
+                            mounted) {
+                          setState(() {
+                            _plateController.text = scanned;
+                          });
+                        }
+                      },
+                      icon: const Icon(
+                        Icons.qr_code_scanner_rounded,
+                        size: 22,
+                        color: AppColors.brandContrast,
+                      ),
+                    ),
             ),
             readOnly: label != 'Car Number Plate', // Make brand/car dropdown-like behavior
             onTap: () {
               if (label == 'Select Brand') {
-                _showSelectionBottomSheet(
+                _showSelectionMenu(
+                  _brandFieldKey,
                   'Select Brand',
                   _brandCarModels.keys.toList(),
                   controller,
@@ -553,14 +543,15 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                     SnackBar(
                       content: const Row(
                         children: [
-                          Icon(Icons.info_outline, color: Colors.white, size: 20),
+                          Icon(Icons.info_outline, color: AppColors.brandContrast, size: 20),
                           SizedBox(width: 10),
                           Text(
                             'Please select a brand first',
                             style: TextStyle(
                               fontFamily: 'HelveticaNeue',
                               fontSize: 13,
-                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.brandContrast,
                             ),
                           ),
                         ],
@@ -573,7 +564,12 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                   );
                 } else {
                   final models = _brandCarModels[selectedBrand] ?? [];
-                  _showSelectionBottomSheet('Select Model ($selectedBrand)', models, controller);
+                  _showSelectionMenu(
+                    _carFieldKey,
+                    'Select Model ($selectedBrand)',
+                    models,
+                    controller,
+                  );
                 }
               }
             },

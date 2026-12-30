@@ -245,7 +245,7 @@ class _FilteredEvStationsScreenState extends State<FilteredEvStationsScreen> {
                                       width: 46,
                                       height: 46,
                                       decoration:
-                                          AppColors.claymorphicDecoration(
+                                          AppColors.flatIconBadgeDecoration(
                                               borderRadius: 10),
                                       child: const Icon(
                                         Icons.ev_station_rounded,

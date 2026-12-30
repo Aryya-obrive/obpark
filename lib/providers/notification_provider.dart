@@ -175,6 +175,11 @@ class NotificationNotifier extends Notifier<List<NotificationModel>> {
     state = [];
     await NotificationStorage.saveAll([]);
   }
+
+  /// Clears in-memory notifications on logout without blocking on storage.
+  void resetOnLogout() {
+    state = [];
+  }
 }
 
 final notificationProvider = NotifierProvider<NotificationNotifier, List<NotificationModel>>(() {

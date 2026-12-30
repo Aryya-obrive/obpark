@@ -129,7 +129,7 @@ class _InsurancePolicyTypeScreenState extends State<InsurancePolicyTypeScreen> {
                               Container(
                                 width: 44,
                                 height: 44,
-                                decoration: AppColors.claymorphicDecoration(
+                                decoration: AppColors.flatIconBadgeDecoration(
                                     borderRadius: 10),
                                 child: Icon(p.icon,
                                     color: AppColors.brandContrast, size: 22),

@@ -534,15 +534,23 @@ class GoogleMapsService {
     bool includeSteps = false,
   }) async {
     // 1. Try obpark-maps OSRM engine first ($0 Google billing) unless turn-by-turn steps are needed
+    RouteInfo? osrmFallback;
     if (!includeSteps) {
       final osrmRoute = await _getOsrmRoute(
         origin: origin,
         destination: destination,
       );
-      if (osrmRoute != null) return osrmRoute;
+      if (osrmRoute != null) {
+        if (osrmRoute.polylinePoints.length > 2 ||
+            osrmRoute.distanceMeters <= 120 ||
+            apiKey.trim().isEmpty) {
+          return osrmRoute;
+        }
+        osrmFallback = osrmRoute;
+      }
     }
 
-    if (apiKey.trim().isEmpty) return null;
+    if (apiKey.trim().isEmpty) return osrmFallback;
 
     // 2. Fallback / turn-by-turn steps via Google Routes API v2
     try {
@@ -723,7 +731,7 @@ class GoogleMapsService {
       debugPrint('Directions API error: $e');
     }
 
-    return null;
+    return osrmFallback;
   }
 
   // ─── Geocoding API - Reverse Geocode LatLng → Address ───────────────────

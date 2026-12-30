@@ -131,7 +131,7 @@ class _SavedAddressScreenState extends ConsumerState<SavedAddressScreen> {
               )!;
               final gradBottom = Color.lerp(
                 AppColors.brandPrimary,
-                const Color(0xFFF2F5F3).withValues(alpha: 0.36),
+                const Color(0xFFF4F7F0).withValues(alpha: 0.36),
                 easeT,
               )!;
               final borderColor = Color.lerp(

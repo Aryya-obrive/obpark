@@ -67,6 +67,12 @@ void main() {
         SharedPreferences.setMockInitialValues({
           'isLoggedIn': true,
           'userId': 'user-1',
+          'cached_profile': '{"id":"user-1"}',
+          'obpark_active_driver_trip_v1': '{"bookingId":"b1"}',
+          'obpark_notifications_history_v1': '[{"id":"n1"}]',
+          'saved_store_location': '{"city":"Bengaluru"}',
+          'saved_store_addresses_list': '[{"city":"Bengaluru"}]',
+          'obpark_store_wishlist': '[{"productId":"p1"}]',
         });
         FlutterSecureStorage.setMockInitialValues({
           'accessToken': 'stale-access',
@@ -87,6 +93,12 @@ void main() {
         final prefs = await SharedPreferences.getInstance();
         expect(prefs.getBool('isLoggedIn'), isNull);
         expect(prefs.getString('userId'), isNull);
+        expect(prefs.getString('cached_profile'), isNull);
+        expect(prefs.getString('obpark_active_driver_trip_v1'), isNull);
+        expect(prefs.getString('obpark_notifications_history_v1'), isNull);
+        expect(prefs.getString('saved_store_location'), isNull);
+        expect(prefs.getString('saved_store_addresses_list'), isNull);
+        expect(prefs.getString('obpark_store_wishlist'), isNull);
         expect(await apiClient.getAccessToken(), isNull);
         expect(await apiClient.getRefreshToken(), isNull);
       }

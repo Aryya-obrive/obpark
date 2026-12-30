@@ -252,7 +252,7 @@ class _NavigationScreenState extends State<NavigationScreen>
         position: _userLatLng,
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure),
         infoWindow: const InfoWindow(title: 'You are here'),
-        zIndex: 2,
+        zIndexInt: 2,
       ),
     };
 
@@ -263,7 +263,7 @@ class _NavigationScreenState extends State<NavigationScreen>
         icon: BitmapDescriptor.defaultMarkerWithHue(cat.markerHue),
         infoWindow: InfoWindow(title: place.name, snippet: place.address),
         onTap: () => _selectPlace(place),
-        zIndex: 1,
+        zIndexInt: 1,
       ));
     }
 
@@ -469,7 +469,7 @@ class _NavigationScreenState extends State<NavigationScreen>
         position: _userLatLng,
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure),
         infoWindow: const InfoWindow(title: 'You are here'),
-        zIndex: 2,
+        zIndexInt: 2,
       ),
     };
 
@@ -480,7 +480,7 @@ class _NavigationScreenState extends State<NavigationScreen>
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
         infoWindow: InfoWindow(title: p.name, snippet: p.address),
         onTap: () => _selectPlace(p),
-        zIndex: 1,
+        zIndexInt: 1,
       ));
     }
 
@@ -550,7 +550,7 @@ class _NavigationScreenState extends State<NavigationScreen>
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
         infoWindow: InfoWindow(title: 'Pinned Location', snippet: address),
         onTap: () => _selectPlace(place),
-        zIndex: 1,
+        zIndexInt: 1,
       ));
     });
 

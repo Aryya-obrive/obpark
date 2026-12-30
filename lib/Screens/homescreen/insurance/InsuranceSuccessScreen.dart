@@ -40,7 +40,7 @@ class InsuranceSuccessScreen extends StatelessWidget {
                     Container(
                       width: 80,
                       height: 80,
-                      decoration: AppColors.claymorphicDecoration(isCircle: true),
+                      decoration: AppColors.flatIconBadgeDecoration(isCircle: true),
                       child: const Icon(
                         Icons.verified_rounded,
                         color: AppColors.success,

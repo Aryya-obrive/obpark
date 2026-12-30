@@ -229,12 +229,17 @@ class _BookDriverSelectDateTimeScreenState
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 4),
 
                     // Date Carousel
                     SizedBox(
-                      height: 86,
+                      height: 112,
                       child: ListView.separated(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 2,
+                        ),
+                        clipBehavior: Clip.none,
                         scrollDirection: Axis.horizontal,
                         itemCount: _dates.length,
                         separatorBuilder: (context, index) => const SizedBox(width: 10),
@@ -293,7 +298,7 @@ class _BookDriverSelectDateTimeScreenState
                       ),
                     ),
 
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 18),
 
                     // 2. Time Section Header
                     const Text(

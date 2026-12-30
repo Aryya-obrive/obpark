@@ -101,7 +101,7 @@ class _InsuranceAddOnsScreenState extends State<InsuranceAddOnsScreen> {
                           Container(
                             width: 42,
                             height: 42,
-                            decoration: AppColors.claymorphicDecoration(
+                            decoration: AppColors.flatIconBadgeDecoration(
                                 borderRadius: 10),
                             child: const Icon(
                               Icons.add_moderator_outlined,

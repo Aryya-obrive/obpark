@@ -96,7 +96,7 @@ class EvStartChargingScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration:
-                            AppColors.claymorphicDecoration(borderRadius: 10),
+                            AppColors.flatIconBadgeDecoration(borderRadius: 10),
                         child: const Row(
                           children: [
                             Icon(

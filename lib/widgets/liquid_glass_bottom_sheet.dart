@@ -294,6 +294,8 @@ Future<T?> showAnchoredGlassMenu<T>({
   double maxHeight = 420.0,
   double minWidth = 220.0,
   double horizontalInset = 16.0,
+  bool useBlur = true,
+  BoxDecoration? surfaceDecoration,
 }) {
   final screenSize = MediaQuery.of(context).size;
   final mqPadding = MediaQuery.of(context).padding;
@@ -380,18 +382,30 @@ Future<T?> showAnchoredGlassMenu<T>({
                         type: MaterialType.transparency,
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(14),
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                            child: Container(
-                              decoration: AppColors.liquidGlassDecoration(
-                                borderRadius: 14,
-                              ),
-                              child: Opacity(
-                                opacity: contentOpacity,
-                                child: child,
-                              ),
-                            ),
-                          ),
+                          child: useBlur
+                              ? BackdropFilter(
+                                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                                  child: Container(
+                                    decoration: surfaceDecoration ??
+                                        AppColors.liquidGlassDecoration(
+                                          borderRadius: 14,
+                                        ),
+                                    child: Opacity(
+                                      opacity: contentOpacity,
+                                      child: child,
+                                    ),
+                                  ),
+                                )
+                              : Container(
+                                  decoration: surfaceDecoration ??
+                                      AppColors.claymorphicDecoration(
+                                        borderRadius: 14,
+                                      ),
+                                  child: Opacity(
+                                    opacity: contentOpacity,
+                                    child: child,
+                                  ),
+                                ),
                         ),
                       ),
                     ),

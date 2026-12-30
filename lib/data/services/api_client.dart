@@ -38,8 +38,19 @@ class ApiClient {
 
   Future<void> clearSession() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('isLoggedIn');
-    await prefs.remove('userId');
+    for (final key in const [
+      'isLoggedIn',
+      'userId',
+      'cached_profile',
+      'cached_profile_photo_path',
+      'obpark_active_driver_trip_v1',
+      'obpark_notifications_history_v1',
+      'saved_store_location',
+      'saved_store_addresses_list',
+      'obpark_store_wishlist',
+    ]) {
+      await prefs.remove(key);
+    }
     await Future.wait([
       _secureStorage.delete(key: 'accessToken'),
       _secureStorage.delete(key: 'refreshToken'),

@@ -208,7 +208,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
 
     if (mounted) setState(() => _isListening = true);
     await _speech.listen(
-      listenMode: stt.ListenMode.search,
+      listenOptions: stt.SpeechListenOptions(listenMode: stt.ListenMode.search),
       onResult: (result) {
         if (!mounted) return;
         final words = result.recognizedWords;
@@ -1186,7 +1186,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                               switchOutCurve: Curves.easeInCubic,
                               transitionBuilder: (child, animation) => SizeTransition(
                                 sizeFactor: animation,
-                                axisAlignment: -1.0,
+                                alignment: Alignment.topCenter,
                                 child: FadeTransition(
                                   opacity: animation,
                                   child: child,
@@ -1325,13 +1325,49 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                           child: PageView.builder(
                             itemCount: 4,
                             itemBuilder: (context, index) {
+                              const spots = [
+                                (
+                                  image:
+                                      'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&q=80&w=600',
+                                  name: 'Phoenix Marketcity',
+                                  eta: '3 Mins',
+                                  rate: '60 /hr',
+                                ),
+                                (
+                                  image:
+                                      'https://images.unsplash.com/photo-1573348722427-f1d6819fdf98?auto=format&fit=crop&q=80&w=600',
+                                  name: 'Nexus Mall Koramangala',
+                                  eta: '5 Mins',
+                                  rate: '50 /hr',
+                                ),
+                                (
+                                  image:
+                                      'https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&q=80&w=600',
+                                  name: 'UB City Mall',
+                                  eta: '7 Mins',
+                                  rate: '120 /hr',
+                                ),
+                                (
+                                  image:
+                                      'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&q=80&w=600',
+                                  name: 'Orion Mall (Brigade Gateway)',
+                                  eta: '4 Mins',
+                                  rate: '70 /hr',
+                                ),
+                              ];
+                              final spot = spots[index];
                               return Stack(
                                 fit: StackFit.expand,
                                 children: [
-                                  Image.asset(
-                                    'assets/images/obparklocation.jpg',
+                                  Image.network(
+                                    spot.image,
                                     fit: BoxFit.cover,
                                     cacheWidth: 960,
+                                    errorBuilder: (_, __, ___) => Image.asset(
+                                      'assets/images/obparklocation.jpg',
+                                      fit: BoxFit.cover,
+                                      cacheWidth: 960,
+                                    ),
                                   ),
                                   Container(
                                     decoration: BoxDecoration(
@@ -1398,11 +1434,11 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                                 children: [
                                                   const Icon(Icons.location_on_outlined, color: Colors.white, size: 16),
                                                   const SizedBox(width: 4),
-                                                  const Flexible(
+                                                  Flexible(
                                                     child: Text(
-                                                      'The Vehicle Park',
+                                                      spot.name,
                                                       overflow: TextOverflow.ellipsis,
-                                                      style: TextStyle(
+                                                      style: const TextStyle(
                                                         fontFamily: 'HelveticaNeue',
                                                         fontSize: 14,
                                                         fontWeight: FontWeight.w500,
@@ -1420,9 +1456,9 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                                     ),
                                                   ),
                                                   const SizedBox(width: 8),
-                                                  const Text(
-                                                    '1.0 kms far',
-                                                    style: TextStyle(
+                                                  Text(
+                                                    spot.eta,
+                                                    style: const TextStyle(
                                                       fontFamily: 'HelveticaNeue',
                                                       fontSize: 12,
                                                       fontWeight: FontWeight.w400,
@@ -1432,14 +1468,14 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                                 ],
                                               ),
                                               const SizedBox(height: 8),
-                                              const Row(
+                                              Row(
                                                 children: [
-                                                  SizedBox(width: 4),
-                                                  Icon(Icons.currency_rupee, size: 14, color: Colors.white),
-                                                  SizedBox(width: 4),
+                                                  const SizedBox(width: 4),
+                                                  const Icon(Icons.currency_rupee, size: 14, color: Colors.white),
+                                                  const SizedBox(width: 4),
                                                   Text(
-                                                    '200 /hr',
-                                                    style: TextStyle(
+                                                    spot.rate,
+                                                    style: const TextStyle(
                                                       fontFamily: 'HelveticaNeue',
                                                       fontSize: 14,
                                                       fontWeight: FontWeight.w400,
@@ -1454,30 +1490,11 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                                         const SizedBox(width: 8),
                                         GestureDetector(
                                           onTap: () {
-                                            ScaffoldMessenger.of(context).clearSnackBars();
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              SnackBar(
-                                                content: const Row(
-                                                  children: [
-                                                    Icon(Icons.info_outline, color: Colors.white, size: 20),
-                                                    SizedBox(width: 10),
-                                                    Text(
-                                                      'Coming Soon!',
-                                                      style: TextStyle(
-                                                        fontFamily: 'HelveticaNeue',
-                                                        fontSize: 13,
-                                                        fontWeight: FontWeight.w600,
-                                                        color: Colors.white,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                backgroundColor: AppColors.darkBackground,
-                                                behavior: SnackBarBehavior.floating,
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(12),
-                                                ),
-                                                duration: const Duration(seconds: 2),
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                    const NearbyParkingScreen(),
                                               ),
                                             );
                                           },
@@ -2087,7 +2104,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF2F6F3),
+                          color: AppColors.background,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Image.asset(

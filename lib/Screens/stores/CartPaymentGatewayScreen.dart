@@ -225,14 +225,24 @@ class _CartPaymentGatewayScreenState
   }
 
   void _handlePaymentSuccess(PaymentSuccessResponse response) async {
-    setState(() => _isProcessing = true);
+    setState(() {
+      _isProcessing = true;
+      _errorMessage = null;
+    });
     final repo = ref.read(storeRepositoryProvider);
-    final finalOrderId = response.orderId ??
-        _orderResponse?.orderId ??
-        'order_${DateTime.now().millisecondsSinceEpoch}';
-    final paymentId =
-        response.paymentId ?? 'pay_${DateTime.now().millisecondsSinceEpoch}';
-    final signature = response.signature ?? '';
+    final finalOrderId = (response.orderId ?? _orderResponse?.orderId ?? '').trim();
+    final paymentId = (response.paymentId ?? '').trim();
+    final signature = (response.signature ?? '').trim();
+
+    if (finalOrderId.isEmpty || paymentId.isEmpty) {
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _errorMessage =
+            'Payment verification failed: missing order or payment confirmation from gateway.';
+      });
+      return;
+    }
 
     try {
       await repo.verifyPayment(
@@ -243,7 +253,20 @@ class _CartPaymentGatewayScreenState
         ),
       );
     } catch (e) {
-      debugPrint('Backend payment verification log: $e');
+      debugPrint('Backend payment verification failed: $e');
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _errorMessage = 'Payment verification failed: $e';
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Payment verification failed: $e'),
+          backgroundColor: AppColors.error,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+      return;
     }
 
     if (!mounted) return;

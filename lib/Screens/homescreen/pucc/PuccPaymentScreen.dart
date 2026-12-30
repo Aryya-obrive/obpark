@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/widgets/pressable.dart';
 import 'package:ob_park/widgets/utility_section_chrome.dart';
@@ -127,7 +127,7 @@ class _PuccPaymentScreenState extends State<PuccPaymentScreen> {
                               Container(
                                 width: 40,
                                 height: 40,
-                                decoration: AppColors.claymorphicDecoration(
+                                decoration: AppColors.flatIconBadgeDecoration(
                                     borderRadius: 10),
                                 child: Icon(m.icon,
                                     color: AppColors.brandContrast, size: 20),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../providers/cart_provider.dart';
-import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/pressable.dart';
+import '../../providers/cart_provider.dart';
 
 class CouponScreen extends ConsumerStatefulWidget {
   const CouponScreen({super.key});
@@ -21,12 +22,14 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
   }
 
   void _applyCouponCode(String code) {
-    if (code.trim().isEmpty) return;
-    ref.read(cartProvider.notifier).applyCoupon(code.trim().toUpperCase());
+    final normalized = code.trim().toUpperCase();
+    if (normalized.isEmpty) return;
+    ref.read(cartProvider.notifier).applyCoupon(normalized);
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Coupon "${code.trim().toUpperCase()}" applied!'),
+        backgroundColor: AppColors.darkBackground,
+        content: Text('Coupon "$normalized" applied!'),
         duration: const Duration(seconds: 1),
       ),
     );
@@ -34,6 +37,8 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final appliedCoupon = ref.watch(cartProvider).appliedCoupon?.toUpperCase();
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -44,156 +49,224 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
           'Apply Coupon',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
           ),
         ),
         centerTitle: true,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Search Bar for coupons
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: TextField(
-                controller: _couponInputController,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  hintText: 'Enter coupon code',
-                  hintStyle: const TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  disabledBorder: InputBorder.none,
-                  filled: false,
-                  suffixIcon: TextButton(
-                    onPressed: () => _applyCouponCode(_couponInputController.text),
-                    child: const Text(
-                      'APPLY',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.textPrimary,
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Coupon Code Entry Bar (#EAF2EF Form Card)
+              Container(
+                height: 50,
+                padding: const EdgeInsets.only(left: 14, right: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.formCard,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFD5E1DC)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.confirmation_number_outlined,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: _couponInputController,
+                        textCapitalization: TextCapitalization.characters,
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                          color: AppColors.textPrimary,
+                        ),
+                        decoration: const InputDecoration(
+                          hintText: 'Enter coupon code',
+                          hintStyle: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 0,
+                            color: AppColors.textSecondary,
+                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          filled: false,
+                          isCollapsed: true,
+                        ),
+                        onSubmitted: _applyCouponCode,
                       ),
                     ),
-                  ),
-                ),
-                onSubmitted: _applyCouponCode,
-              ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Available Coupons',
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            _buildCouponCard(
-              code: 'FREEDELIVERY',
-              description: 'Get your delivery and handling fees waived off on your order.',
-              discountText: 'Save ₹35',
-            ),
-            const SizedBox(height: 12),
-            _buildCouponCard(
-              code: 'SAVE100',
-              description: 'Flat ₹100 discount on cart value.',
-              discountText: 'Save ₹100',
-            ),
-            const SizedBox(height: 12),
-            _buildCouponCard(
-              code: 'WELCOME50',
-              description: 'Flat ₹50 off on your first store order.',
-              discountText: 'Save ₹50',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCouponCard({required String code, required String description, required String discountText}) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.secondarySurface,
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Text(
-                  code,
-                  style: const TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.textPrimary,
-                  ),
+                    Pressable(
+                      onTap: () => _applyCouponCode(_couponInputController.text),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 9,
+                        ),
+                        decoration: AppColors.skeuomorphicCtaDecoration(
+                          borderRadius: 8,
+                        ),
+                        child: const Text(
+                          'APPLY',
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.4,
+                            color: AppColors.brandContrast,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              GestureDetector(
-                onTap: () => _applyCouponCode(code),
-                child: const Text(
-                  'APPLY',
+              const SizedBox(height: 24),
+              if (appliedCoupon != null && appliedCoupon.isNotEmpty) ...[
+                const Text(
+                  'APPLIED COUPON',
                   style: TextStyle(
                     fontFamily: 'HelveticaNeue',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.error,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.7,
+                    color: AppColors.textSecondary,
                   ),
                 ),
-              ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 12)
+                      .copyWith(
+                    border:
+                        Border.all(color: AppColors.brandPrimary, width: 1.5),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.formCard,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFD5E1DC)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.local_offer_outlined,
+                              size: 14,
+                              color: AppColors.brandContrast,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              appliedCoupon,
+                              style: const TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.5,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      Pressable(
+                        onTap: () {
+                          ref.read(cartProvider.notifier).removeCoupon();
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.error.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            'REMOVE',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.error,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ] else ...[
+                const Text(
+                  'AVAILABLE COUPONS',
+                  style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.7,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(22),
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 12),
+                  child: const Column(
+                    children: [
+                      Icon(
+                        Icons.local_offer_outlined,
+                        size: 32,
+                        color: AppColors.textSecondary,
+                      ),
+                      SizedBox(height: 10),
+                      Text(
+                        'No coupons listed right now',
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Enter a promo code above to apply it at checkout.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            discountText,
-            style: const TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 12,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF2E7D32),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            description,
-            style: const TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 10,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

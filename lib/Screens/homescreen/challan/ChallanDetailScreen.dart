@@ -173,7 +173,7 @@ class _ChallanDetailScreenState extends ConsumerState<ChallanDetailScreen> {
                         width: 44,
                         height: 44,
                         decoration:
-                            AppColors.claymorphicDecoration(borderRadius: 10),
+                            AppColors.flatIconBadgeDecoration(borderRadius: 10),
                         child: Icon(
                           hasUnpaid
                               ? Icons.warning_amber_rounded

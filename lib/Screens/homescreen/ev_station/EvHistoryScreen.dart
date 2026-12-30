@@ -110,7 +110,7 @@ class _EvHistoryScreenState extends ConsumerState<EvHistoryScreen> {
                                 Container(
                                   width: 44,
                                   height: 44,
-                                  decoration: AppColors.claymorphicDecoration(
+                                  decoration: AppColors.flatIconBadgeDecoration(
                                       borderRadius: 10),
                                   child: const Icon(
                                     Icons.ev_station_rounded,

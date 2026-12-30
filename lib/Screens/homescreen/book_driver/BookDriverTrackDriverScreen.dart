@@ -622,9 +622,11 @@ class _BookDriverTrackDriverScreenState
   void _shareTrip() {
     final codePart =
         _bookingCode != null ? 'Booking $_bookingCode • ' : '';
-    Share.share(
-      '${codePart}Track my OBPARK driver trip with $_displayDriverName. '
-      'ETA $_etaText. Pickup: ${widget.pickupLocation}, Drop-off: ${widget.dropoffLocation}',
+    SharePlus.instance.share(
+      ShareParams(
+        text: '${codePart}Track my OBPARK driver trip with $_displayDriverName. '
+            'ETA $_etaText. Pickup: ${widget.pickupLocation}, Drop-off: ${widget.dropoffLocation}',
+      ),
     );
   }
 

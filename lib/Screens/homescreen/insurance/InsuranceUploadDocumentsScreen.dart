@@ -192,7 +192,7 @@ class _InsuranceUploadDocumentsScreenState
             Container(
               width: 44,
               height: 44,
-              decoration: AppColors.claymorphicDecoration(borderRadius: 10),
+              decoration: AppColors.flatIconBadgeDecoration(borderRadius: 10),
               child: Icon(icon, color: AppColors.brandContrast, size: 22),
             ),
             const SizedBox(width: 12),

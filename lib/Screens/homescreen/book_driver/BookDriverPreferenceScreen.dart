@@ -245,7 +245,7 @@ class _BookDriverPreferenceScreenState
                   end: Alignment.bottomRight,
                   colors: [
                     AppColors.brandPrimary.withValues(alpha: 0.22),
-                    const Color(0xFFF3F6F4),
+                    AppColors.background,
                   ],
                 ),
               )

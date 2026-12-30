@@ -30,43 +30,47 @@ class _EvStationDetailsScreenState extends State<EvStationDetailsScreen> {
 
     final station = widget.station;
     try {
-      LatLng origin = LatLng(station.latitude, station.longitude);
-      final perm = await Geolocator.checkPermission();
+      var perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) {
+        perm = await Geolocator.requestPermission();
+      }
       if (perm == LocationPermission.whileInUse ||
           perm == LocationPermission.always) {
         final pos = await Geolocator.getCurrentPosition(
-          locationSettings:
-              const LocationSettings(accuracy: LocationAccuracy.high),
-        );
-        origin = LatLng(pos.latitude, pos.longitude);
-      }
-
-      final envKey = dotenv.isInitialized
-          ? (dotenv.maybeGet('MAPS_API_KEY')?.trim() ?? '')
-          : '';
-      final mapsService = GoogleMapsService(
-        envKey.isNotEmpty
-            ? envKey
-            : const String.fromEnvironment('MAPS_API_KEY'),
-      );
-      final route = await mapsService.getRoute(
-        origin: origin,
-        destination: LatLng(station.latitude, station.longitude),
-      );
-      if (!mounted) return;
-      if (route != null) {
-        setState(() => _loadingRoute = false);
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ActiveNavigationScreen(
-              destination: station.toNearbyPlace(),
-              routeInfo: route,
-              startLocation: origin,
-            ),
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            timeLimit: Duration(seconds: 8),
           ),
         );
-        return;
+        final origin = LatLng(pos.latitude, pos.longitude);
+        final envKey = dotenv.isInitialized
+            ? (dotenv.maybeGet('MAPS_API_KEY')?.trim() ?? '')
+            : '';
+        final mapsService = GoogleMapsService(
+          envKey.isNotEmpty
+              ? envKey
+              : const String.fromEnvironment('MAPS_API_KEY'),
+        );
+        final route = await mapsService.getRoute(
+          origin: origin,
+          destination: LatLng(station.latitude, station.longitude),
+          includeSteps: true,
+        );
+        if (!mounted) return;
+        if (route != null && route.polylinePoints.length >= 2) {
+          setState(() => _loadingRoute = false);
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ActiveNavigationScreen(
+                destination: station.toNearbyPlace(),
+                routeInfo: route,
+                startLocation: origin,
+              ),
+            ),
+          );
+          return;
+        }
       }
     } catch (_) {}
 
@@ -109,7 +113,7 @@ class _EvStationDetailsScreenState extends State<EvStationDetailsScreen> {
                               Container(
                                 width: 52,
                                 height: 52,
-                                decoration: AppColors.claymorphicDecoration(
+                                decoration: AppColors.flatIconBadgeDecoration(
                                     borderRadius: 10),
                                 child: const Icon(
                                   Icons.ev_station_rounded,
@@ -272,7 +276,7 @@ class _EvStationDetailsScreenState extends State<EvStationDetailsScreen> {
                               Container(
                                 width: 38,
                                 height: 38,
-                                decoration: AppColors.claymorphicDecoration(
+                                decoration: AppColors.flatIconBadgeDecoration(
                                     borderRadius: 8),
                                 child: const Icon(
                                   Icons.electrical_services_rounded,

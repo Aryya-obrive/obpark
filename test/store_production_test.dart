@@ -25,7 +25,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('StoreCategoryDto B2B filtering', () {
-    test('marks B2B, Smart Parking, and Auto Security as B2B categories', () {
+    test('marks B2B and Smart Parking as B2B categories while keeping Auto Security consumer', () {
       expect(
         StoreCategoryDto(id: '1', name: 'FOR B2B ONLY', slug: 'for-b2b-only')
             .isB2bCategory,
@@ -39,7 +39,7 @@ void main() {
       expect(
         StoreCategoryDto(id: '3', name: 'Auto Security', slug: 'auto-security')
             .isB2bCategory,
-        isTrue,
+        isFalse,
       );
       expect(
         StoreCategoryDto(id: '4', name: 'Car Care', slug: 'car-care')
@@ -144,6 +144,48 @@ void main() {
       });
       expect(gatewayWrapped.orderId, 'order_GW123');
       expect(gatewayWrapped.keyId, 'rzp_test_gw');
+    });
+
+    test('verifyPayment throws on non-2xx or verified:false and succeeds on 200', () async {
+      var mode = 'fail_http';
+      final client = MockClient((req) async {
+        expect(req.url.path, '/payment/verify');
+        if (mode == 'fail_http') {
+          return http.Response(jsonEncode({'message': 'Invalid signature'}), 400);
+        }
+        if (mode == 'fail_flag') {
+          return http.Response(jsonEncode({'verified': false, 'message': 'Signature mismatch'}), 200);
+        }
+        if (mode == 'ok_empty') {
+          return http.Response('', 200);
+        }
+        return http.Response(jsonEncode({'verified': true}), 200);
+      });
+      final repo = StoreRepositoryImpl(apiClient: _StubApiClient(client));
+      final dto = VerifyPaymentDto(
+        razorpayOrderId: 'order_123',
+        razorpayPaymentId: 'pay_123',
+        razorpaySignature: 'sig_123',
+      );
+
+      await expectLater(
+        repo.verifyPayment(dto),
+        throwsA(predicate((e) => e.toString().contains('Invalid signature'))),
+      );
+
+      mode = 'fail_flag';
+      await expectLater(
+        repo.verifyPayment(dto),
+        throwsA(predicate((e) => e.toString().contains('Signature mismatch'))),
+      );
+
+      mode = 'ok_empty';
+      final emptyRes = await repo.verifyPayment(dto);
+      expect(emptyRes?['verified'], isTrue);
+
+      mode = 'ok_json';
+      final okRes = await repo.verifyPayment(dto);
+      expect(okRes?['verified'], isTrue);
     });
 
     test('createPaymentOrder surfaces backend HTTP error instead of returning null', () async {
@@ -281,8 +323,8 @@ void main() {
   });
 
   group('Store category hierarchy & sub-list filtering', () {
-    test('storeConsumerMenuSections matches all 8 categories and sub-lists', () {
-      expect(storeConsumerMenuSections.length, 9);
+    test('storeConsumerMenuSections matches all 9 categories and sub-lists', () {
+      expect(storeConsumerMenuSections.length, 10);
       expect(storeConsumerMenuSections.first.label, 'LATEST PRODUCTS');
       expect(storeConsumerMenuSections.first.isExpandable, isFalse);
 
@@ -298,6 +340,7 @@ void main() {
         'PARTS & TYRES': 13,
         'TRAVEL GEAR': 11,
         'BIKE GEAR': 9,
+        'AUTO SECURITY': 12,
       });
     });
 
@@ -466,6 +509,59 @@ void main() {
         ),
         isTrue,
       );
+
+      // AUTO SECURITY sub-categories across backend categories
+      final gpsSecurity = StoreProductDto.fromJson({
+        'id': 8,
+        'productId': 'ajjas-4g-lite-gps-device',
+        'productName': 'Ajjas 4G Lite GPS / Remote Engine Device',
+        'productCost': 2499,
+        'category': {
+          'id': 'c3',
+          'name': 'Electronics & Smart Gadgets',
+          'slug': 'electronics-and-smart-gadgets',
+        },
+      });
+      final ppfFilm = StoreProductDto.fromJson({
+        'id': 9,
+        'productId': 'ob-ppf-shield',
+        'productName': 'Gloss Paint Protection Film Roll',
+        'productCost': 3999,
+        'category': {
+          'id': 'c2',
+          'name': 'Car Care Detailing',
+          'slug': 'car-care-detailing',
+        },
+      });
+      expect(
+        matchesStoreCategoryAndType(
+          gpsSecurity,
+          categorySlugs: ['auto-security', 'electronics-and-smart-gadgets'],
+          typeSlug: 'gps-security-devices',
+        ),
+        isTrue,
+      );
+      expect(
+        matchesStoreCategoryAndType(
+          ppfFilm,
+          categorySlugs: ['auto-security', 'car-care-detailing'],
+          typeSlug: 'paint-protection-film-ppf',
+        ),
+        isTrue,
+      );
+      expect(
+        matchesStoreCategoryAndType(
+          gpsSecurity,
+          categorySlugs: [
+            'auto-security',
+            'car-accessories',
+            'electronics-and-smart-gadgets',
+            'car-care-detailing',
+          ],
+          typeSlug: 'vehicle-security-protection',
+        ),
+        isTrue,
+      );
     });
 
     test('StoreCategoryDto parses subCategories and StoreProductDto preserves subCategorySlug', () {
@@ -526,6 +622,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('CAR GEAR'), findsOneWidget);
+      expect(find.text('AUTO SECURITY'), findsOneWidget);
       expect(find.text('GUEST GIFTING'), findsOneWidget);
 
       await tester.tap(find.text('CAR GEAR'));

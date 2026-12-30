@@ -171,33 +171,33 @@ class _AddCardScreenState extends State<AddCardScreen> {
             children: [
               _buildCardPreview(),
               const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: RadioListTile<String>(
-                      title: const Text('Credit Card', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14)),
-                      value: 'CREDIT',
-                      groupValue: _cardType,
-                      activeColor: AppColors.brandContrast,
-                      contentPadding: EdgeInsets.zero,
-                      onChanged: (value) {
-                        setState(() => _cardType = value!);
-                      },
+              RadioGroup<String>(
+                groupValue: _cardType,
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _cardType = value);
+                  }
+                },
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: RadioListTile<String>(
+                        title: const Text('Credit Card', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14)),
+                        value: 'CREDIT',
+                        activeColor: AppColors.brandContrast,
+                        contentPadding: EdgeInsets.zero,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: RadioListTile<String>(
-                      title: const Text('Debit Card', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14)),
-                      value: 'DEBIT',
-                      groupValue: _cardType,
-                      activeColor: AppColors.brandContrast,
-                      contentPadding: EdgeInsets.zero,
-                      onChanged: (value) {
-                        setState(() => _cardType = value!);
-                      },
+                    Expanded(
+                      child: RadioListTile<String>(
+                        title: const Text('Debit Card', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14)),
+                        value: 'DEBIT',
+                        activeColor: AppColors.brandContrast,
+                        contentPadding: EdgeInsets.zero,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               _buildLabel('Card Holder Name'),

@@ -66,7 +66,7 @@ class ChallanSuccessScreen extends StatelessWidget {
                     Container(
                       width: 80,
                       height: 80,
-                      decoration: AppColors.claymorphicDecoration(isCircle: true),
+                      decoration: AppColors.flatIconBadgeDecoration(isCircle: true),
                       child: const Icon(
                         Icons.check_circle_rounded,
                         color: AppColors.success,

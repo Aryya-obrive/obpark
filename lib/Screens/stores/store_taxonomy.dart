@@ -59,6 +59,7 @@ const Set<String> coveredBackendCategorySlugs = {
   'ev-products',
   'bike-shop',
   'parts-tyres',
+  'auto-security',
 };
 
 /// Consumer Store category & sub-list hierarchy aligned with the live OBPARK website.
@@ -536,6 +537,77 @@ const List<StoreCategoryMenuSection> storeConsumerMenuSections = [
       ),
     ],
   ),
+  StoreCategoryMenuSection(
+    id: 'auto-security',
+    label: 'AUTO SECURITY',
+    children: [
+      StoreSubCategoryItem(
+        label: 'ALL VEHICLE SECURITY & PROTECTION',
+        categorySlugs: [
+          'auto-security',
+          'car-accessories',
+          'electronics-and-smart-gadgets',
+          'car-care-detailing',
+        ],
+        typeSlug: 'vehicle-security-protection',
+      ),
+      StoreSubCategoryItem(
+        label: 'STEERING WHEEL LOCKS',
+        categorySlugs: ['auto-security', 'car-accessories'],
+        typeSlug: 'steering-wheel-locks',
+      ),
+      StoreSubCategoryItem(
+        label: 'GEAR LOCKS',
+        categorySlugs: ['auto-security', 'car-accessories'],
+        typeSlug: 'gear-locks',
+      ),
+      StoreSubCategoryItem(
+        label: 'WHEEL LOCKS',
+        categorySlugs: ['auto-security', 'car-accessories'],
+        typeSlug: 'wheel-locks',
+      ),
+      StoreSubCategoryItem(
+        label: 'ANTI-THEFT ALARMS',
+        categorySlugs: ['auto-security', 'electronics-and-smart-gadgets'],
+        typeSlug: 'anti-theft-alarms',
+      ),
+      StoreSubCategoryItem(
+        label: 'CENTRAL LOCKING SYSTEMS',
+        categorySlugs: ['auto-security', 'electronics-and-smart-gadgets'],
+        typeSlug: 'central-locking-systems',
+      ),
+      StoreSubCategoryItem(
+        label: 'GPS SECURITY DEVICES',
+        categorySlugs: ['auto-security', 'electronics-and-smart-gadgets'],
+        typeSlug: 'gps-security-devices',
+      ),
+      StoreSubCategoryItem(
+        label: 'IMMOBILISERS',
+        categorySlugs: ['auto-security', 'electronics-and-smart-gadgets'],
+        typeSlug: 'immobilisers',
+      ),
+      StoreSubCategoryItem(
+        label: 'CAR SECURITY CAMERAS',
+        categorySlugs: ['auto-security', 'electronics-and-smart-gadgets'],
+        typeSlug: 'car-security-cameras',
+      ),
+      StoreSubCategoryItem(
+        label: 'PAINT PROTECTION FILM (PPF)',
+        categorySlugs: ['auto-security', 'car-care-detailing'],
+        typeSlug: 'paint-protection-film-ppf',
+      ),
+      StoreSubCategoryItem(
+        label: 'WINDOW FILMS',
+        categorySlugs: ['auto-security', 'car-care-detailing'],
+        typeSlug: 'window-films',
+      ),
+      StoreSubCategoryItem(
+        label: 'CERAMIC PROTECTION KITS',
+        categorySlugs: ['auto-security', 'car-care-detailing'],
+        typeSlug: 'ceramic-protection-kits',
+      ),
+    ],
+  ),
 ];
 
 /// Exact sub-category matching rules ported from the live OBPARK Store.
@@ -648,6 +720,18 @@ const Map<String, Map<String, StoreTypeRule>> storeTypeRulesByCategory = {
     'air-fresheners': StoreTypeRule(
       keywords: ['freshener', 'air freshener', 'camphor'],
     ),
+    'vehicle-security-protection': StoreTypeRule(
+      keywords: ['lock', 'alarm', 'immobiliser', 'immobilizer', 'anti-theft'],
+    ),
+    'steering-wheel-locks': StoreTypeRule(
+      keywords: ['steering lock', 'steering wheel lock'],
+    ),
+    'gear-locks': StoreTypeRule(
+      keywords: ['gear lock'],
+    ),
+    'wheel-locks': StoreTypeRule(
+      keywords: ['wheel lock', 'tyre lock', 'tire lock'],
+    ),
   },
   'car-care-detailing': {
     'car-shampoo-foam-wash': StoreTypeRule(
@@ -682,6 +766,18 @@ const Map<String, Map<String, StoreTypeRule>> storeTypeRulesByCategory = {
     ),
     'pressure-washers': StoreTypeRule(
       keywords: ['pressure washer', 'high pressure'],
+    ),
+    'paint-protection-film-ppf': StoreTypeRule(
+      keywords: ['ppf', 'paint protection film'],
+    ),
+    'window-films': StoreTypeRule(
+      keywords: ['window film', 'tint'],
+    ),
+    'ceramic-protection-kits': StoreTypeRule(
+      keywords: ['ceramic', 'hydrophobic', 'paint protection'],
+    ),
+    'vehicle-security-protection': StoreTypeRule(
+      keywords: ['ppf', 'paint protection', 'window film', 'ceramic', 'hydrophobic'],
     ),
   },
   'electronics-and-smart-gadgets': {
@@ -727,6 +823,37 @@ const Map<String, Map<String, StoreTypeRule>> storeTypeRulesByCategory = {
     ),
     'smart-car-chargers': StoreTypeRule(
       keywords: ['car charger', 'fast charging', 'usb charger'],
+    ),
+    'anti-theft-alarms': StoreTypeRule(
+      keywords: ['alarm', 'anti-theft', 'engine kill', 'remote engine'],
+    ),
+    'central-locking-systems': StoreTypeRule(
+      keywords: ['central locking', 'keyless'],
+    ),
+    'gps-security-devices': StoreTypeRule(
+      keywords: ['gps', 'tracker', 'remote engine'],
+    ),
+    'immobilisers': StoreTypeRule(
+      keywords: ['immobiliser', 'immobilizer', 'engine kill', 'remote engine'],
+    ),
+    'car-security-cameras': StoreTypeRule(
+      keywords: ['dash camera', 'dash cam', 'security camera', 'g-sensor'],
+    ),
+    'vehicle-security-protection': StoreTypeRule(
+      keywords: [
+        'alarm',
+        'anti-theft',
+        'central locking',
+        'gps',
+        'tracker',
+        'immobiliser',
+        'immobilizer',
+        'engine kill',
+        'remote engine',
+        'dash camera',
+        'dash cam',
+        'security camera',
+      ],
     ),
   },
   'emergency-and-safety': {
@@ -918,6 +1045,61 @@ const Map<String, Map<String, StoreTypeRule>> storeTypeRulesByCategory = {
     'coolants': StoreTypeRule(),
     'spark-plugs': StoreTypeRule(),
   },
+  'auto-security': {
+    'vehicle-security-protection': StoreTypeRule(
+      keywords: [
+        'lock',
+        'alarm',
+        'immobiliser',
+        'immobilizer',
+        'anti-theft',
+        'gps',
+        'tracker',
+        'remote engine',
+        'dash camera',
+        'dash cam',
+        'security camera',
+        'ppf',
+        'paint protection',
+        'window film',
+        'ceramic',
+        'hydrophobic',
+      ],
+    ),
+    'steering-wheel-locks': StoreTypeRule(
+      keywords: ['steering lock', 'steering wheel lock'],
+    ),
+    'gear-locks': StoreTypeRule(
+      keywords: ['gear lock'],
+    ),
+    'wheel-locks': StoreTypeRule(
+      keywords: ['wheel lock', 'tyre lock', 'tire lock'],
+    ),
+    'anti-theft-alarms': StoreTypeRule(
+      keywords: ['alarm', 'anti-theft', 'engine kill', 'remote engine'],
+    ),
+    'central-locking-systems': StoreTypeRule(
+      keywords: ['central locking', 'keyless'],
+    ),
+    'gps-security-devices': StoreTypeRule(
+      keywords: ['gps', 'tracker', 'remote engine'],
+    ),
+    'immobilisers': StoreTypeRule(
+      keywords: ['immobiliser', 'immobilizer', 'engine kill', 'remote engine'],
+    ),
+    'car-security-cameras': StoreTypeRule(
+      keywords: ['dash camera', 'dash cam', 'security camera', 'g-sensor'],
+    ),
+    'paint-protection-film-ppf': StoreTypeRule(
+      keywords: ['ppf', 'paint protection film'],
+    ),
+    'window-films': StoreTypeRule(
+      keywords: ['window film', 'tint'],
+    ),
+    'ceramic-protection-kits': StoreTypeRule(
+      keywords: ['ceramic', 'hydrophobic', 'paint protection'],
+    ),
+  },
 };
 
 /// Returns whether [product] belongs to the selected category slugs/IDs and
@@ -963,16 +1145,25 @@ bool matchesStoreCategoryAndType(
     return true;
   }
 
-  // Resolve matching StoreTypeRule under the matched category slug(s).
-  StoreTypeRule? rule;
-  for (final rawSlug in categorySlugs) {
-    final candidate = storeTypeRulesByCategory[rawSlug]?[typeSlug];
-    if (candidate != null) {
-      rule = candidate;
-      break;
+  // If the backend itself categorizes a product directly under `auto-security`
+  // and the user selected "ALL VEHICLE SECURITY & PROTECTION", include it.
+  if (typeSlug == 'vehicle-security-protection' &&
+      prodCatSlug == normalizeStoreToken('auto-security')) {
+    return true;
+  }
+
+  // Resolve matching StoreTypeRule under the matched product category slug first,
+  // then fall back across requested categorySlugs.
+  StoreTypeRule? rule = storeTypeRulesByCategory[product.categorySlug]?[typeSlug];
+  if (rule == null) {
+    for (final rawSlug in categorySlugs) {
+      final candidate = storeTypeRulesByCategory[rawSlug]?[typeSlug];
+      if (candidate != null) {
+        rule = candidate;
+        break;
+      }
     }
   }
-  rule ??= storeTypeRulesByCategory[product.categorySlug]?[typeSlug];
   if (rule == null) return false;
 
   if (product.productId.isNotEmpty &&

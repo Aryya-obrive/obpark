@@ -371,6 +371,12 @@ class CartNotifier extends Notifier<CartState> {
     state = state.copyWith(items: [], clearServerCart: true);
   }
 
+  /// Resets in-memory cart, coupon, and address state on logout without
+  /// issuing network calls.
+  void resetOnLogout() {
+    state = CartState(items: []);
+  }
+
   void applyCoupon(String coupon) {
     state = state.copyWith(appliedCoupon: coupon);
   }
@@ -532,9 +538,6 @@ class CartNotifier extends Notifier<CartState> {
 
   double get discountFreeDelivery {
     if (state.items.isEmpty) return 0;
-    if (state.appliedCoupon == 'FREEDELIVERY' || state.appliedCoupon == 'SAVE100') {
-      return deliveryCharges;
-    }
     return 0;
   }
 

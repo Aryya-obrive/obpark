@@ -345,6 +345,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
           ],
         );
       },
-    );
+    ).whenComplete(() {
+      Future.delayed(const Duration(milliseconds: 300), upiController.dispose);
+    });
   }
 }

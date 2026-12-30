@@ -142,7 +142,7 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
                           Container(
                             width: 46,
                             height: 46,
-                            decoration: AppColors.claymorphicDecoration(
+                            decoration: AppColors.flatIconBadgeDecoration(
                                 borderRadius: 10),
                             child: const Icon(Icons.ev_station_rounded,
                                 color: AppColors.brandContrast),
@@ -359,7 +359,7 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
                             Container(
                               width: 40,
                               height: 40,
-                              decoration: AppColors.claymorphicDecoration(
+                              decoration: AppColors.flatIconBadgeDecoration(
                                   borderRadius: 10),
                               child: const Icon(Icons.electric_car_rounded,
                                   color: AppColors.brandContrast, size: 20),

@@ -18,11 +18,20 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, downloadsChannel)
             .setMethodCallHandler { call, result ->
                 if (call.method == "saveToDownloads") {
-                    val fileName = call.argument<String>("fileName")
+                    val rawName = call.argument<String>("fileName")
+                    val fileName = rawName
+                        ?.substringAfterLast('/')
+                        ?.substringAfterLast('\\')
+                        ?.trim()
                     val mimeType = call.argument<String>("mimeType") ?: "application/pdf"
                     val bytes = call.argument<ByteArray>("bytes")
-                    if (fileName.isNullOrBlank() || bytes == null) {
-                        result.error("INVALID_ARGS", "Missing fileName or bytes", null)
+                    if (fileName.isNullOrBlank() ||
+                        fileName == "." ||
+                        fileName == ".." ||
+                        bytes == null ||
+                        bytes.isEmpty()
+                    ) {
+                        result.error("INVALID_ARGS", "Missing or invalid fileName or bytes", null)
                         return@setMethodCallHandler
                     }
                     try {

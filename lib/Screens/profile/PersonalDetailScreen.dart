@@ -44,9 +44,13 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
           _cityController.text = userState.user.city;
           if (userState.user.gender.isNotEmpty) {
             final g = userState.user.gender.toUpperCase();
-            if (g == 'MALE') _selectedGender = 'Male';
-            else if (g == 'FEMALE') _selectedGender = 'Female';
-            else if (g == 'OTHERS' || g == 'OTHER') _selectedGender = 'Others';
+            if (g == 'MALE') {
+              _selectedGender = 'Male';
+            } else if (g == 'FEMALE') {
+              _selectedGender = 'Female';
+            } else if (g == 'OTHERS' || g == 'OTHER') {
+              _selectedGender = 'Others';
+            }
           }
           if (userState.user.dob.isNotEmpty) {
             try {
@@ -64,9 +68,13 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
     _cityController.text = userState.user.city;
     if (userState.user.gender.isNotEmpty) {
       final g = userState.user.gender.toUpperCase();
-      if (g == 'MALE') _selectedGender = 'Male';
-      else if (g == 'FEMALE') _selectedGender = 'Female';
-      else if (g == 'OTHERS' || g == 'OTHER') _selectedGender = 'Others';
+      if (g == 'MALE') {
+        _selectedGender = 'Male';
+      } else if (g == 'FEMALE') {
+        _selectedGender = 'Female';
+      } else if (g == 'OTHERS' || g == 'OTHER') {
+        _selectedGender = 'Others';
+      }
     }
     if (userState.user.dob.isNotEmpty) {
       try {
@@ -489,7 +497,7 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
                               child: Container(
                                 decoration: const BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Color(0xFFF2F6F3),
+                                  color: AppColors.background,
                                 ),
                                 child: Stack(
                                   fit: StackFit.expand,
@@ -710,6 +718,8 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
                     _isSaving = true;
                   });
 
+                  final messenger = ScaffoldMessenger.of(context);
+                  final navigator = Navigator.of(context);
                   final existingEmail = ref.read(userProvider).email.trim();
                   final errorMessage = await ref.read(userProvider.notifier).updateProfile(
                     firstName: fName.isNotEmpty ? fName : null,
@@ -727,12 +737,12 @@ class _PersonalDetailScreenState extends ConsumerState<PersonalDetailScreen> {
                     });
 
                     if (errorMessage == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.showSnackBar(
                         const SnackBar(content: Text("Profile updated successfully!")),
                       );
-                      Navigator.pop(context);
+                      navigator.pop();
                     } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.showSnackBar(
                         SnackBar(
                           content: Text(errorMessage),
                           backgroundColor: Colors.red.shade700,

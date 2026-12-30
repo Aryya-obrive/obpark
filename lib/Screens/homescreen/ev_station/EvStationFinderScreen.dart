@@ -579,7 +579,7 @@ class _EvStationFinderScreenState extends State<EvStationFinderScreen> {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: AppColors.claymorphicDecoration(borderRadius: 10),
+                  decoration: AppColors.flatIconBadgeDecoration(borderRadius: 10),
                   child: const Icon(
                     Icons.ev_station_rounded,
                     color: AppColors.brandContrast,

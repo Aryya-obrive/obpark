@@ -11,8 +11,13 @@ import 'CartScreen.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final StoreProductDto product;
+  final String? heroTag;
 
-  const ProductDetailScreen({super.key, required this.product});
+  const ProductDetailScreen({
+    super.key,
+    required this.product,
+    this.heroTag,
+  });
 
   @override
   ConsumerState<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -250,42 +255,46 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 1. Neumorphic uncropped product image stage
-                    Container(
-                      height: 300,
-                      width: double.infinity,
-                      decoration: AppColors.neumorphicDecoration(borderRadius: 12),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(11),
-                        child: Container(
-                          color: Colors.white,
-                          child: images.isNotEmpty
-                              ? PageView.builder(
-                                  controller: _pageController,
-                                  itemCount: images.length,
-                                  onPageChanged: (idx) {
-                                    setState(() => _currentImageIndex = idx);
-                                  },
-                                  itemBuilder: (context, index) {
-                                    return Image.network(
-                                      images[index],
-                                      fit: BoxFit.contain,
-                                      width: double.infinity,
-                                      height: double.infinity,
-                                      errorBuilder: (_, __, ___) => const Icon(
-                                        Icons.directions_car_outlined,
-                                        size: 72,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                    );
-                                  },
-                                )
-                              : const Center(
-                                  child: Icon(
-                                    Icons.directions_car_outlined,
-                                    size: 72,
-                                    color: AppColors.textSecondary,
+                    Hero(
+                      tag: widget.heroTag ??
+                          'product_detail_${widget.product.id}_${widget.product.productId}',
+                      child: Container(
+                        height: 300,
+                        width: double.infinity,
+                        decoration: AppColors.neumorphicDecoration(borderRadius: 12),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(11),
+                          child: Container(
+                            color: Colors.white,
+                            child: images.isNotEmpty
+                                ? PageView.builder(
+                                    controller: _pageController,
+                                    itemCount: images.length,
+                                    onPageChanged: (idx) {
+                                      setState(() => _currentImageIndex = idx);
+                                    },
+                                    itemBuilder: (context, index) {
+                                      return Image.network(
+                                        images[index],
+                                        fit: BoxFit.contain,
+                                        width: double.infinity,
+                                        height: double.infinity,
+                                        errorBuilder: (_, __, ___) => const Icon(
+                                          Icons.directions_car_outlined,
+                                          size: 72,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      );
+                                    },
+                                  )
+                                : const Center(
+                                    child: Icon(
+                                      Icons.directions_car_outlined,
+                                      size: 72,
+                                      color: AppColors.textSecondary,
+                                    ),
                                   ),
-                                ),
+                          ),
                         ),
                       ),
                     ),

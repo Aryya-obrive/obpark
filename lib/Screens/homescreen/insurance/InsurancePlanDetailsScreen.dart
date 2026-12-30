@@ -44,7 +44,7 @@ class InsurancePlanDetailsScreen extends StatelessWidget {
                               Container(
                                 width: 46,
                                 height: 46,
-                                decoration: AppColors.claymorphicDecoration(
+                                decoration: AppColors.flatIconBadgeDecoration(
                                     borderRadius: 10),
                                 child: Icon(Icons.shield_outlined,
                                     color: plan.logoColor),

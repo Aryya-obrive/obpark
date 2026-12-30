@@ -154,7 +154,7 @@ class _FeatureRow extends StatelessWidget {
         Container(
           width: 40,
           height: 40,
-          decoration: AppColors.claymorphicDecoration(borderRadius: 10),
+          decoration: AppColors.flatIconBadgeDecoration(borderRadius: 10),
           child: Icon(icon, size: 20, color: AppColors.brandContrast),
         ),
         const SizedBox(width: 12),

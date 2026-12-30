@@ -450,7 +450,7 @@ class _BookMechanicServiceInProgressScreenState
                     'We\'ll notify you once it\'s done',
                     style: TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      color: Colors.white.withOpacity(0.85),
+                      color: Colors.white.withValues(alpha: 0.85),
                       fontSize: 13,
                     ),
                   ),
@@ -500,7 +500,7 @@ class _BookMechanicServiceInProgressScreenState
                                     shape: BoxShape.circle,
                                     color: Colors.grey.shade200,
                                     border: Border.all(
-                                      color: primaryDark.withOpacity(0.15),
+                                      color: primaryDark.withValues(alpha: 0.15),
                                       width: 1.5,
                                     ),
                                   ),
@@ -586,7 +586,7 @@ class _BookMechanicServiceInProgressScreenState
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.08),
+                                    color: Colors.black.withValues(alpha: 0.08),
                                     blurRadius: 10,
                                     offset: const Offset(0, 4),
                                   ),
@@ -597,7 +597,7 @@ class _BookMechanicServiceInProgressScreenState
                                   borderRadius: BorderRadius.circular(20),
                                   gradient: LinearGradient(
                                     colors: [
-                                      Colors.black.withOpacity(0.4),
+                                      Colors.black.withValues(alpha: 0.4),
                                       Colors.transparent,
                                     ],
                                     begin: Alignment.bottomCenter,

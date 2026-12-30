@@ -68,7 +68,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                     _buildSectionTitle('RECOMMENDED ADD-ONS'),
                     const SizedBox(height: 12),
                     _buildSpecialOffers(cartState, cartNotifier),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 12),
                     if (cartItems.isNotEmpty) ...[
                       _buildCouponSection(cartState, cartNotifier),
                       const SizedBox(height: 22),
@@ -540,9 +540,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     }
 
     return SizedBox(
-      height: 112,
+      height: 148,
       child: ListView.separated(
+        clipBehavior: Clip.none,
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(2, 10, 2, 18),
         itemCount: combined.length,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (context, index) {

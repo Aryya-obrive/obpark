@@ -146,10 +146,10 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE9EEEC),
+                                color: AppColors.formCard,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.8),
+                                  color: const Color(0xFFD5E1DC),
                                 ),
                               ),
                               child: Column(
@@ -194,8 +194,11 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
                                           vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppColors.secondarySurface,
+                                          color: Colors.white,
                                           borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(
+                                            color: const Color(0xFFD5E1DC),
+                                          ),
                                         ),
                                         child: const Text(
                                           'Pay After Repair',
@@ -309,7 +312,7 @@ class BookMechanicBookingSummaryScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: primaryDark.withOpacity(0.08),
+            color: primaryDark.withValues(alpha: 0.08),
             shape: BoxShape.circle,
           ),
           child: Icon(

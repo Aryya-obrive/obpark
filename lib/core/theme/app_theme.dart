@@ -128,8 +128,8 @@ class AppTheme {
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: AppColors.frostedFieldFill,
+        filled: false,
+        fillColor: Colors.transparent,
         hintStyle: const TextStyle(color: AppColors.textSecondary),
         labelStyle: const TextStyle(color: AppColors.textSecondary),
         border: OutlineInputBorder(

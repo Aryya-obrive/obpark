@@ -254,7 +254,13 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
             ),
         );
       },
-    );
+    ).whenComplete(() {
+      Future.delayed(const Duration(milliseconds: 300), () {
+        nameController.dispose();
+        emailController.dispose();
+        phoneController.dispose();
+      });
+    });
   }
 
   void _showSuccessDialog(BuildContext context, String name) {

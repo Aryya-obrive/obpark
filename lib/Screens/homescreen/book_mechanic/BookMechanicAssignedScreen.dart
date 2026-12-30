@@ -445,7 +445,7 @@ class _BookMechanicAssignedScreenState
                                     shape: BoxShape.circle,
                                     color: Colors.grey.shade200,
                                     border: Border.all(
-                                      color: primaryDark.withOpacity(0.2),
+                                      color: primaryDark.withValues(alpha: 0.2),
                                       width: 2,
                                     ),
                                   ),
@@ -769,10 +769,10 @@ class _BookMechanicAssignedScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F8F6),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: primaryDark.withOpacity(0.12),
+          color: primaryDark.withValues(alpha: 0.12),
         ),
       ),
       child: Row(

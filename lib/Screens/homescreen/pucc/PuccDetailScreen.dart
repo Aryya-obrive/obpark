@@ -114,7 +114,7 @@ class _PuccDetailScreenState extends ConsumerState<PuccDetailScreen> {
                                           width: 48,
                                           height: 48,
                                           decoration:
-                                              AppColors.claymorphicDecoration(
+                                              AppColors.flatIconBadgeDecoration(
                                                   borderRadius: 10),
                                           child: Icon(Icons.eco_rounded,
                                               color: emissionColor, size: 24),

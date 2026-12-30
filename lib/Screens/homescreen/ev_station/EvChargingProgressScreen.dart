@@ -96,7 +96,7 @@ class _EvChargingProgressScreenState extends State<EvChargingProgressScreen> {
                         width: 170,
                         height: 170,
                         decoration:
-                            AppColors.claymorphicDecoration(isCircle: true),
+                            AppColors.flatIconBadgeDecoration(isCircle: true),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [

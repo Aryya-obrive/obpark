@@ -165,7 +165,7 @@ class _EvPaymentScreenState extends State<EvPaymentScreen> {
                               Container(
                                 width: 40,
                                 height: 40,
-                                decoration: AppColors.claymorphicDecoration(
+                                decoration: AppColors.flatIconBadgeDecoration(
                                     borderRadius: 10),
                                 child: Icon(m.icon,
                                     color: AppColors.brandContrast, size: 20),

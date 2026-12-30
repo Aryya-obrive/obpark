@@ -9,11 +9,19 @@ String resolveStoreImageUrl(String? rawPath) {
 
   if (raw.startsWith('http://') || raw.startsWith('https://')) {
     final uri = Uri.tryParse(raw);
-    if (uri != null &&
-        uri.host.toLowerCase() == 'api.obpark.in' &&
-        uri.path.toLowerCase().startsWith('/images/')) {
-      final query = uri.hasQuery ? '?${uri.query}' : '';
-      return encodeIfNeeded('https://obpark.in${uri.path}$query');
+    if (uri != null) {
+      final hostLower = uri.host.toLowerCase();
+      if (hostLower == 'api.obpark.in' &&
+          uri.path.toLowerCase().startsWith('/images/')) {
+        final query = uri.hasQuery ? '?${uri.query}' : '';
+        return encodeIfNeeded('https://obpark.in${uri.path}$query');
+      }
+      if (uri.scheme == 'http' &&
+          (hostLower == 'obpark.in' ||
+              hostLower == 'www.obpark.in' ||
+              hostLower == 'api.obpark.in')) {
+        return encodeIfNeeded(uri.replace(scheme: 'https').toString());
+      }
     }
     return encodeIfNeeded(raw);
   }
@@ -54,9 +62,7 @@ class StoreCategoryDto {
     return normSlug.contains('b2b') ||
         normName.contains('b2b') ||
         normSlug == 'smart-parking' ||
-        normName == 'smart parking' ||
-        normSlug == 'auto-security' ||
-        normName == 'auto security';
+        normName == 'smart parking';
   }
 
   factory StoreCategoryDto.fromJson(Map<String, dynamic> json) {
