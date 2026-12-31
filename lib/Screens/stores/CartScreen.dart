@@ -1,4 +1,4 @@
-import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
@@ -9,7 +9,9 @@ import '../../providers/cart_provider.dart';
 import '../../providers/store_provider.dart';
 import '../../services/store_location_mismatch_service.dart';
 import 'CartLocationMapScreen.dart';
+import 'CartPaymentFailedScreen.dart';
 import 'CartPaymentGatewayScreen.dart';
+import 'CartPaymentSuccessScreen.dart';
 import 'CouponScreen.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
@@ -21,7 +23,7 @@ class CartScreen extends ConsumerStatefulWidget {
 
 class _CartScreenState extends ConsumerState<CartScreen> {
   static const Color _recessedWellColor = Color(0xFFE9EEEC);
-  final GlobalKey _addressBarKey = GlobalKey();
+  bool _isAddressExpanded = false;
 
   @override
   void initState() {
@@ -174,71 +176,231 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           ].join(', '))
         : 'Tap to choose where we should deliver your order';
 
-    return Pressable(
-      onTap: () {
-        if (addr != null) {
-          _openAddressGlassDropdown(cartState, cartNotifier);
-        } else {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const CartLocationMapScreen()),
-          );
-        }
-      },
-      child: Container(
-        key: _addressBarKey,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: AppColors.neumorphicDecoration(borderRadius: 12),
-        child: Row(
+    final addresses = cartState.savedAddresses.isNotEmpty
+        ? cartState.savedAddresses
+        : (addr != null ? [addr] : <Map<String, dynamic>>[]);
+
+    return Container(
+      decoration: AppColors.neumorphicDecoration(borderRadius: 12),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: _recessedWellColor,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
-                Icons.location_on_outlined,
-                color: AppColors.brandContrast,
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Delivering to: $title',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+            Pressable(
+              onTap: () {
+                if (addresses.isNotEmpty) {
+                  setState(() => _isAddressExpanded = !_isAddressExpanded);
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const CartLocationMapScreen(),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle.isNotEmpty ? subtitle : 'Tap to update location',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
+                  );
+                }
+              },
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: _recessedWellColor,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.location_on_outlined,
+                        color: AppColors.brandContrast,
+                        size: 18,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Delivering to: $title',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle.isNotEmpty
+                                ? subtitle
+                                : 'Tap to update location',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: _isAddressExpanded ? 0.5 : 0.0,
+                      duration: const Duration(milliseconds: 220),
+                      child: Icon(
+                        addresses.isNotEmpty
+                            ? Icons.keyboard_arrow_down_rounded
+                            : Icons.chevron_right_rounded,
+                        size: 20,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: AppColors.textSecondary,
-            ),
+            if (_isAddressExpanded && addresses.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (int i = 0; i < addresses.length; i++) ...[
+                      Builder(
+                        builder: (context) {
+                          final itemAddr = addresses[i];
+                          final isSelected = addr != null &&
+                              addr['fullAddress'] == itemAddr['fullAddress'] &&
+                              addr['houseNo'] == itemAddr['houseNo'];
+                          final fullDetails = [
+                            if (itemAddr['houseNo'] != null &&
+                                itemAddr['houseNo'].toString().trim().isNotEmpty)
+                              itemAddr['houseNo'],
+                            if (itemAddr['landmark'] != null &&
+                                itemAddr['landmark']
+                                    .toString()
+                                    .trim()
+                                    .isNotEmpty)
+                              itemAddr['landmark'],
+                            if (itemAddr['fullAddress'] != null &&
+                                itemAddr['fullAddress']
+                                    .toString()
+                                    .trim()
+                                    .isNotEmpty)
+                              itemAddr['fullAddress'],
+                          ].join(', ');
+
+                          return GestureDetector(
+                            onTap: () {
+                              cartNotifier.selectAddress(itemAddr);
+                              setState(() => _isAddressExpanded = false);
+                            },
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.all(11),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppColors.brandPrimary
+                                        .withValues(alpha: 0.22)
+                                    : AppColors.formCard,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppColors.brandContrast
+                                      : AppColors.border,
+                                  width: isSelected ? 1.3 : 1.0,
+                                ),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(
+                                    isSelected
+                                        ? Icons.check_circle_rounded
+                                        : Icons.location_on_outlined,
+                                    color: AppColors.brandContrast,
+                                    size: 17,
+                                  ),
+                                  const SizedBox(width: 9),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${itemAddr['name'] ?? itemAddr['label'] ?? 'Home'}',
+                                          style: const TextStyle(
+                                            fontFamily: 'HelveticaNeue',
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          fullDetails.isNotEmpty
+                                              ? fullDetails
+                                              : (itemAddr['city'] ??
+                                                  'Saved Address'),
+                                          style: const TextStyle(
+                                            fontFamily: 'HelveticaNeue',
+                                            fontSize: 11,
+                                            color: AppColors.textSecondary,
+                                            height: 1.3,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                    Pressable(
+                      onTap: () {
+                        setState(() => _isAddressExpanded = false);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const CartLocationMapScreen(),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        height: 42,
+                        decoration: AppColors.skeuomorphicCtaDecoration(
+                          borderRadius: 10,
+                        ),
+                        child: const Center(
+                          child: Text(
+                            '+ Add / Change Address',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.brandContrast,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -718,8 +880,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   const SizedBox(height: 2),
                   Text(
                     hasCoupon
-                        ? (cartState.appliedCoupon == 'FREEDELIVERY'
-                            ? 'Delivery fee waived on this order'
+                        ? (cartNotifier.discountFreeDelivery > 0
+                            ? 'Saving ₹${cartNotifier.discountFreeDelivery.toStringAsFixed(0)} on this order'
                             : 'Discount applied to total')
                         : 'View available OBPARK store offers',
                     style: const TextStyle(
@@ -893,333 +1055,166 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
                 children: [
-                  const Text(
-                    'TOTAL',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  Text(
-                    '₹${cartNotifier.grandTotal.toStringAsFixed(0)}',
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Pressable(
-                  onTap: () {
-                    if (hasAddress) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => CartPaymentGatewayScreen(
-                            amount: cartNotifier.grandTotal,
-                          ),
-                        ),
-                      );
-                    } else {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const CartLocationMapScreen(),
-                        ),
-                      );
-                    }
-                  },
-                  child: Container(
-                    height: 50,
-                    decoration: AppColors.skeuomorphicCtaDecoration(
-                      borderRadius: 10,
-                    ),
-                    child: Center(
-                      child: Text(
-                        hasAddress ? 'Proceed to Payment' : 'Add Delivery Address',
-                        style: const TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.brandContrast,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _openAddressGlassDropdown(
-    CartState cartState,
-    CartNotifier cartNotifier,
-  ) {
-    final screenSize = MediaQuery.of(context).size;
-    final topPad = MediaQuery.of(context).padding.top;
-    Rect sourceRect = Rect.fromLTWH(16, topPad + 64, screenSize.width - 32, 62);
-    final renderObj = _addressBarKey.currentContext?.findRenderObject();
-    if (renderObj is RenderBox && renderObj.hasSize) {
-      final topLeft = renderObj.localToGlobal(Offset.zero);
-      sourceRect = topLeft & renderObj.size;
-    }
-
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        opaque: false,
-        barrierDismissible: true,
-        barrierColor: const Color(0xFF263431).withValues(alpha: 0.10),
-        transitionDuration: const Duration(milliseconds: 320),
-        reverseTransitionDuration: const Duration(milliseconds: 240),
-        pageBuilder: (routeCtx, animation, _) {
-          final mq = MediaQuery.of(routeCtx);
-          final double maxMenuHeight =
-              (mq.size.height - sourceRect.top - mq.padding.bottom - 24)
-                  .clamp(220.0, 420.0);
-          final Rect targetRect = Rect.fromLTWH(
-            sourceRect.left,
-            sourceRect.top,
-            sourceRect.width,
-            maxMenuHeight,
-          );
-
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          );
-
-          return AnimatedBuilder(
-            animation: curved,
-            builder: (context, child) {
-              final double t = curved.value;
-              final Rect rect = Rect.lerp(sourceRect, targetRect, t)!;
-              final double contentOpacity =
-                  ((t - 0.18) / 0.82).clamp(0.0, 1.0);
-              final double glassOpacity = (t * 2.8).clamp(0.0, 1.0);
-
-              return Stack(
-                children: [
-                  Positioned.fromRect(
-                    rect: rect,
-                    child: Opacity(
-                      opacity: glassOpacity,
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                            child: Container(
-                              decoration: AppColors.liquidGlassDecoration(
-                                borderRadius: 14,
-                              ),
-                              child: Opacity(
-                                opacity: contentOpacity,
-                                child: child,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-            child: Consumer(
-              builder: (context, ref, _) {
-                final liveCartState = ref.watch(cartProvider);
-                final addresses = liveCartState.savedAddresses.isNotEmpty
-                    ? liveCartState.savedAddresses
-                    : (liveCartState.selectedAddress != null
-                        ? [liveCartState.selectedAddress!]
-                        : <Map<String, dynamic>>[]);
-                final currentSelected = liveCartState.selectedAddress;
-
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-                  child: Column(
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Select Delivery Address',
-                            style: TextStyle(
-                              fontFamily: 'HelveticaNeue',
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () => Navigator.pop(routeCtx),
-                            child: const Icon(
-                              Icons.keyboard_arrow_up_rounded,
-                              size: 22,
-                              color: AppColors.brandContrast,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Expanded(
-                        child: ListView.separated(
-                          padding: EdgeInsets.zero,
-                          itemCount: addresses.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 8),
-                          itemBuilder: (context, index) {
-                            final addr = addresses[index];
-                            final isSelected = currentSelected != null &&
-                                (currentSelected['fullAddress'] ==
-                                        addr['fullAddress'] &&
-                                    currentSelected['houseNo'] ==
-                                        addr['houseNo']);
-                            final fullDetails = [
-                              if (addr['houseNo'] != null &&
-                                  addr['houseNo'].toString().trim().isNotEmpty)
-                                addr['houseNo'],
-                              if (addr['landmark'] != null &&
-                                  addr['landmark'].toString().trim().isNotEmpty)
-                                addr['landmark'],
-                              if (addr['fullAddress'] != null &&
-                                  addr['fullAddress']
-                                      .toString()
-                                      .trim()
-                                      .isNotEmpty)
-                                addr['fullAddress'],
-                            ].join(', ');
-
-                            return GestureDetector(
-                              onTap: () {
-                                ref
-                                    .read(cartProvider.notifier)
-                                    .selectAddress(addr);
-                                Navigator.pop(routeCtx);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? AppColors.brandPrimary
-                                          .withValues(alpha: 0.25)
-                                      : Colors.white.withValues(alpha: 0.55),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? AppColors.brandContrast
-                                        : Colors.white.withValues(alpha: 0.72),
-                                    width: isSelected ? 1.4 : 1.0,
-                                  ),
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Icon(
-                                      isSelected
-                                          ? Icons.check_circle_rounded
-                                          : Icons.location_on_outlined,
-                                      color: AppColors.brandContrast,
-                                      size: 18,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            '${addr['name'] ?? addr['label'] ?? 'Home'}',
-                                            style: const TextStyle(
-                                              fontFamily: 'HelveticaNeue',
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w700,
-                                              color: AppColors.textPrimary,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            fullDetails.isNotEmpty
-                                                ? fullDetails
-                                                : (addr['city'] ??
-                                                    'Saved Address'),
-                                            style: const TextStyle(
-                                              fontFamily: 'HelveticaNeue',
-                                              fontSize: 11.5,
-                                              color: AppColors.textSecondary,
-                                              height: 1.35,
-                                            ),
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
+                      const Text(
+                        'TOTAL',
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                          color: AppColors.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      Pressable(
-                        onTap: () {
-                          Navigator.pop(routeCtx);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const CartLocationMapScreen(),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          width: double.infinity,
-                          height: 44,
-                          decoration: AppColors.skeuomorphicCtaDecoration(
-                            borderRadius: 10,
-                          ),
-                          child: const Center(
-                            child: Text(
-                              '+ Add / Change Address',
-                              style: TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.brandContrast,
-                              ),
-                            ),
-                          ),
+                      Text(
+                        '₹${cartNotifier.grandTotal.toStringAsFixed(0)}',
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
                   ),
-                );
-              },
-            ),
-          );
-        },
-        transitionsBuilder: (_, __, ___, child) => child,
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Pressable(
+                      onTap: () {
+                        if (hasAddress) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CartPaymentGatewayScreen(
+                                amount: cartNotifier.grandTotal,
+                              ),
+                            ),
+                          );
+                        } else {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const CartLocationMapScreen(),
+                            ),
+                          );
+                        }
+                      },
+                      child: Container(
+                        height: 50,
+                        decoration: AppColors.skeuomorphicCtaDecoration(
+                          borderRadius: 10,
+                        ),
+                        child: Center(
+                          child: Text(
+                            hasAddress
+                                ? 'Proceed to Payment'
+                                : 'Add Delivery Address',
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.brandContrast,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (kDebugMode) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Pressable(
+                        onTap: () {
+                          final now = DateTime.now().millisecondsSinceEpoch;
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CartPaymentSuccessScreen(
+                                orderId: 'PREVIEW-$now',
+                                paymentId: 'pay_debug_$now',
+                                amount: cartNotifier.grandTotal,
+                              ),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: AppColors.formCard,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFD5E1DC)),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Text(
+                            'Bypass Success',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.brandContrast,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Pressable(
+                        onTap: () {
+                          final now = DateTime.now().millisecondsSinceEpoch;
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CartPaymentFailedScreen(
+                                orderId: 'FAILED-$now',
+                                amount: cartNotifier.grandTotal,
+                                errorMessage:
+                                    'Bank declined the transaction (Debug Preview).',
+                              ),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: AppColors.error.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: AppColors.error.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Text(
+                            'Bypass Failed',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.error,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

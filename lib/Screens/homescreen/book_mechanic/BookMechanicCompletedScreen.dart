@@ -3,9 +3,9 @@ import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:ob_park/data/services/active_driver_trip_store.dart';
 import 'package:ob_park/data/services/driver_booking_service.dart';
 import 'package:ob_park/data/services/mechanic_service.dart';
-import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../HomeScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/Screens/stores/CartReceiptScreen.dart';
 import 'package:ob_park/services/receipt_service.dart';
 import 'package:ob_park/widgets/pressable.dart';
 
@@ -32,11 +32,9 @@ class _BookMechanicCompletedScreenState
     extends State<BookMechanicCompletedScreen> {
   static const Color primaryDark = AppColors.textPrimary;
 
-  int _rating = 5;
   final GlobalKey _warrantyBtnKey = GlobalKey();
   final MechanicService _mechanicService = MechanicService();
   final DriverBookingService _bookingService = DriverBookingService();
-  late final Razorpay _razorpay;
 
   MechanicWarrantyDto? _warranty;
   MechanicQuoteDto? _quote;
@@ -44,12 +42,8 @@ class _BookMechanicCompletedScreenState
   double? _bookingEstimatedFare;
   double? _paymentStatusAmount;
   String? _bookingCode;
-  bool _isSubmittingRating = false;
-  bool _ratingSubmitted = false;
   bool _isLoadingBilling = false;
-  bool _isPaying = false;
   bool _isPaid = false;
-  String? _activeOrderId;
 
   bool get _hasActiveApprovedQuote =>
       _quote != null &&
@@ -81,22 +75,12 @@ class _BookMechanicCompletedScreenState
   void initState() {
     super.initState();
     ActiveDriverTripStore.instance.clear();
-    _razorpay = Razorpay();
-    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
-    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
-    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, (_) {});
     if (widget.paymentMethod == 'Razorpay (Online)') {
       _isPaid = true;
     }
     if (widget.bookingId != null && widget.bookingId!.isNotEmpty) {
       _loadCompletedBookingDetails();
     }
-  }
-
-  @override
-  void dispose() {
-    _razorpay.clear();
-    super.dispose();
   }
 
   Future<T?> _safeCall<T>(Future<T?> Function() fn) async {
@@ -163,96 +147,41 @@ class _BookMechanicCompletedScreenState
     }
   }
 
-  Future<void> _startRazorpayCheckout() async {
-    final id = widget.bookingId;
-    if (id == null || id.trim().isEmpty || _isPaying || _isPaid) return;
-    setState(() => _isPaying = true);
-    try {
-      final init = await _bookingService.initiateBookingPayment(id);
-      if (!mounted) return;
-      _activeOrderId = init.orderId;
-      _razorpay.open({
-        'key': init.keyId,
-        'amount': init.amount,
-        'currency': init.currency,
-        'order_id': init.orderId,
-        'name': 'OBPARK',
-        'description': 'Mechanic Repair (${_bookingCode ?? id})',
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _isPaying = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
-    }
-  }
-
-  Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
-    final id = widget.bookingId;
-    if (id == null || !mounted) return;
-    try {
-      await _bookingService.verifyBookingPayment(
-        bookingId: id,
-        razorpayOrderId: response.orderId ?? _activeOrderId ?? '',
-        razorpayPaymentId: response.paymentId ?? '',
-        razorpaySignature: response.signature ?? '',
-      );
-      if (!mounted) return;
-      setState(() {
-        _isPaid = true;
-        _isPaying = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Payment verified! Booking marked as PAID.'),
-          backgroundColor: AppColors.darkBackground,
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _isPaying = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
-    }
-  }
-
-  void _handlePaymentError(PaymentFailureResponse response) {
+  void _navigateToHome() {
     if (!mounted) return;
-    setState(() => _isPaying = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(response.message ?? 'Payment cancelled or failed.'),
-      ),
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const ObparkHomeScreen()),
+      (route) => false,
     );
   }
 
-  Future<void> _submitRating() async {
-    if (widget.bookingId == null || _isSubmittingRating || _ratingSubmitted) {
-      return;
-    }
-    setState(() => _isSubmittingRating = true);
-    try {
-      await _bookingService.rateBooking(
-        bookingId: widget.bookingId!,
-        ratingStars: _rating,
-      );
-      if (!mounted) return;
-      setState(() {
-        _ratingSubmitted = true;
-        _isSubmittingRating = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Thank you! Your rating has been submitted.')),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _isSubmittingRating = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
-    }
+  Future<void> _showReviewPopupAndGoHome() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => _MechanicReviewSheet(
+        serviceTitle: widget.serviceTitle,
+        onSubmit: (ratingStars, comment) async {
+          if (widget.bookingId != null && widget.bookingId!.trim().isNotEmpty) {
+            await _bookingService.rateBooking(
+              bookingId: widget.bookingId!,
+              ratingStars: ratingStars,
+              feedbackComment:
+                  comment.trim().isNotEmpty ? comment.trim() : null,
+            );
+          }
+          if (!sheetContext.mounted) return;
+          Navigator.of(sheetContext).pop();
+          _navigateToHome();
+        },
+        onSkip: () {
+          Navigator.of(sheetContext).pop();
+          _navigateToHome();
+        },
+      ),
+    );
   }
 
   Future<void> _showWarrantySheet() async {
@@ -346,22 +275,6 @@ class _BookMechanicCompletedScreenState
         ),
       ),
     );
-  }
-
-  String get _ratingLabel {
-    switch (_rating) {
-      case 1:
-        return 'Poor';
-      case 2:
-        return 'Fair';
-      case 3:
-        return 'Good';
-      case 4:
-        return 'Very Good!';
-      case 5:
-      default:
-        return 'Excellent!';
-    }
   }
 
   @override
@@ -556,7 +469,7 @@ class _BookMechanicCompletedScreenState
                                       ),
                                     ),
                                   ],
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 10),
                                   Row(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.center,
@@ -565,173 +478,27 @@ class _BookMechanicCompletedScreenState
                                         child: Text(
                                           _isPaid
                                               ? 'Paid via Razorpay (Online)'
-                                              : 'Payment pending • Pay in-app',
+                                              : 'Settled (${widget.paymentMethod})',
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
+                                          style: const TextStyle(
                                             fontSize: 12.5,
-                                            fontWeight: FontWeight.w500,
-                                            color: _isPaid
-                                                ? const Color(0xFF008944)
-                                                : Colors.orange.shade800,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.success,
                                           ),
                                         ),
                                       ),
                                       const SizedBox(width: 8),
-                                      Icon(
-                                        _isPaid
-                                            ? Icons.check_circle_rounded
-                                            : Icons.schedule_rounded,
-                                        color: _isPaid
-                                            ? AppColors.success
-                                            : Colors.orange.shade700,
+                                      const Icon(
+                                        Icons.check_circle_rounded,
+                                        color: AppColors.success,
                                         size: 18,
                                       ),
                                     ],
                                   ),
-                                  if (widget.bookingId != null &&
-                                      widget.bookingId!.trim().isNotEmpty) ...[
-                                    const SizedBox(height: 14),
-                                    SizedBox(
-                                      width: double.infinity,
-                                      height: 46,
-                                      child: OutlinedButton.icon(
-                                        onPressed: (_isPaid || _isPaying)
-                                            ? null
-                                            : _startRazorpayCheckout,
-                                        icon: Icon(
-                                          _isPaid
-                                              ? Icons.verified
-                                              : Icons.payment,
-                                          color: _isPaid
-                                              ? AppColors.success
-                                              : primaryDark,
-                                          size: 18,
-                                        ),
-                                        label: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: Text(
-                                            _isPaid
-                                                ? 'Paid ($_displayAmount)'
-                                                : (_isPaying
-                                                    ? 'Opening Razorpay...'
-                                                    : 'Pay Now ($_displayAmount)'),
-                                            maxLines: 1,
-                                            style: TextStyle(
-                                              fontFamily: 'HelveticaNeue',
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.bold,
-                                              color: _isPaid
-                                                  ? AppColors.success
-                                                  : primaryDark,
-                                            ),
-                                          ),
-                                        ),
-                                        style: OutlinedButton.styleFrom(
-                                          side: BorderSide(
-                                            color: _isPaid
-                                                ? AppColors.success
-                                                : primaryDark,
-                                            width: 1.4,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
                                 ],
                               ),
                             ),
-
-                            const SizedBox(height: 28),
-
-                            // Rate Your Experience Section
-                            const Text(
-                              'Rate your experience',
-                              style: TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: primaryDark,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Star Rating Bar
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: List.generate(5, (index) {
-                                final starValue = index + 1;
-                                return GestureDetector(
-                                  onTap: () {
-                                    setState(() {
-                                      _rating = starValue;
-                                    });
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6.0),
-                                    child: Icon(
-                                      starValue <= _rating
-                                          ? Icons.star_rounded
-                                          : Icons.star_outline_rounded,
-                                      color: starValue <= _rating
-                                          ? AppColors.success
-                                          : Colors.grey.shade300,
-                                      size: 38,
-                                    ),
-                                  ),
-                                );
-                              }),
-                            ),
-                            const SizedBox(height: 10),
-
-                            Text(
-                              _ratingLabel,
-                              style: const TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: primaryDark,
-                              ),
-                            ),
-
-                            if (widget.bookingId != null &&
-                                widget.bookingId!.isNotEmpty) ...[
-                              const SizedBox(height: 14),
-                              SizedBox(
-                                width: 200,
-                                height: 40,
-                                child: ElevatedButton(
-                                  onPressed: (_isSubmittingRating || _ratingSubmitted)
-                                      ? null
-                                      : _submitRating,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.brandPrimary,
-                                    foregroundColor: AppColors.brandContrast,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    _ratingSubmitted
-                                        ? 'Rating Submitted'
-                                        : (_isSubmittingRating
-                                            ? 'Submitting...'
-                                            : 'Submit Rating'),
-                                    style: const TextStyle(
-                                      fontFamily: 'HelveticaNeue',
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-
-                            const SizedBox(height: 20),
                           ],
                         ),
                       ),
@@ -778,7 +545,7 @@ class _BookMechanicCompletedScreenState
                             const SizedBox(height: 12),
                           ],
 
-                          // Download Receipt & Invoice Button
+                          // View Invoice Button
                           SizedBox(
                             width: double.infinity,
                             height: 50,
@@ -806,22 +573,30 @@ class _BookMechanicCompletedScreenState
                                           amount: _resolvedAmount,
                                         ),
                                       ];
-                                ReceiptService.downloadAndPreviewReceipt(
+                                Navigator.push(
                                   context,
-                                  ReceiptData(
-                                    title: 'Service Receipt & Invoice',
-                                    serviceType: 'Book Mechanic',
-                                    bookingCode: code,
-                                    bookingId: widget.bookingId,
-                                    dateTime: DateTime.now(),
-                                    crewName: 'OBCREW Mechanic',
-                                    locationSummary: 'Doorstep / Garage Service',
-                                    serviceDetail: widget.serviceTitle,
-                                    items: items,
-                                    totalAmount: _resolvedAmount,
-                                    paymentStatus:
-                                        _isPaid ? 'Paid' : 'Completed',
-                                    paymentMethod: widget.paymentMethod,
+                                  MaterialPageRoute(
+                                    builder: (_) => CartReceiptScreen(
+                                      useBackButton: true,
+                                      orderId: code,
+                                      amount: _resolvedAmount,
+                                      customReceiptData: ReceiptData(
+                                        title: 'Service Receipt & Invoice',
+                                        serviceType: 'Book Mechanic',
+                                        bookingCode: code,
+                                        bookingId: widget.bookingId,
+                                        dateTime: DateTime.now(),
+                                        crewName: 'OBCREW Mechanic',
+                                        locationSummary:
+                                            'Doorstep / Garage Service',
+                                        serviceDetail: widget.serviceTitle,
+                                        items: items,
+                                        totalAmount: _resolvedAmount,
+                                        paymentStatus:
+                                            _isPaid ? 'PAID' : 'COMPLETED',
+                                        paymentMethod: widget.paymentMethod,
+                                      ),
+                                    ),
                                   ),
                                 );
                               },
@@ -831,7 +606,7 @@ class _BookMechanicCompletedScreenState
                                 size: 18,
                               ),
                               label: const Text(
-                                'Download Receipt & Invoice',
+                                'View Invoice',
                                 style: TextStyle(
                                   fontFamily: 'HelveticaNeue',
                                   fontSize: 13.5,
@@ -853,17 +628,9 @@ class _BookMechanicCompletedScreenState
                           ),
                           const SizedBox(height: 12),
 
-                          // Book Again Gradient Button
+                          // Go Home Button (triggers animated Review popup)
                           Pressable(
-                            onTap: () {
-                              Navigator.pushAndRemoveUntil(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const ObparkHomeScreen(),
-                                ),
-                                (route) => false,
-                              );
-                            },
+                            onTap: _showReviewPopupAndGoHome,
                             child: Container(
                               width: double.infinity,
                               height: 54,
@@ -872,7 +639,7 @@ class _BookMechanicCompletedScreenState
                               ),
                               child: const Center(
                                 child: Text(
-                                  'Book Again',
+                                  'Go Home',
                                   style: TextStyle(
                                     fontFamily: 'HelveticaNeue',
                                     fontSize: 16,
@@ -892,6 +659,289 @@ class _BookMechanicCompletedScreenState
           ],
         ),
       ),
+      ),
+    );
+  }
+}
+
+class _MechanicReviewSheet extends StatefulWidget {
+  final String serviceTitle;
+  final Future<void> Function(int rating, String comment) onSubmit;
+  final VoidCallback onSkip;
+
+  const _MechanicReviewSheet({
+    required this.serviceTitle,
+    required this.onSubmit,
+    required this.onSkip,
+  });
+
+  @override
+  State<_MechanicReviewSheet> createState() => _MechanicReviewSheetState();
+}
+
+class _MechanicReviewSheetState extends State<_MechanicReviewSheet> {
+  final TextEditingController _commentController = TextEditingController();
+  int _rating = 5;
+  bool _isSubmitting = false;
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
+  }
+
+  Color get _activeStarColor {
+    if (_rating <= 2) return AppColors.error;
+    if (_rating == 3) return const Color(0xFFD97706);
+    return AppColors.success;
+  }
+
+  String get _moodLabel {
+    switch (_rating) {
+      case 1:
+        return 'Needs Improvement';
+      case 2:
+        return 'Fair Experience';
+      case 3:
+        return 'Good Service';
+      case 4:
+        return 'Great Service!';
+      case 5:
+      default:
+        return 'Excellent Service!';
+    }
+  }
+
+  IconData get _moodIcon {
+    if (_rating <= 2) return Icons.sentiment_dissatisfied_rounded;
+    if (_rating == 3) return Icons.sentiment_satisfied_rounded;
+    return Icons.sentiment_very_satisfied_rounded;
+  }
+
+  Future<void> _handleSubmit() async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+    try {
+      await widget.onSubmit(_rating, _commentController.text);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottomInset),
+      decoration: const BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 42,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'Rate Your Service',
+              style: TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              widget.serviceTitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 12.5,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Reactive Animated Stars
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(5, (index) {
+                final starValue = index + 1;
+                final isSelected = starValue <= _rating;
+                final isExactTap = starValue == _rating;
+
+                return GestureDetector(
+                  onTap: () => setState(() => _rating = starValue),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: AnimatedScale(
+                      scale: isExactTap ? 1.22 : (isSelected ? 1.06 : 0.92),
+                      duration: Duration(milliseconds: 180 + (index * 35)),
+                      curve: Curves.easeOutBack,
+                      child: AnimatedRotation(
+                        turns: isExactTap ? 0.03 : 0.0,
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutBack,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: isSelected
+                                ? [
+                                    BoxShadow(
+                                      color: _activeStarColor
+                                          .withValues(alpha: 0.25),
+                                      blurRadius: 12,
+                                      spreadRadius: 1,
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Icon(
+                            isSelected
+                                ? Icons.star_rounded
+                                : Icons.star_outline_rounded,
+                            size: 40,
+                            color: isSelected
+                                ? _activeStarColor
+                                : Colors.grey.shade400,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 14),
+
+            // Reactive Mood Badge
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: ScaleTransition(scale: anim, child: child),
+              ),
+              child: Container(
+                key: ValueKey(_rating),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  color: _activeStarColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(_moodIcon, size: 16, color: _activeStarColor),
+                    const SizedBox(width: 6),
+                    Text(
+                      _moodLabel,
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        color: _activeStarColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            // Optional Feedback Field
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.formCard,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: TextField(
+                controller: _commentController,
+                maxLines: 2,
+                style: const TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13,
+                  color: AppColors.textPrimary,
+                ),
+                decoration: const InputDecoration(
+                  hintText: 'Share a quick note about your mechanic (optional)',
+                  hintStyle: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 12.5,
+                    color: AppColors.textSecondary,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding:
+                      EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                onPressed: _isSubmitting ? null : _handleSubmit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.brandPrimary,
+                  foregroundColor: AppColors.brandContrast,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: _isSubmitting
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.brandContrast,
+                        ),
+                      )
+                    : const Text(
+                        'Submit & Go Home',
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: _isSubmitting ? null : widget.onSkip,
+              child: const Text(
+                'Skip & Go Home',
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

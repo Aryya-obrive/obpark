@@ -40,11 +40,10 @@ class AuthState {
 }
 
 class AuthNotifier extends Notifier<AuthState> {
-  late final IAuthRepository _authRepository;
+  IAuthRepository get _authRepository => ref.read(authRepositoryProvider);
 
   @override
   AuthState build() {
-    _authRepository = ref.read(authRepositoryProvider);
     _checkLoginStatus();
     return AuthState();
   }

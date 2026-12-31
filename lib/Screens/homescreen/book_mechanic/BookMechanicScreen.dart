@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'BookMechanicCompletedScreen.dart';
 import 'BookMechanicVehicleDetailsScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
@@ -260,6 +262,43 @@ class _BookMechanicScreenState extends State<BookMechanicScreen> {
               );
             }).toList(),
           ),
+
+          if (kDebugMode) ...[
+            const SizedBox(height: 18),
+            Pressable(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const BookMechanicCompletedScreen(
+                      serviceTitle: 'Full Car Service',
+                      paymentMethod: 'Razorpay (Online)',
+                      totalPaid: 1999,
+                    ),
+                  ),
+                );
+              },
+              child: Container(
+                width: double.infinity,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.formCard,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFD5E1DC)),
+                ),
+                alignment: Alignment.center,
+                child: const Text(
+                  'Bypass to Job Complete (Debug)',
+                  style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.brandContrast,
+                  ),
+                ),
+              ),
+            ),
+          ],
 
           const SizedBox(height: 20),
         ],

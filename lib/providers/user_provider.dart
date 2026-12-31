@@ -45,11 +45,10 @@ class UserState {
 }
 
 class UserNotifier extends Notifier<UserState> {
-  late final IUserRepository _userRepository;
+  IUserRepository get _userRepository => ref.read(userRepositoryProvider);
 
   @override
   UserState build() {
-    _userRepository = ref.read(userRepositoryProvider);
     return UserState();
   }
 

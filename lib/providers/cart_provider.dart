@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/models/store_models.dart';
 import '../data/repositories/store_repository.dart';
+import '../data/services/customer_garage_service.dart';
 import 'store_provider.dart';
 
 class CartItem {
@@ -111,9 +112,46 @@ class CartItem {
   }
 }
 
+class CartReceiptSnapshot {
+  final List<CartItem> items;
+  final double totalMrp;
+  final double totalDiscount;
+  final double deliveryCharges;
+  final double couponDiscount;
+  final String? appliedCoupon;
+  final double grandTotal;
+
+  const CartReceiptSnapshot({
+    required this.items,
+    required this.totalMrp,
+    required this.totalDiscount,
+    required this.deliveryCharges,
+    required this.couponDiscount,
+    required this.appliedCoupon,
+    required this.grandTotal,
+  });
+
+  factory CartReceiptSnapshot.fromCart(
+    CartState cartState,
+    CartNotifier cartNotifier, {
+    double? overrideAmount,
+  }) {
+    return CartReceiptSnapshot(
+      items: List<CartItem>.from(cartState.items),
+      totalMrp: cartNotifier.totalMRP,
+      totalDiscount: cartNotifier.totalDiscount,
+      deliveryCharges: cartNotifier.deliveryCharges,
+      couponDiscount: cartNotifier.discountFreeDelivery,
+      appliedCoupon: cartState.appliedCoupon,
+      grandTotal: overrideAmount ?? cartNotifier.grandTotal,
+    );
+  }
+}
+
 class CartState {
   final List<CartItem> items;
   final String? appliedCoupon;
+  final StoreCouponDto? appliedCouponDetails;
   final Map<String, dynamic>? selectedAddress;
   final List<Map<String, dynamic>> savedAddresses;
   final StoreCartDto? serverCart;
@@ -122,6 +160,7 @@ class CartState {
   CartState({
     required this.items,
     this.appliedCoupon,
+    this.appliedCouponDetails,
     this.selectedAddress,
     this.savedAddresses = const [],
     this.serverCart,
@@ -131,6 +170,7 @@ class CartState {
   CartState copyWith({
     List<CartItem>? items,
     String? appliedCoupon,
+    StoreCouponDto? appliedCouponDetails,
     bool clearCoupon = false,
     Map<String, dynamic>? selectedAddress,
     bool clearAddress = false,
@@ -142,6 +182,9 @@ class CartState {
     return CartState(
       items: items ?? this.items,
       appliedCoupon: clearCoupon ? null : (appliedCoupon ?? this.appliedCoupon),
+      appliedCouponDetails: clearCoupon
+          ? null
+          : (appliedCouponDetails ?? this.appliedCouponDetails),
       selectedAddress: clearAddress ? null : (selectedAddress ?? this.selectedAddress),
       savedAddresses: savedAddresses ?? this.savedAddresses,
       serverCart: clearServerCart ? null : (serverCart ?? this.serverCart),
@@ -230,6 +273,25 @@ class CartNotifier extends Notifier<CartState> {
         }
       } catch (_) {}
 
+      // 4. Merge saved customer addresses (/customer/addresses) so Store & Cart
+      //    always have saved addresses without needing to visit Profile > Saved Address first.
+      try {
+        final remoteAddresses = await CustomerGarageService().getAddresses();
+        for (final dto in remoteAddresses) {
+          final addressData = dto.toUiMap();
+          final exists = addressesList.any((a) =>
+              (a['id'] != null && a['id'].toString() == dto.id) ||
+              (a['fullAddress'] == addressData['fullAddress'] &&
+                  a['houseNo'] == addressData['houseNo']));
+          if (!exists) {
+            addressesList.add(addressData);
+          }
+          if (selected == null && dto.isDefault) {
+            selected = addressData;
+          }
+        }
+      } catch (_) {}
+
       if (selected == null && addressesList.isNotEmpty) {
         selected = addressesList.first;
       }
@@ -251,6 +313,9 @@ class CartNotifier extends Notifier<CartState> {
   }
 
   Future<void> loadCartFromBackend() async {
+    if (state.savedAddresses.isEmpty || state.selectedAddress == null) {
+      loadPersistedAddress();
+    }
     try {
       final cartDto = await _repo.getCart();
       if (cartDto != null) {
@@ -367,8 +432,21 @@ class CartNotifier extends Notifier<CartState> {
     }
   }
 
-  void clearCart() {
-    state = state.copyWith(items: [], clearServerCart: true);
+  Future<void> clearCart({bool syncBackend = false}) async {
+    final itemsToRemove = List<CartItem>.from(state.items);
+    state = state.copyWith(
+      items: [],
+      clearCoupon: true,
+      clearServerCart: true,
+    );
+    if (syncBackend && itemsToRemove.isNotEmpty) {
+      await Future.wait(
+        itemsToRemove.map((item) {
+          final itemId = item.cartItemId ?? item.id;
+          return _repo.removeFromCart(itemId).catchError((_) => false);
+        }),
+      );
+    }
   }
 
   /// Resets in-memory cart, coupon, and address state on logout without
@@ -377,8 +455,11 @@ class CartNotifier extends Notifier<CartState> {
     state = CartState(items: []);
   }
 
-  void applyCoupon(String coupon) {
-    state = state.copyWith(appliedCoupon: coupon);
+  void applyCoupon(StoreCouponDto coupon) {
+    state = state.copyWith(
+      appliedCoupon: coupon.code,
+      appliedCouponDetails: coupon,
+    );
   }
 
   void removeCoupon() {
@@ -538,13 +619,18 @@ class CartNotifier extends Notifier<CartState> {
 
   double get discountFreeDelivery {
     if (state.items.isEmpty) return 0;
-    return 0;
+    final coupon = state.appliedCouponDetails;
+    if (coupon == null) return 0;
+    return coupon.calculateDiscount(subtotal);
   }
 
   double get grandTotal {
     if (state.items.isEmpty) return 0;
     final serverTotal = state.serverCart?.total;
-    if (serverTotal != null && serverTotal > 0) return serverTotal;
+    if (serverTotal != null && serverTotal > 0) {
+      final adjusted = serverTotal - discountFreeDelivery;
+      return adjusted > 0 ? adjusted : 0;
+    }
     final total = subtotal + gstAmount + deliveryCharges + handlingCharges - discountFreeDelivery;
     return total > 0 ? total : 0;
   }

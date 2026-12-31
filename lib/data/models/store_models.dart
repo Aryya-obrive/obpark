@@ -728,3 +728,397 @@ class VerifyPaymentDto {
     };
   }
 }
+
+class StoreOrderItemDto {
+  final String id;
+  final String productId;
+  final String name;
+  final int quantity;
+  final double unitPrice;
+  final double totalPrice;
+  final String? imageUrl;
+  final String? variant;
+
+  const StoreOrderItemDto({
+    required this.id,
+    required this.productId,
+    required this.name,
+    required this.quantity,
+    required this.unitPrice,
+    required this.totalPrice,
+    this.imageUrl,
+    this.variant,
+  });
+
+  String get fullImageUrl => resolveStoreImageUrl(imageUrl);
+
+  factory StoreOrderItemDto.fromJson(Map<String, dynamic> json) {
+    final prodMap = json['product'] is Map
+        ? Map<String, dynamic>.from(json['product'] as Map)
+        : null;
+
+    double parseDouble(dynamic val, [double fallback = 0.0]) {
+      if (val is num) return val.toDouble();
+      if (val != null) return double.tryParse(val.toString()) ?? fallback;
+      return fallback;
+    }
+
+    int parseInt(dynamic val, [int fallback = 1]) {
+      if (val is int) return val;
+      if (val is num) return val.toInt();
+      if (val != null) return int.tryParse(val.toString()) ?? fallback;
+      return fallback;
+    }
+
+    final qty = parseInt(json['quantity'] ?? json['qty'], 1).clamp(1, 999);
+    final rawUnit = parseDouble(
+      json['unitPrice'] ??
+          json['price'] ??
+          json['productCost'] ??
+          prodMap?['productCost'] ??
+          prodMap?['price'],
+      0.0,
+    );
+    final rawTotal = parseDouble(
+      json['totalPrice'] ?? json['total'] ?? json['subtotal'],
+      rawUnit * qty,
+    );
+    final effectiveUnit = rawUnit > 0 ? rawUnit : (qty > 0 ? rawTotal / qty : 0.0);
+
+    final rawImage = json['imageUrl']?.toString() ??
+        json['image']?.toString() ??
+        prodMap?['productImage']?.toString() ??
+        prodMap?['image']?.toString() ??
+        prodMap?['imageUrl']?.toString();
+
+    return StoreOrderItemDto(
+      id: (json['id'] ?? json['_id'] ?? '').toString(),
+      productId: (json['productId'] ?? prodMap?['productId'] ?? prodMap?['id'] ?? '').toString(),
+      name: (json['productName'] ??
+              json['name'] ??
+              json['title'] ??
+              prodMap?['productName'] ??
+              prodMap?['productHeading'] ??
+              'Store Item')
+          .toString(),
+      quantity: qty,
+      unitPrice: effectiveUnit,
+      totalPrice: rawTotal > 0 ? rawTotal : effectiveUnit * qty,
+      imageUrl: rawImage,
+      variant: json['variant']?.toString() ??
+          json['size']?.toString() ??
+          json['color']?.toString(),
+    );
+  }
+}
+
+class StoreOrderDto {
+  final String id;
+  final String orderCode;
+  final String? razorpayOrderId;
+  final String? paymentId;
+  final String status;
+  final String paymentStatus;
+  final double totalAmount;
+  final double subtotal;
+  final double discount;
+  final double shipping;
+  final String? couponCode;
+  final DateTime? createdAt;
+  final String shippingSummary;
+  final List<StoreOrderItemDto> items;
+  final bool isSamplePreview;
+
+  const StoreOrderDto({
+    required this.id,
+    required this.orderCode,
+    this.razorpayOrderId,
+    this.paymentId,
+    required this.status,
+    required this.paymentStatus,
+    required this.totalAmount,
+    this.subtotal = 0.0,
+    this.discount = 0.0,
+    this.shipping = 0.0,
+    this.couponCode,
+    this.createdAt,
+    this.shippingSummary = '',
+    this.items = const [],
+    this.isSamplePreview = false,
+  });
+
+  bool get isPaid {
+    final p = paymentStatus.toUpperCase().replaceAll(' ', '_');
+    final s = status.toUpperCase().replaceAll(' ', '_');
+    if (p == 'PENDING' ||
+        p == 'UNPAID' ||
+        p == 'FAILED' ||
+        p == 'CANCELLED' ||
+        p == 'CANCELED') {
+      return false;
+    }
+    if (p == 'PAID' ||
+        p == 'SUCCESS' ||
+        p == 'COMPLETED' ||
+        p == 'CAPTURED' ||
+        p == 'REFUNDED') {
+      return true;
+    }
+    if (s == 'PENDING' ||
+        s == 'CREATED' ||
+        s == 'FAILED' ||
+        s == 'CANCELLED' ||
+        s == 'CANCELED') {
+      return false;
+    }
+    const paidFulfillmentStatuses = {
+      'CONFIRMED',
+      'PAID',
+      'PACKED',
+      'PROCESSING',
+      'READY_TO_SHIP',
+      'SHIPPED',
+      'IN_TRANSIT',
+      'DISPATCHED',
+      'OUT_FOR_DELIVERY',
+      'DELIVERED',
+      'RETURN_REQUESTED',
+      'RETURN_INITIATED',
+      'RETURNED',
+      'REFUNDED',
+    };
+    return paidFulfillmentStatuses.contains(s) ||
+        (paymentId != null && paymentId!.trim().isNotEmpty);
+  }
+
+  factory StoreOrderDto.fromJson(Map<String, dynamic> json) {
+    double parseDouble(dynamic val, [double fallback = 0.0]) {
+      if (val is num) return val.toDouble();
+      if (val != null) return double.tryParse(val.toString()) ?? fallback;
+      return fallback;
+    }
+
+    final rawItems = json['items'] ??
+        json['orderItems'] ??
+        json['products'] ??
+        const <dynamic>[];
+    final parsedItems = rawItems is List
+        ? rawItems
+            .whereType<Map>()
+            .map((e) => StoreOrderItemDto.fromJson(Map<String, dynamic>.from(e)))
+            .toList()
+        : <StoreOrderItemDto>[];
+
+    final rawId = (json['id'] ?? json['_id'] ?? '').toString();
+    final rawCode = (json['orderNumber'] ??
+            json['orderCode'] ??
+            json['orderId'] ??
+            json['razorpayOrderId'] ??
+            rawId)
+        .toString();
+
+    final rawCreated = json['createdAt'] ?? json['orderDate'] ?? json['updatedAt'];
+    final createdAt =
+        rawCreated != null ? DateTime.tryParse(rawCreated.toString()) : null;
+
+    String addressText = '';
+    final addr = json['shippingAddress'] ?? json['address'] ?? json['billingAddress'];
+    if (addr is Map) {
+      final parts = [
+        addr['address'] ?? addr['addressLine1'],
+        addr['city'],
+        addr['state'],
+        addr['postalCode'] ?? addr['zipCode'],
+      ]
+          .map((e) => e?.toString().trim() ?? '')
+          .where((s) => s.isNotEmpty)
+          .toList();
+      addressText = parts.join(', ');
+    } else if (addr is String) {
+      addressText = addr.trim();
+    }
+
+    final itemsSum = parsedItems.fold<double>(
+      0.0,
+      (sum, item) => sum + item.totalPrice,
+    );
+    final rawTotal = parseDouble(
+      json['totalAmount'] ??
+          json['grandTotal'] ??
+          json['finalAmount'] ??
+          json['total'] ??
+          json['amount'],
+      itemsSum,
+    );
+
+    String? pickNonEmpty(List<dynamic> candidates) {
+      for (final c in candidates) {
+        final v = c?.toString().trim() ?? '';
+        if (v.isNotEmpty && v.toLowerCase() != 'null') return v;
+      }
+      return null;
+    }
+
+    final rawStatus = pickNonEmpty([
+          json['deliveryStatus'],
+          json['shipmentStatus'],
+          json['fulfillmentStatus'],
+          json['status'],
+          json['orderStatus'],
+        ]) ??
+        'PENDING';
+    final rawPaymentStatus = pickNonEmpty([
+          json['paymentStatus'],
+          json['payment_status'],
+        ]) ??
+        rawStatus;
+
+    return StoreOrderDto(
+      id: rawId.isNotEmpty ? rawId : rawCode,
+      orderCode: rawCode.isNotEmpty ? rawCode : rawId,
+      razorpayOrderId:
+          json['razorpayOrderId']?.toString() ?? json['razorpay_order_id']?.toString(),
+      paymentId: json['razorpayPaymentId']?.toString() ??
+          json['razorpay_payment_id']?.toString() ??
+          json['paymentId']?.toString(),
+      status: rawStatus,
+      paymentStatus: rawPaymentStatus,
+      totalAmount: rawTotal > 0 ? rawTotal : itemsSum,
+      subtotal: parseDouble(json['subtotal'] ?? json['mrp'], itemsSum),
+      discount: parseDouble(json['discount'] ?? json['totalDiscount'], 0.0),
+      shipping: parseDouble(
+        json['shipping'] ?? json['deliveryCharges'] ?? json['shippingFee'],
+        0.0,
+      ),
+      couponCode: json['couponCode']?.toString(),
+      createdAt: createdAt,
+      shippingSummary: addressText,
+      items: parsedItems,
+    );
+  }
+}
+
+class StoreCouponDto {
+  final String id;
+  final String code;
+  final String title;
+  final String description;
+  final String discountType;
+  final double discountValue;
+  final double minOrderAmount;
+  final double? maxDiscountAmount;
+  final bool isActive;
+  final DateTime? expiresAt;
+
+  const StoreCouponDto({
+    required this.id,
+    required this.code,
+    this.title = '',
+    this.description = '',
+    required this.discountType,
+    required this.discountValue,
+    this.minOrderAmount = 0.0,
+    this.maxDiscountAmount,
+    this.isActive = true,
+    this.expiresAt,
+  });
+
+  bool get isPercentage {
+    final t = discountType.toUpperCase();
+    return t.contains('PERCENT') || t == '%';
+  }
+
+  bool get isValidNow {
+    if (!isActive || code.trim().isEmpty || discountValue <= 0) return false;
+    if (expiresAt != null && expiresAt!.isBefore(DateTime.now())) return false;
+    return true;
+  }
+
+  double calculateDiscount(double subtotal) {
+    if (!isValidNow || subtotal <= 0 || subtotal < minOrderAmount) return 0.0;
+    double raw = isPercentage
+        ? (subtotal * (discountValue / 100.0))
+        : discountValue;
+    if (isPercentage &&
+        maxDiscountAmount != null &&
+        maxDiscountAmount! > 0 &&
+        raw > maxDiscountAmount!) {
+      raw = maxDiscountAmount!;
+    }
+    return raw.clamp(0.0, subtotal);
+  }
+
+  String get discountSummaryText {
+    if (isPercentage) {
+      final pct = discountValue % 1 == 0
+          ? discountValue.toInt().toString()
+          : discountValue.toStringAsFixed(1);
+      final cap = (maxDiscountAmount != null && maxDiscountAmount! > 0)
+          ? ' (up to ₹${maxDiscountAmount!.toStringAsFixed(0)})'
+          : '';
+      return 'Save $pct%$cap';
+    }
+    return 'Save ₹${discountValue.toStringAsFixed(0)}';
+  }
+
+  factory StoreCouponDto.fromJson(Map<String, dynamic> json) {
+    double parseDouble(dynamic val, [double fallback = 0.0]) {
+      if (val is num) return val.toDouble();
+      if (val != null) return double.tryParse(val.toString()) ?? fallback;
+      return fallback;
+    }
+
+    final rawMax = json['maxDiscountAmount'] ??
+        json['maxDiscount'] ??
+        json['max_discount'];
+    final maxDiscount = rawMax != null ? parseDouble(rawMax, 0.0) : null;
+
+    final rawExp = json['expiresAt'] ??
+        json['validUntil'] ??
+        json['expiryDate'] ??
+        json['endDate'];
+    final expiresAt =
+        rawExp != null ? DateTime.tryParse(rawExp.toString()) : null;
+
+    final activeRaw = json['isActive'] ?? json['active'];
+    final isActive = activeRaw is bool
+        ? activeRaw
+        : (activeRaw?.toString().toLowerCase() != 'false');
+
+    final code = (json['code'] ?? json['couponCode'] ?? '')
+        .toString()
+        .trim()
+        .toUpperCase();
+
+    return StoreCouponDto(
+      id: (json['id'] ?? json['_id'] ?? code).toString(),
+      code: code,
+      title: (json['title'] ?? json['name'] ?? '').toString().trim(),
+      description: (json['description'] ?? json['subtitle'] ?? '').toString().trim(),
+      discountType: (json['discountType'] ??
+              json['type'] ??
+              (json['percentage'] != null ? 'PERCENTAGE' : 'FLAT'))
+          .toString(),
+      discountValue: parseDouble(
+        json['discountValue'] ??
+            json['value'] ??
+            json['discount'] ??
+            json['amount'] ??
+            json['percentage'],
+        0.0,
+      ),
+      minOrderAmount: parseDouble(
+        json['minOrderValue'] ??
+            json['minOrderAmount'] ??
+            json['minCartValue'] ??
+            json['minimumAmount'] ??
+            json['minAmount'],
+        0.0,
+      ),
+      maxDiscountAmount:
+          (maxDiscount != null && maxDiscount > 0) ? maxDiscount : null,
+      isActive: isActive,
+      expiresAt: expiresAt,
+    );
+  }
+}

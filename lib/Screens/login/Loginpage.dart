@@ -11,7 +11,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'OtpScreen.dart';
 import '../../providers/user_provider.dart';
 import '../../providers/auth_provider.dart';
-import '../homescreen/HomeScreen.dart';
+import 'LoginSuccessTransitionScreen.dart';
 import '../../services/store_location_mismatch_service.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 
@@ -106,7 +106,9 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
       StoreLocationMismatchService.resetSession();
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const ObparkHomeScreen()),
+        MaterialPageRoute(
+          builder: (_) => const LoginSuccessTransitionScreen(),
+        ),
         (route) => false,
       );
     } catch (error) {
@@ -193,12 +195,12 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
           context,
           PageRouteBuilder(
             pageBuilder: (context, animation, secondaryAnimation) =>
-                const ObparkHomeScreen(),
+                const LoginSuccessTransitionScreen(),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
               return FadeTransition(opacity: animation, child: child);
             },
-            transitionDuration: const Duration(milliseconds: 300),
+            transitionDuration: const Duration(milliseconds: 260),
           ),
           (route) => false,
         );
@@ -256,12 +258,12 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
           context,
           PageRouteBuilder(
             pageBuilder: (context, animation, secondaryAnimation) =>
-                const ObparkHomeScreen(),
+                const LoginSuccessTransitionScreen(),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
               return FadeTransition(opacity: animation, child: child);
             },
-            transitionDuration: const Duration(milliseconds: 300),
+            transitionDuration: const Duration(milliseconds: 260),
           ),
           (route) => false,
         );

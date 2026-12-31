@@ -77,11 +77,10 @@ class VehicleState {
 }
 
 class VehicleNotifier extends Notifier<VehicleState> {
-  late final IVehicleRepository _repo;
+  IVehicleRepository get _repo => ref.read(vehicleRepositoryProvider);
 
   @override
   VehicleState build() {
-    _repo = ref.read(vehicleRepositoryProvider);
     return VehicleState();
   }
 

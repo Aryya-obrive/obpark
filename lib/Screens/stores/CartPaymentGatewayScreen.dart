@@ -9,6 +9,7 @@ import '../../data/services/customer_garage_service.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/store_provider.dart';
 import '../../providers/user_provider.dart';
+import 'CartPaymentFailedScreen.dart';
 import 'CartPaymentSuccessScreen.dart';
 
 class CartPaymentGatewayScreen extends ConsumerStatefulWidget {
@@ -68,6 +69,7 @@ class _CartPaymentGatewayScreenState
 
   late Razorpay _razorpay;
   bool _isProcessing = false;
+  bool _isVerifyingPayment = false;
   PaymentOrderResponseDto? _orderResponse;
   String? _errorMessage;
   _GatewayPaymentMethod _selectedMethod = _GatewayPaymentMethod.upi;
@@ -76,7 +78,6 @@ class _CartPaymentGatewayScreenState
   void initState() {
     super.initState();
     _initRazorpay();
-    _fetchOrder();
   }
 
   void _initRazorpay() {
@@ -182,51 +183,27 @@ class _CartPaymentGatewayScreenState
     };
   }
 
-  Future<void> _fetchOrder() async {
-    setState(() {
-      _isProcessing = true;
-      _errorMessage = null;
-    });
-
-    final repo = ref.read(storeRepositoryProvider);
-    final cartState = ref.read(cartProvider);
-
-    try {
-      final shippingAddress = await _resolveShippingAddress();
-      final orderItems = cartState.items
-          .map((i) => {
-                'productId': i.productId ?? i.id,
-                'quantity': i.quantity,
-              })
-          .toList();
-      final order = await repo.createPaymentOrder(
-        CreatePaymentOrderDto(
-          items: orderItems,
-          expectedAmount: widget.amount,
-          gateway: 'RAZORPAY',
-          couponCode: cartState.appliedCoupon,
-          shippingAddress: shippingAddress,
+  Future<void> _openFailedScreen({
+    String? orderId,
+    required String errorMessage,
+  }) async {
+    if (!mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CartPaymentFailedScreen(
+          orderId: orderId,
+          amount: widget.amount,
+          errorMessage: errorMessage,
         ),
-      );
-      if (mounted) {
-        setState(() {
-          _orderResponse = order;
-          _isProcessing = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = 'Failed to initialize order: $e';
-          _isProcessing = false;
-        });
-      }
-    }
+      ),
+    );
   }
 
   void _handlePaymentSuccess(PaymentSuccessResponse response) async {
     setState(() {
       _isProcessing = true;
+      _isVerifyingPayment = true;
       _errorMessage = null;
     });
     final repo = ref.read(storeRepositoryProvider);
@@ -238,9 +215,14 @@ class _CartPaymentGatewayScreenState
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _errorMessage =
-            'Payment verification failed: missing order or payment confirmation from gateway.';
+        _isVerifyingPayment = false;
+        _orderResponse = null;
       });
+      await _openFailedScreen(
+        orderId: finalOrderId,
+        errorMessage:
+            'Missing order or payment confirmation from gateway. No charge was confirmed.',
+      );
       return;
     }
 
@@ -255,42 +237,60 @@ class _CartPaymentGatewayScreenState
     } catch (e) {
       debugPrint('Backend payment verification failed: $e');
       if (!mounted) return;
+      final cleanError = e.toString().replaceFirst('Exception: ', '').trim();
       setState(() {
         _isProcessing = false;
-        _errorMessage = 'Payment verification failed: $e';
+        _isVerifyingPayment = false;
+        _orderResponse = null;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Payment verification failed: $e'),
-          backgroundColor: AppColors.error,
-          duration: const Duration(seconds: 5),
-        ),
+      await _openFailedScreen(
+        orderId: finalOrderId,
+        errorMessage: cleanError.isNotEmpty
+            ? cleanError
+            : 'Payment verification failed. Please retry.',
       );
       return;
     }
 
     if (!mounted) return;
-    setState(() => _isProcessing = false);
+    // Capture snapshot before emptying the cart so the receipt keeps full details.
+    final cartState = ref.read(cartProvider);
+    final cartNotifier = ref.read(cartProvider.notifier);
+    final receiptSnapshot = CartReceiptSnapshot.fromCart(
+      cartState,
+      cartNotifier,
+      overrideAmount: widget.amount,
+    );
+    await cartNotifier.clearCart(syncBackend: true);
 
-    final success = await Navigator.push(
+    if (!mounted) return;
+    setState(() {
+      _isProcessing = false;
+      _isVerifyingPayment = false;
+    });
+
+    await Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (context) => CartPaymentSuccessScreen(
           orderId: finalOrderId,
           paymentId: paymentId,
           amount: widget.amount,
+          receiptSnapshot: receiptSnapshot,
+          clearCartOnSuccess: false,
         ),
       ),
     );
-
-    if (success == true && mounted) {
-      Navigator.pop(context, true);
-    }
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {
     if (!mounted) return;
-    setState(() => _isProcessing = false);
+    final failedOrderId = _orderResponse?.orderId;
+    setState(() {
+      _isProcessing = false;
+      _isVerifyingPayment = false;
+      _orderResponse = null;
+    });
 
     final rawMsg = response.message?.trim().toLowerCase() ?? '';
     final isCancelled = response.code == Razorpay.PAYMENT_CANCELLED ||
@@ -302,42 +302,16 @@ class _CartPaymentGatewayScreenState
         rawMsg.contains('user back');
 
     final String displayMsg = isCancelled
-        ? 'Payment cancelled'
+        ? 'Payment was cancelled before completion.'
         : (response.message != null &&
                 response.message!.isNotEmpty &&
                 rawMsg != 'undefined'
             ? response.message!
-            : 'Payment could not be processed');
+            : 'Payment could not be processed. Please try again.');
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(
-              isCancelled ? Icons.info_outline : Icons.error_outline,
-              color: isCancelled ? AppColors.brandPrimary : Colors.white,
-              size: 18,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                displayMsg,
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: isCancelled ? AppColors.darkBackground : AppColors.error,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        margin: const EdgeInsets.all(16),
-        duration: const Duration(seconds: 3),
-      ),
+    _openFailedScreen(
+      orderId: failedOrderId,
+      errorMessage: displayMsg,
     );
   }
 
@@ -450,6 +424,67 @@ class _CartPaymentGatewayScreenState
   @override
   Widget build(BuildContext context) {
     final cartState = ref.watch(cartProvider);
+
+    if (_isVerifyingPayment) {
+      return PopScope(
+        canPop: false,
+        child: Scaffold(
+          backgroundColor: AppColors.background,
+          body: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 82,
+                      height: 82,
+                      decoration: BoxDecoration(
+                        color: AppColors.formCard,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: const Center(
+                        child: SizedBox(
+                          width: 34,
+                          height: 34,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 3.2,
+                            color: AppColors.brandContrast,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    const Text(
+                      'Verifying Payment...',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Confirming your transaction with OBPARK.\nPlease wait and do not close this screen.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 12.5,
+                        color: AppColors.textSecondary,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,

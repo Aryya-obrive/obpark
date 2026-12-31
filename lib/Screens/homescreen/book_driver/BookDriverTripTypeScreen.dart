@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'BookDriverPreferenceScreen.dart';
 import 'BookDriverSelectDateTimeScreen.dart';
 import 'BookDriverChooseLocationScreen.dart';
+import 'BookDriverTripCompletedScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/widgets/pressable.dart';
 
@@ -205,6 +208,53 @@ class _BookDriverTripTypeScreenState extends State<BookDriverTripTypeScreen> {
                 onPillTap: _openSchedulePicker,
                 onCardTap: _openSchedulePicker,
               ),
+
+              if (kDebugMode) ...[
+                const SizedBox(height: 22),
+                Pressable(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => BookDriverTripCompletedScreen(
+                          driverPreference: DriverPreferenceOption(
+                            id: 'standard',
+                            title: 'Experienced Driver',
+                            subtitle: 'Manual & Automatic',
+                            priceText: '₹549',
+                            icon: Icons.directions_car_rounded,
+                          ),
+                          pickupLocation: 'MG Road, Bengaluru',
+                          dropoffLocation: 'Indiranagar, Bengaluru',
+                          tripType: 'One Way',
+                          bookingCode: 'OBD-PREVIEW',
+                          driverName: 'Ramesh Kumar',
+                          estimatedFare: 549.0,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: AppColors.formCard,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFD5E1DC)),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Text(
+                      'Bypass to Job Complete (Debug)',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.brandContrast,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

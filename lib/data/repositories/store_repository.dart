@@ -33,7 +33,9 @@ abstract class StoreRepository {
   Future<BillingAddressDto?> updateBillingAddress(String id, Map<String, dynamic> data);
   Future<bool> deleteBillingAddress(String id);
 
-  // Payment
+  // Payment, Orders & Coupons
   Future<PaymentOrderResponseDto?> createPaymentOrder(CreatePaymentOrderDto dto);
   Future<Map<String, dynamic>?> verifyPayment(VerifyPaymentDto dto);
+  Future<List<StoreOrderDto>> getMyOrders();
+  Future<List<StoreCouponDto>> getCoupons();
 }

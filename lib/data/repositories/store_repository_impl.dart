@@ -393,4 +393,82 @@ class StoreRepositoryImpl implements StoreRepository {
       ),
     );
   }
+
+  @override
+  Future<List<StoreOrderDto>> getMyOrders() async {
+    var response = await _apiClient.get('/orders', authenticated: true);
+    if (response.statusCode == 404) {
+      response = await _apiClient.get('/orders/my', authenticated: true);
+    }
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (response.body.trim().isEmpty) return const [];
+      final decoded = jsonDecode(response.body);
+      final rawList = _extractList(
+        decoded,
+        ['orders', 'items', 'data', 'results', 'records'],
+      );
+      final orders = <StoreOrderDto>[];
+      for (final entry in rawList) {
+        if (entry is Map) {
+          try {
+            orders.add(
+              StoreOrderDto.fromJson(Map<String, dynamic>.from(entry)),
+            );
+          } catch (e) {
+            debugPrint('Store skipped malformed order: $e');
+          }
+        }
+      }
+      orders.sort((a, b) {
+        final aDt = a.createdAt ?? DateTime(2000);
+        final bDt = b.createdAt ?? DateTime(2000);
+        return bDt.compareTo(aDt);
+      });
+      return orders;
+    }
+
+    throw Exception(
+      _extractErrorMessage(
+        response.body,
+        'Unable to load your store orders (HTTP ${response.statusCode}).',
+      ),
+    );
+  }
+
+  @override
+  Future<List<StoreCouponDto>> getCoupons() async {
+    final response =
+        await _apiClient.get('/coupons/available', authenticated: true);
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (response.body.trim().isEmpty) return const [];
+      final decoded = jsonDecode(response.body);
+      final rawList = _extractList(
+        decoded,
+        ['coupons', 'items', 'data', 'results', 'records'],
+      );
+      final coupons = <StoreCouponDto>[];
+      for (final entry in rawList) {
+        if (entry is Map) {
+          try {
+            final dto =
+                StoreCouponDto.fromJson(Map<String, dynamic>.from(entry));
+            if (dto.isValidNow) {
+              coupons.add(dto);
+            }
+          } catch (e) {
+            debugPrint('Store skipped malformed coupon: $e');
+          }
+        }
+      }
+      return coupons;
+    }
+
+    throw Exception(
+      _extractErrorMessage(
+        response.body,
+        'Unable to load store coupons (HTTP ${response.statusCode}).',
+      ),
+    );
+  }
 }

@@ -5,6 +5,7 @@ import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:ob_park/data/services/active_driver_trip_store.dart';
@@ -112,6 +113,10 @@ class _BookDriverTrackDriverScreenState
   bool _hasSubmittedRating = false;
   bool _hasHandledCancellation = false;
   bool _isBottomSheetOpen = false;
+  bool _isPaying = false;
+  bool _isPaid = false;
+  String? _activeOrderId;
+  late final Razorpay _razorpay;
 
   DateTime? _lastRouteFetch;
   List<LatLng> _activePolylinePoints = [];
@@ -168,6 +173,10 @@ class _BookDriverTrackDriverScreenState
     _trackingService = DriverTrackingService();
     _bookingService = DriverBookingService();
     _apiClient = ApiClient();
+    _razorpay = Razorpay();
+    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
+    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
+    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, (_) {});
     final envKey = dotenv.isInitialized
         ? (dotenv.maybeGet('MAPS_API_KEY')?.trim() ?? '')
         : '';
@@ -202,6 +211,7 @@ class _BookDriverTrackDriverScreenState
       _refreshMapOverlays();
       _refreshOsrmRoute(force: true);
       _startLiveTracking();
+      _checkPaymentStatus();
     } else {
       _driverCurrentLocation = _driverInitialFallback;
       _refreshMapOverlays();
@@ -211,6 +221,7 @@ class _BookDriverTrackDriverScreenState
 
   @override
   void dispose() {
+    _razorpay.clear();
     _driverMovementTimer?.cancel();
     _fallbackPollTimer?.cancel();
     _locationSub?.cancel();
@@ -547,6 +558,81 @@ class _BookDriverTrackDriverScreenState
       });
       _refreshMapOverlays();
     });
+  }
+
+  Future<void> _checkPaymentStatus() async {
+    final id = widget.bookingId;
+    if (id == null || id.trim().isEmpty) return;
+    final status = await _bookingService.getBookingPaymentStatus(id);
+    if (!mounted || status == null) return;
+    if (status.isPaid) {
+      setState(() => _isPaid = true);
+    }
+  }
+
+  Future<void> _startRazorpayCheckout() async {
+    final id = widget.bookingId;
+    if (id == null || id.trim().isEmpty || _isPaying || _isPaid) return;
+    setState(() => _isPaying = true);
+    try {
+      final init = await _bookingService.initiateBookingPayment(id);
+      if (!mounted) return;
+      _activeOrderId = init.orderId;
+      _razorpay.open({
+        'key': init.keyId,
+        'amount': init.amount,
+        'currency': init.currency,
+        'order_id': init.orderId,
+        'name': 'OBPARK',
+        'description': 'Trip Fare (${_bookingCode ?? id})',
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isPaying = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
+  }
+
+  Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
+    final id = widget.bookingId;
+    if (id == null || !mounted) return;
+    try {
+      await _bookingService.verifyBookingPayment(
+        bookingId: id,
+        razorpayOrderId: response.orderId ?? _activeOrderId ?? '',
+        razorpayPaymentId: response.paymentId ?? '',
+        razorpaySignature: response.signature ?? '',
+      );
+      if (!mounted) return;
+      setState(() {
+        _isPaid = true;
+        _isPaying = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Payment verified! Booking marked as PAID.'),
+          backgroundColor: AppColors.darkBackground,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isPaying = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
+  }
+
+  void _handlePaymentError(PaymentFailureResponse response) {
+    if (!mounted) return;
+    setState(() => _isPaying = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(response.message ?? 'Payment cancelled or failed.'),
+      ),
+    );
   }
 
   void _fitBounds() {
@@ -1003,6 +1089,46 @@ class _BookDriverTrackDriverScreenState
                         ),
                       ],
                     ),
+
+                    if (_hasRealBooking && _tripStatus == 'IN_PROGRESS') ...[
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: OutlinedButton.icon(
+                          onPressed: (_isPaid || _isPaying)
+                              ? null
+                              : _startRazorpayCheckout,
+                          icon: Icon(
+                            _isPaid ? Icons.verified : Icons.payment_rounded,
+                            color: _isPaid ? AppColors.success : primaryDark,
+                            size: 18,
+                          ),
+                          label: Text(
+                            _isPaid
+                                ? 'Fare Paid${widget.estimatedFare != null && widget.estimatedFare! > 0 ? ' (₹${widget.estimatedFare!.toStringAsFixed(0)})' : ''}'
+                                : (_isPaying
+                                    ? 'Opening Razorpay...'
+                                    : 'Pay Fare Online${widget.estimatedFare != null && widget.estimatedFare! > 0 ? ' (₹${widget.estimatedFare!.toStringAsFixed(0)})' : ''}'),
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.bold,
+                              color: _isPaid ? AppColors.success : primaryDark,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(
+                              color: _isPaid ? AppColors.success : primaryDark,
+                              width: 1.3,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
 
                     // Share Trip Details / Rate Driver Row
                     Row(

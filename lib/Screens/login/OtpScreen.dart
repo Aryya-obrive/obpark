@@ -5,7 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/auth_provider.dart';
-import '../homescreen/HomeScreen.dart';
+import 'LoginSuccessTransitionScreen.dart';
 import '../../services/store_location_mismatch_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
@@ -92,11 +92,12 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           Navigator.pushAndRemoveUntil(
             context,
             PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) => const ObparkHomeScreen(),
+              pageBuilder: (context, animation, secondaryAnimation) =>
+                  const LoginSuccessTransitionScreen(),
               transitionsBuilder: (context, animation, secondaryAnimation, child) {
                 return FadeTransition(opacity: animation, child: child);
               },
-              transitionDuration: const Duration(milliseconds: 300),
+              transitionDuration: const Duration(milliseconds: 260),
             ),
             (route) => false,
           );
