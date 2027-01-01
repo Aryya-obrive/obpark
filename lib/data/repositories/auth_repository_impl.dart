@@ -13,6 +13,17 @@ class AuthRepositoryImpl implements IAuthRepository {
         _apiClient = apiClient ?? ApiClient();
 
   @override
+  Future<bool> sendWhatsAppOtp(String phoneNumber) async {
+    return await _remoteService.sendWhatsAppOtp(phoneNumber);
+  }
+
+  @override
+  Future<bool> verifyWhatsAppOtp(String phoneNumber, String otp) async {
+    final tokens = await _remoteService.verifyWhatsAppOtp(phoneNumber, otp);
+    return tokens.accessToken.isNotEmpty;
+  }
+
+  @override
   Future<bool> loginWithFirebaseToken(String firebaseIdToken) async {
     final tokens = await _remoteService.loginWithFirebaseToken(firebaseIdToken);
     return tokens.accessToken.isNotEmpty;

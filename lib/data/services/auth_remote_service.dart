@@ -8,6 +8,88 @@ class AuthRemoteService {
 
   AuthRemoteService({ApiClient? apiClient}) : _apiClient = apiClient ?? ApiClient();
 
+  String _formatIndianE164(String phoneNumber) {
+    final digits = phoneNumber.replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 10) {
+      throw Exception('Please enter a valid 10-digit mobile number.');
+    }
+    if (digits.startsWith('91') && digits.length == 12) {
+      return '+$digits';
+    }
+    return '+91${digits.substring(digits.length - 10)}';
+  }
+
+  String _extractErrorMessage(String body, String fallback) {
+    if (body.isEmpty) return fallback;
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map<String, dynamic>) {
+        final msg = decoded['message'];
+        if (msg is List && msg.isNotEmpty) return msg.join(', ');
+        if (msg is String && msg.trim().isNotEmpty) return msg.trim();
+      }
+    } catch (_) {}
+    return fallback;
+  }
+
+  Future<bool> sendWhatsAppOtp(String phoneNumber) async {
+    final e164Phone = _formatIndianE164(phoneNumber);
+    final response = await _apiClient.post(
+      '/auth/whatsapp/send-otp',
+      authenticated: false,
+      body: {
+        'phoneNumber': e164Phone,
+        'targetRole': 'CUSTOMER',
+        'source': 'APP',
+      },
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return true;
+    }
+
+    throw Exception(
+      _extractErrorMessage(response.body, 'Unable to send WhatsApp OTP. Please try again.'),
+    );
+  }
+
+  Future<AuthTokensDto> verifyWhatsAppOtp(String phoneNumber, String otp) async {
+    final e164Phone = _formatIndianE164(phoneNumber);
+    final cleanOtp = otp.replaceAll(RegExp(r'\D'), '');
+    if (cleanOtp.length != 6) {
+      throw Exception('Please enter the 6-digit verification code.');
+    }
+
+    final response = await _apiClient.post(
+      '/auth/whatsapp/verify-otp',
+      authenticated: false,
+      body: {
+        'phoneNumber': e164Phone,
+        'otp': cleanOtp,
+        'targetRole': 'CUSTOMER',
+        'source': 'APP',
+      },
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final tokens = AuthTokensDto.fromJson(data);
+      if (tokens.accessToken.isEmpty) {
+        throw Exception('Verification succeeded but session token was missing.');
+      }
+      await _apiClient.saveTokens(
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+        userId: tokens.userId,
+      );
+      return tokens;
+    }
+
+    throw Exception(
+      _extractErrorMessage(response.body, 'Invalid verification code. Please try again.'),
+    );
+  }
+
   Future<AuthTokensDto> loginWithFirebaseToken(String firebaseIdToken) async {
     Object? lastError;
 

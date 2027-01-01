@@ -3,6 +3,7 @@ import 'package:ob_park/widgets/pressable.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/auth_provider.dart';
 import 'LoginSuccessTransitionScreen.dart';
@@ -12,14 +13,16 @@ import 'package:ob_park/core/theme/app_colors.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
   final String phoneNumber;
-  final String verificationId;
+  final String? verificationId;
   final int? resendToken;
+  final bool isWhatsApp;
 
   const OtpScreen({
     super.key,
     required this.phoneNumber,
-    required this.verificationId,
+    this.verificationId,
     this.resendToken,
+    this.isWhatsApp = false,
   });
 
   @override
@@ -31,16 +34,27 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
   bool _isVerifying = false;
   bool _isResending = false;
+  bool _isSwitchingToSms = false;
   Timer? _resendTimer;
   int _resendCountdown = 0;
-  late String _verificationId;
+  String? _verificationId;
   int? _resendToken;
+  late bool _isWhatsApp;
 
   @override
   void initState() {
     super.initState();
     _verificationId = widget.verificationId;
     _resendToken = widget.resendToken;
+    _isWhatsApp = widget.isWhatsApp;
+  }
+
+  String get _maskedPhone {
+    final digits = widget.phoneNumber.replaceAll(RegExp(r'\D'), '');
+    if (digits.length >= 4) {
+      return '+91 ••••• ••${digits.substring(digits.length - 4)}';
+    }
+    return '+91 ${widget.phoneNumber}';
   }
 
   void _startResendTimer() {
@@ -62,13 +76,60 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     });
   }
 
+  void _navigateHome() {
+    StoreLocationMismatchService.resetSession();
+    Navigator.pushAndRemoveUntil(
+      context,
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            const LoginSuccessTransitionScreen(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+        transitionDuration: const Duration(milliseconds: 260),
+      ),
+      (route) => false,
+    );
+  }
+
   Future<void> _verifyOtp() async {
-    final smsCode = _controllers.map((c) => c.text).join('');
-    if (smsCode.length < 6) return;
+    final code = _controllers.map((c) => c.text).join('');
+    if (code.length < 6) return;
+
+    if (_isWhatsApp) {
+      if (_isVerifying) return;
+      setState(() => _isVerifying = true);
+      try {
+        final success = await ref
+            .read(authProvider.notifier)
+            .verifyWhatsAppOtp(widget.phoneNumber, code);
+        if (success && mounted) {
+          _navigateHome();
+        }
+      } catch (e) {
+        if (mounted) {
+          final message = e.toString().contains('TimeoutException')
+              ? 'Server took too long to respond. Please try again in a moment.'
+              : e.toString().replaceFirst('Exception: ', '');
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+        }
+      } finally {
+        if (mounted) setState(() => _isVerifying = false);
+      }
+      return;
+    }
+
+    final verificationId = _verificationId;
+    if (verificationId == null || verificationId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please request an SMS code first.')),
+      );
+      return;
+    }
 
     final credential = PhoneAuthProvider.credential(
-      verificationId: _verificationId,
-      smsCode: smsCode,
+      verificationId: verificationId,
+      smsCode: code,
     );
     await _completeWithCredential(credential);
   }
@@ -79,7 +140,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     setState(() {
       _isVerifying = true;
     });
-    
+
     try {
       final userCredential = await FirebaseAuth.instance.signInWithCredential(credential);
       final idToken = await userCredential.user?.getIdToken();
@@ -88,19 +149,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         final success = await ref.read(authProvider.notifier).loginWithFirebaseToken(idToken);
 
         if (success && mounted) {
-          StoreLocationMismatchService.resetSession();
-          Navigator.pushAndRemoveUntil(
-            context,
-            PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) =>
-                  const LoginSuccessTransitionScreen(),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                return FadeTransition(opacity: animation, child: child);
-              },
-              transitionDuration: const Duration(milliseconds: 260),
-            ),
-            (route) => false,
-          );
+          _navigateHome();
         }
       }
     } catch (e) {
@@ -119,10 +168,86 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     }
   }
 
+  Future<void> _switchToSmsFallback() async {
+    if (_isSwitchingToSms || _isResending || _isVerifying) return;
+    setState(() => _isSwitchingToSms = true);
+    try {
+      if (Platform.isIOS) {
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
+      }
+      await FirebaseAuth.instance.verifyPhoneNumber(
+        phoneNumber: '+91${widget.phoneNumber}',
+        verificationCompleted: _completeWithCredential,
+        verificationFailed: (error) {
+          if (mounted) {
+            setState(() => _isSwitchingToSms = false);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(error.message ?? 'Unable to send SMS OTP')),
+            );
+          }
+        },
+        codeSent: (verificationId, resendToken) {
+          if (!mounted) return;
+          setState(() {
+            _isWhatsApp = false;
+            _verificationId = verificationId;
+            _resendToken = resendToken;
+            _isSwitchingToSms = false;
+            for (final controller in _controllers) {
+              controller.clear();
+            }
+          });
+          _focusNodes.first.requestFocus();
+          _startResendTimer();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('SMS verification code sent.')),
+          );
+        },
+        codeAutoRetrievalTimeout: (verificationId) {
+          _verificationId = verificationId;
+        },
+      );
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isSwitchingToSms = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Unable to send SMS OTP. Please try again.')),
+        );
+      }
+    }
+  }
+
   Future<void> _resendCode() async {
     if (_resendCountdown > 0 || _isResending) return;
 
     setState(() => _isResending = true);
+    if (_isWhatsApp) {
+      try {
+        await ref.read(authProvider.notifier).sendWhatsAppOtp(widget.phoneNumber);
+        if (!mounted) return;
+        setState(() {
+          for (final controller in _controllers) {
+            controller.clear();
+          }
+        });
+        _focusNodes.first.requestFocus();
+        _startResendTimer();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('A new WhatsApp OTP has been sent.')),
+        );
+      } catch (e) {
+        if (mounted) {
+          final msg = e.toString().replaceFirst('Exception: ', '');
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(msg.isNotEmpty ? msg : 'Unable to resend WhatsApp OTP.')),
+          );
+        }
+      } finally {
+        if (mounted) setState(() => _isResending = false);
+      }
+      return;
+    }
+
     try {
       await FirebaseAuth.instance.verifyPhoneNumber(
         phoneNumber: '+91${widget.phoneNumber}',
@@ -215,7 +340,22 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 textAlign: TextAlign.center,
               ),
 
-              const SizedBox(height: 40),
+              const SizedBox(height: 10),
+
+              Text(
+                _isWhatsApp
+                    ? "Enter the 6-digit code sent on WhatsApp to\n$_maskedPhone"
+                    : "Enter the 6-digit code sent via SMS to\n$_maskedPhone",
+                style: const TextStyle(
+                  fontFamily: 'MicrogrammaRegular',
+                  fontSize: 12,
+                  color: Color(0xFF00392F),
+                  height: 1.4,
+                ),
+                textAlign: TextAlign.center,
+              ),
+
+              const SizedBox(height: 30),
 
               // OTP Fields
               Row(
@@ -360,6 +500,25 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   ),
                 ),
               ),
+
+              if (_isWhatsApp) ...[
+                const SizedBox(height: 18),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _isSwitchingToSms ? null : _switchToSmsFallback,
+                  child: Text(
+                    _isSwitchingToSms ? 'Sending SMS...' : 'Send code by SMS instead',
+                    style: const TextStyle(
+                      fontFamily: 'MicrogrammaRegular',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF00392F),
+                      decoration: TextDecoration.underline,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
 
               const Spacer(),
             ],

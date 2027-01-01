@@ -26,18 +26,18 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
   final TextEditingController phoneController = TextEditingController();
   bool _isRequestingOtp = false;
   bool _loadingDialogVisible = false;
-  bool _hasNavigated = false;
 
   Future<void> _requestOtp() async {
-    final phone = phoneController.text.trim();
-    if (phone.isEmpty || phone.length < 10) {
+    final phone = phoneController.text.replaceAll(RegExp(r'\D'), '');
+    if (phone.length < 10) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid phone number')),
+        const SnackBar(content: Text('Please enter a valid 10-digit phone number')),
       );
       return;
     }
     if (_isRequestingOtp) return;
 
+    final normalizedPhone = phone.length > 10 ? phone.substring(phone.length - 10) : phone;
     setState(() => _isRequestingOtp = true);
     _loadingDialogVisible = true;
     showDialog<void>(
@@ -47,73 +47,29 @@ class _ObparkLoginScreenState extends ConsumerState<ObparkLoginScreen> {
     ).then((_) => _loadingDialogVisible = false);
 
     try {
-      // On iOS, APNs token registration is asynchronous. Firebase Phone Auth
-      // requires a valid APNs device token before calling verifyPhoneNumber.
-      // A brief delay allows the OS to complete APNs registration and deliver
-      // the token to Firebase via didRegisterForRemoteNotificationsWithDeviceToken.
-      if (Platform.isIOS) {
-        await Future<void>.delayed(const Duration(milliseconds: 1500));
-      }
-
-      await FirebaseAuth.instance.verifyPhoneNumber(
-        phoneNumber: '+91$phone', // Assumes India for now.
-        verificationCompleted: _verificationCompleted,
-        verificationFailed: (FirebaseAuthException error) {
-          _closeLoadingDialog();
-          _showMessage(error.message ?? 'Verification failed');
-        },
-        codeSent: (String verificationId, int? resendToken) {
-          if (_hasNavigated) return;
-          _closeLoadingDialog();
-          ref.read(userProvider.notifier).updatePhoneNumber(phone);
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => OtpScreen(
-                phoneNumber: phone,
-                verificationId: verificationId,
-                resendToken: resendToken,
-              ),
-            ),
-          );
-        },
-        codeAutoRetrievalTimeout: (_) {},
-      );
-    } on PlatformException catch (e) {
+      await ref.read(authProvider.notifier).sendWhatsAppOtp(normalizedPhone);
+      if (!mounted) return;
       _closeLoadingDialog();
-      _showMessage('Unable to send OTP. Please check your connection and try again. (${e.code})');
-    } catch (error) {
-      _closeLoadingDialog();
-      _showMessage('Unable to send OTP. Please try again.');
-    } finally {
-      if (mounted) setState(() => _isRequestingOtp = false);
-    }
-  }
-
-  Future<void> _verificationCompleted(PhoneAuthCredential credential) async {
-    try {
-      final userCredential = await FirebaseAuth.instance.signInWithCredential(credential);
-      final idToken = await userCredential.user?.getIdToken();
-      if (idToken == null || idToken.isEmpty) {
-        throw Exception('Firebase did not return an ID token.');
-      }
-
-      final success = await ref.read(authProvider.notifier).loginWithFirebaseToken(idToken);
-      if (!success || !mounted || _hasNavigated) return;
-
-      _hasNavigated = true;
-      _closeLoadingDialog();
-      StoreLocationMismatchService.resetSession();
-      Navigator.pushAndRemoveUntil(
+      ref.read(userProvider.notifier).updatePhoneNumber(normalizedPhone);
+      Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => const LoginSuccessTransitionScreen(),
+          builder: (context) => OtpScreen(
+            phoneNumber: normalizedPhone,
+            isWhatsApp: true,
+          ),
         ),
-        (route) => false,
       );
     } catch (error) {
       _closeLoadingDialog();
-      _showMessage('Automatic verification failed. Enter the OTP manually.');
+      final message = error.toString().replaceFirst('Exception: ', '');
+      _showMessage(
+        message.isNotEmpty
+            ? message
+            : 'Unable to send WhatsApp OTP. Please try again.',
+      );
+    } finally {
+      if (mounted) setState(() => _isRequestingOtp = false);
     }
   }
 

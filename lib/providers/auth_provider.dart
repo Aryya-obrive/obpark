@@ -53,6 +53,33 @@ class AuthNotifier extends Notifier<AuthState> {
     state = state.copyWith(isLoggedIn: status);
   }
 
+  Future<bool> sendWhatsAppOtp(String phoneNumber) async {
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    try {
+      final success = await _authRepository.sendWhatsAppOtp(phoneNumber);
+      state = state.copyWith(isLoading: false);
+      return success;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      rethrow;
+    }
+  }
+
+  Future<bool> verifyWhatsAppOtp(String phoneNumber, String otp) async {
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    try {
+      final success = await _authRepository.verifyWhatsAppOtp(phoneNumber, otp);
+      state = state.copyWith(isLoggedIn: success, isLoading: false);
+      if (success) {
+        NotificationService.instance.registerDeviceTokenIfLoggedIn();
+      }
+      return success;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      rethrow;
+    }
+  }
+
   Future<bool> loginWithFirebaseToken(String firebaseIdToken) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
