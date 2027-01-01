@@ -7,8 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:ob_park/data/services/customer_garage_service.dart';
 import 'package:ob_park/data/services/mechanic_service.dart';
 import 'package:ob_park/data/services/media_upload_service.dart';
+import 'package:ob_park/services/app_permission_service.dart';
 import 'package:ob_park/services/google_maps_service.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
 import 'BookMechanicSelectDateTimeScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
@@ -141,11 +141,13 @@ class _BookMechanicChooseLocationScreenState
         return;
       }
 
-      PermissionStatus status = await Permission.location.status;
-      if (status.isDenied) {
-        status = await Permission.location.request();
-      }
-      if (status.isGranted) {
+      if (!mounted) return;
+      final hasPermission =
+          await AppPermissionService.instance.ensureLocationPermission(
+        context,
+        actionDescription: 'use your current location for mechanic service',
+      );
+      if (hasPermission) {
         Position? position;
         try {
           position = await Geolocator.getCurrentPosition(
@@ -194,17 +196,7 @@ class _BookMechanicChooseLocationScreenState
           );
         }
       } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                status.isPermanentlyDenied
-                    ? 'Location permission disabled. Enable it in Settings or search your address.'
-                    : 'Location permission denied. Please search and select your address.',
-              ),
-            ),
-          );
-        }
+        // User cancelled or kept location permission denied in the dialog.
       }
     } catch (e) {
       if (mounted) {

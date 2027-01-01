@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+import 'package:ob_park/services/app_permission_service.dart';
 import 'CartAddAddressScreen.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
@@ -46,11 +47,12 @@ class _CartLocationMapScreenState extends State<CartLocationMapScreen> {
 
   Future<void> _determinePosition() async {
     try {
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+      final hasPermission =
+          await AppPermissionService.instance.ensureLocationPermission(
+        context,
+        actionDescription: 'select your delivery location on the map',
+      );
+      if (hasPermission) {
         Position position = await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
         );

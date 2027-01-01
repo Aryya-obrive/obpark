@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:ob_park/services/app_permission_service.dart';
 import '../../data/services/customer_garage_service.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/user_provider.dart';
@@ -60,11 +61,12 @@ class _CartAddAddressScreenState extends ConsumerState<CartAddAddressScreen> {
 
   Future<void> _determinePosition() async {
     try {
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+      final hasPermission =
+          await AppPermissionService.instance.ensureLocationPermission(
+        context,
+        actionDescription: 'detect your current address',
+      );
+      if (hasPermission) {
         Position position = await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
         );

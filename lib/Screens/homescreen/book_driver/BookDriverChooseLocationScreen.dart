@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:ob_park/services/app_permission_service.dart';
 import 'package:ob_park/services/google_maps_service.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
 import 'BookDriverPreferenceScreen.dart';
@@ -409,23 +409,13 @@ class _BookDriverChooseLocationScreenState
         return;
       }
 
-      var status = await Permission.location.status;
-      if (status.isDenied) {
-        status = await Permission.location.request();
-      }
-      if (!status.isGranted) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                status.isPermanentlyDenied
-                    ? 'Location permission is disabled. Enable it in Settings or search your pickup address.'
-                    : 'Allow location access or search your pickup address to continue.',
-              ),
-              backgroundColor: AppColors.darkBackground,
-            ),
-          );
-        }
+      if (!mounted) return;
+      final hasPermission =
+          await AppPermissionService.instance.ensureLocationPermission(
+        context,
+        actionDescription: 'use your current location as pickup',
+      );
+      if (!hasPermission) {
         return;
       }
 

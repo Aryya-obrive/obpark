@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:ob_park/services/app_permission_service.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
@@ -116,20 +116,9 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
       return;
     }
 
-    var status = await Permission.microphone.status;
-    if (!status.isGranted) {
-      status = await Permission.microphone.request();
-    }
-    if (!status.isGranted) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Microphone permission is needed for voice search.'),
-          ),
-        );
-      }
-      return;
-    }
+    final granted =
+        await AppPermissionService.instance.ensureMicrophonePermission(context);
+    if (!granted || !mounted) return;
 
     final available = await _speech.initialize(
       onStatus: (s) {

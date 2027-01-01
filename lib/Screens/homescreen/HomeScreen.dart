@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:ob_park/services/app_permission_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../../providers/user_provider.dart';
@@ -176,15 +176,9 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
       return;
     }
 
-    var status = await Permission.microphone.status;
-    if (status.isDenied) {
-      status = await Permission.microphone.request();
-    }
-    if (status.isPermanentlyDenied) {
-      openAppSettings();
-      return;
-    }
-    if (!status.isGranted) return;
+    final granted =
+        await AppPermissionService.instance.ensureMicrophonePermission(context);
+    if (!granted || !mounted) return;
 
     final available = await _speech.initialize(
       onStatus: (s) {
@@ -479,6 +473,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
       // Request notification permission after first frame (avoid blocking main()
       // on fresh install), then register FCM token.
       Future.microtask(() async {
+        await AppPermissionService.instance.requestAllInitialPermissionsOnce();
         await NotificationService.instance.requestPermissions();
         await NotificationService.instance.registerDeviceTokenIfLoggedIn();
       });
