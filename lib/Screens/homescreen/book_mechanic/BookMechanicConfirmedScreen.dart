@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ob_park/data/services/driver_booking_service.dart';
+import 'BookMechanicCompletedScreen.dart';
 import 'BookMechanicServiceInProgressScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 
@@ -290,14 +292,49 @@ class BookMechanicConfirmedScreen extends StatelessWidget {
 
               // View Booking Button Pinned at Bottom
               GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => BookMechanicServiceInProgressScreen(
-                        mechanicName: mechanicName,
-                        mechanicRating: mechanicRating,
-                        serviceTitle: serviceTitle,
+                onTap: () async {
+                  if (bookingId.trim().isNotEmpty) {
+                    try {
+                      final latest = await DriverBookingService()
+                          .getBookingById(bookingId);
+                      if (!context.mounted) return;
+                      final status = latest.status.toUpperCase();
+                      if (status == 'IN_PROGRESS') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                BookMechanicServiceInProgressScreen(
+                              bookingId: bookingId,
+                              mechanicName: latest.crewName ?? mechanicName,
+                              mechanicRating: mechanicRating,
+                              serviceTitle: serviceTitle,
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                      if (status == 'COMPLETED') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => BookMechanicCompletedScreen(
+                              bookingId: bookingId,
+                              serviceTitle: serviceTitle,
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                    } catch (_) {
+                      // Fall through to waiting notice below.
+                    }
+                  }
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Waiting for your mechanic to enter the start OTP and begin work.',
                       ),
                     ),
                   );

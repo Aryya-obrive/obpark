@@ -3,6 +3,7 @@ import 'package:ob_park/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:ob_park/data/services/active_driver_trip_store.dart';
 import 'package:ob_park/data/services/driver_booking_service.dart';
 import 'package:ob_park/data/services/mechanic_service.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../HomeScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/Screens/stores/CartReceiptScreen.dart';
@@ -44,6 +45,9 @@ class _BookMechanicCompletedScreenState
   String? _bookingCode;
   bool _isLoadingBilling = false;
   bool _isPaid = false;
+  bool _isPaying = false;
+  String? _activeOrderId;
+  late final Razorpay _razorpay;
 
   bool get _hasActiveApprovedQuote =>
       _quote != null &&
@@ -75,12 +79,87 @@ class _BookMechanicCompletedScreenState
   void initState() {
     super.initState();
     ActiveDriverTripStore.instance.clear();
+    _razorpay = Razorpay();
+    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
+    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
+    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, (_) {});
     if (widget.paymentMethod == 'Razorpay (Online)') {
       _isPaid = true;
     }
     if (widget.bookingId != null && widget.bookingId!.isNotEmpty) {
       _loadCompletedBookingDetails();
     }
+  }
+
+  @override
+  void dispose() {
+    _razorpay.clear();
+    super.dispose();
+  }
+
+  Future<void> _startRazorpayCheckout() async {
+    final id = widget.bookingId;
+    if (id == null || id.trim().isEmpty || _isPaying || _isPaid) return;
+    setState(() => _isPaying = true);
+    try {
+      final init = await _bookingService.initiateBookingPayment(id);
+      if (!mounted) return;
+      _activeOrderId = init.orderId;
+      _razorpay.open({
+        'key': init.keyId,
+        'amount': init.amount,
+        'currency': init.currency,
+        'order_id': init.orderId,
+        'name': 'OBPARK',
+        'description': 'Mechanic Repair (${_bookingCode ?? id})',
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isPaying = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
+  }
+
+  Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
+    final id = widget.bookingId;
+    if (id == null || !mounted) return;
+    try {
+      await _bookingService.verifyBookingPayment(
+        bookingId: id,
+        razorpayOrderId: response.orderId ?? _activeOrderId ?? '',
+        razorpayPaymentId: response.paymentId ?? '',
+        razorpaySignature: response.signature ?? '',
+      );
+      if (!mounted) return;
+      setState(() {
+        _isPaid = true;
+        _isPaying = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Payment verified! Booking marked as PAID.'),
+          backgroundColor: AppColors.darkBackground,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isPaying = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
+  }
+
+  void _handlePaymentError(PaymentFailureResponse response) {
+    if (!mounted) return;
+    setState(() => _isPaying = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(response.message ?? 'Payment cancelled or failed.'),
+      ),
+    );
   }
 
   Future<T?> _safeCall<T>(Future<T?> Function() fn) async {
@@ -505,11 +584,54 @@ class _BookMechanicCompletedScreenState
                     ),
                     ),
 
-                    // Action Buttons (View Invoice & Book Again)
+                    // Action Buttons (Pay Now, View Invoice & Go Home)
                     Padding(
                       padding: const EdgeInsets.all(20.0),
                       child: Column(
                         children: [
+                          if (!_isPaid &&
+                              _resolvedAmount > 0 &&
+                              widget.bookingId != null &&
+                              widget.bookingId!.trim().isNotEmpty) ...[
+                            SizedBox(
+                              width: double.infinity,
+                              height: 48,
+                              child: OutlinedButton.icon(
+                                onPressed:
+                                    _isPaying ? null : _startRazorpayCheckout,
+                                icon: const Icon(
+                                  Icons.payment_rounded,
+                                  color: primaryDark,
+                                  size: 18,
+                                ),
+                                label: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    _isPaying
+                                        ? 'Opening Razorpay...'
+                                        : 'Pay Now ($_displayAmount)',
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: primaryDark,
+                                    ),
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(
+                                    color: primaryDark,
+                                    width: 1.4,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
                           // View Invoice / 7-Day Warranty Button
                           if (widget.bookingId != null &&
                               widget.bookingId!.isNotEmpty) ...[

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:ob_park/data/services/driver_booking_service.dart';
 import 'package:ob_park/data/services/mechanic_service.dart';
 import 'package:ob_park/services/notification_service.dart';
-import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../HomeScreen.dart';
 import 'BookMechanicCompletedScreen.dart';
 import 'mechanic_cancelled_dialog.dart';
@@ -48,10 +47,7 @@ class _BookMechanicServiceInProgressScreenState
   double? _finalFare;
   bool _isSubmittingQuote = false;
   bool _hasHandledCancellation = false;
-  bool _isPaying = false;
   bool _isPaid = false;
-  String? _activeOrderId;
-  late final Razorpay _razorpay;
 
   double get _resolvedQuoteAmount {
     if (_quote != null &&
@@ -81,10 +77,6 @@ class _BookMechanicServiceInProgressScreenState
   void initState() {
     super.initState();
     _mechanicName = widget.mechanicName;
-    _razorpay = Razorpay();
-    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
-    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
-    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, (_) {});
     if (widget.bookingId != null && widget.bookingId!.isNotEmpty) {
       _syncBookingAndQuote();
       _notifSub = NotificationService.instance.onHistoryUpdated.listen((_) {
@@ -314,77 +306,11 @@ class _BookMechanicServiceInProgressScreenState
 
   @override
   void dispose() {
-    _razorpay.clear();
     _notifSub?.cancel();
     _pollTimer?.cancel();
     _stepTimer?.cancel();
     _completionTimer?.cancel();
     super.dispose();
-  }
-
-  Future<void> _startRazorpayCheckout() async {
-    final id = widget.bookingId;
-    if (id == null || id.trim().isEmpty || _isPaying || _isPaid) return;
-    setState(() => _isPaying = true);
-    try {
-      final init = await _bookingService.initiateBookingPayment(id);
-      if (!mounted) return;
-      _activeOrderId = init.orderId;
-      _razorpay.open({
-        'key': init.keyId,
-        'amount': init.amount,
-        'currency': init.currency,
-        'order_id': init.orderId,
-        'name': 'OBPARK',
-        'description': 'Mechanic Repair (${_bookingCode ?? id})',
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _isPaying = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
-    }
-  }
-
-  Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
-    final id = widget.bookingId;
-    if (id == null || !mounted) return;
-    try {
-      await _bookingService.verifyBookingPayment(
-        bookingId: id,
-        razorpayOrderId: response.orderId ?? _activeOrderId ?? '',
-        razorpayPaymentId: response.paymentId ?? '',
-        razorpaySignature: response.signature ?? '',
-      );
-      if (!mounted) return;
-      setState(() {
-        _isPaid = true;
-        _isPaying = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Payment verified! Booking marked as PAID.'),
-          backgroundColor: AppColors.darkBackground,
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _isPaying = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
-    }
-  }
-
-  void _handlePaymentError(PaymentFailureResponse response) {
-    if (!mounted) return;
-    setState(() => _isPaying = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(response.message ?? 'Payment cancelled or failed.'),
-      ),
-    );
   }
 
   @override
@@ -749,62 +675,6 @@ class _BookMechanicServiceInProgressScreenState
                                   ),
                                 ],
                               ],
-                              const SizedBox(height: 12),
-                              if (_resolvedTotalAmount > 0 &&
-                                  (_quote == null ||
-                                      _quote!.status == 'APPROVED'))
-                                SizedBox(
-                                  width: double.infinity,
-                                  height: 48,
-                                  child: OutlinedButton.icon(
-                                    onPressed: (_isPaid ||
-                                            _isPaying ||
-                                            _isSubmittingQuote)
-                                        ? null
-                                        : _startRazorpayCheckout,
-                                    icon: Icon(
-                                      _isPaid
-                                          ? Icons.verified
-                                          : Icons.payment_rounded,
-                                      color: _isPaid
-                                          ? AppColors.success
-                                          : primaryDark,
-                                      size: 18,
-                                    ),
-                                    label: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        _isPaid
-                                            ? 'Paid Online (₹${_resolvedTotalAmount.toStringAsFixed(0)})'
-                                            : (_isSubmittingQuote
-                                                ? 'Approving Quote...'
-                                                : (_isPaying
-                                                    ? 'Opening Razorpay...'
-                                                    : 'Pay Now (₹${_resolvedTotalAmount.toStringAsFixed(0)})')),
-                                        maxLines: 1,
-                                        style: TextStyle(
-                                          fontFamily: 'HelveticaNeue',
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.bold,
-                                          color: _isPaid
-                                              ? AppColors.success
-                                              : primaryDark,
-                                        ),
-                                      ),
-                                    ),
-                                    style: OutlinedButton.styleFrom(
-                                      side: BorderSide(
-                                        color: _isPaid
-                                            ? AppColors.success
-                                            : primaryDark,
-                                        width: 1.4,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                    ),
-                                  ),
-                                ),
                             ],
 
                             const SizedBox(height: 16),

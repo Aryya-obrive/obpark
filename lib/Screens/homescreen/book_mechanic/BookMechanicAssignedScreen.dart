@@ -719,19 +719,7 @@ class _BookMechanicAssignedScreenState
                     Padding(
                       padding: const EdgeInsets.all(20.0),
                       child: Pressable(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => BookMechanicServiceInProgressScreen(
-                                serviceTitle: widget.serviceTitle,
-                                mechanicName:
-                                    _mechanicContactName ?? 'Assigned Mechanic',
-                                bookingId: widget.bookingId,
-                              ),
-                            ),
-                          );
-                        },
+                        onTap: _onViewBookingTap,
                         child: Container(
                           width: double.infinity,
                           height: 54,
@@ -758,6 +746,248 @@ class _BookMechanicAssignedScreenState
           ],
         ),
       ),
+      ),
+    );
+  }
+
+  void _onViewBookingTap() {
+    final normalized = _status.toUpperCase();
+    if (normalized == 'IN_PROGRESS') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => BookMechanicServiceInProgressScreen(
+            serviceTitle: widget.serviceTitle,
+            mechanicName: _mechanicContactName ?? 'Assigned Mechanic',
+            mechanicRating: _mechanicRating != null
+                ? '${_mechanicRating!.toStringAsFixed(1)} rating'
+                : 'Verified Mechanic',
+            bookingId: widget.bookingId,
+          ),
+        ),
+      );
+      return;
+    }
+    if (normalized == 'COMPLETED') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => BookMechanicCompletedScreen(
+            serviceTitle: widget.serviceTitle,
+            bookingId: widget.bookingId,
+          ),
+        ),
+      );
+      return;
+    }
+    _showBookingDetailsSheet();
+  }
+
+  void _showBookingDetailsSheet() {
+    final normalized = _status.toUpperCase();
+    final isArrived = normalized == 'ARRIVED';
+    final statusLabel = isArrived
+        ? 'Mechanic arrived — share OTP to start'
+        : 'Waiting for mechanic to start work';
+    final otp = (_startOtp ?? widget.startOtp ?? '').trim();
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Booking Details',
+                  style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.formCard,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.hourglass_top_rounded,
+                        size: 15,
+                        color: AppColors.brandContrast,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        statusLabel,
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: AppColors.neumorphicDecoration(borderRadius: 14),
+                  child: Column(
+                    children: [
+                      _detailRow('Service', widget.serviceTitle),
+                      if (widget.registrationNumber.trim().isNotEmpty) ...[
+                        const Divider(color: AppColors.frostedDivider),
+                        _detailRow('Vehicle', widget.registrationNumber.trim()),
+                      ],
+                      if ((_bookingCode ?? widget.bookingId ?? '').isNotEmpty) ...[
+                        const Divider(color: AppColors.frostedDivider),
+                        _detailRow(
+                          'Booking ID',
+                          _bookingCode ?? widget.bookingId!,
+                        ),
+                      ],
+                      const Divider(color: AppColors.frostedDivider),
+                      _detailRow(
+                        'Mechanic',
+                        _mechanicContactName ?? 'Assigned Mechanic',
+                      ),
+                      if ((widget.pickupAddress ?? '').trim().isNotEmpty) ...[
+                        const Divider(color: AppColors.frostedDivider),
+                        _detailRow('Location', widget.pickupAddress!.trim()),
+                      ],
+                    ],
+                  ),
+                ),
+                if (otp.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.formCard,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Share this Start OTP with your mechanic to begin work',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 12.5,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          otp,
+                          style: const TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 3,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.brandPrimary,
+                      foregroundColor: AppColors.brandContrast,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    child: const Text(
+                      'Got It',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _detailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: 'HelveticaNeue',
+              fontSize: 12.5,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

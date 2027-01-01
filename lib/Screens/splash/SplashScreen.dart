@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
+import 'package:ob_park/services/app_update_service.dart';
 import '../../data/services/api_client.dart';
 import '../homescreen/HomeScreen.dart';
 import '../onboarding/Onboarding1.dart';
+import 'ForceUpdateScreen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -83,11 +85,13 @@ class _SplashScreenState extends State<SplashScreen>
   Future<void> _resolveAndNavigate() async {
     final results = await Future.wait([
       _checkSession(),
+      AppUpdateService.instance.checkForRequiredUpdate(),
       Future<void>.delayed(const Duration(milliseconds: 1850)),
     ]);
     final loggedIn = results[0] as bool;
+    final updateInfo = results[1] as AppUpdateInfo?;
     if (!mounted || _hasNavigated) return;
-    _pushNextScreen(loggedIn);
+    _pushNextScreen(loggedIn, updateInfo: updateInfo);
   }
 
   Future<bool> _checkSession() async {
@@ -104,17 +108,23 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _handleTapToSkip() async {
     if (_hasNavigated) return;
-    final loggedIn = _isLoggedIn ?? await _checkSession();
+    final results = await Future.wait([
+      _isLoggedIn != null ? Future.value(_isLoggedIn!) : _checkSession(),
+      AppUpdateService.instance.checkForRequiredUpdate(),
+    ]);
+    final loggedIn = results[0] as bool;
+    final updateInfo = results[1] as AppUpdateInfo?;
     if (!mounted || _hasNavigated) return;
-    _pushNextScreen(loggedIn);
+    _pushNextScreen(loggedIn, updateInfo: updateInfo);
   }
 
-  void _pushNextScreen(bool isLoggedIn) {
+  void _pushNextScreen(bool isLoggedIn, {AppUpdateInfo? updateInfo}) {
     if (_hasNavigated || !mounted) return;
     _hasNavigated = true;
 
-    final Widget target =
-        isLoggedIn ? const ObparkHomeScreen() : const OnboardingScreen();
+    final Widget target = updateInfo != null
+        ? ForceUpdateScreen(info: updateInfo)
+        : (isLoggedIn ? const ObparkHomeScreen() : const OnboardingScreen());
 
     Navigator.pushReplacement(
       context,

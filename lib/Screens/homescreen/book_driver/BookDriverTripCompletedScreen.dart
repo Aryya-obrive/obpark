@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/data/services/active_driver_trip_store.dart';
 import 'package:ob_park/data/services/driver_booking_service.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../HomeScreen.dart';
 import 'BookDriverPreferenceScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
@@ -43,6 +44,9 @@ class _BookDriverTripCompletedScreenState
   final DriverBookingService _bookingService = DriverBookingService();
 
   bool _isPaid = false;
+  bool _isPaying = false;
+  String? _activeOrderId;
+  late final Razorpay _razorpay;
 
   String get _displayDriverName =>
       (widget.driverName != null && widget.driverName!.trim().isNotEmpty)
@@ -60,7 +64,82 @@ class _BookDriverTripCompletedScreenState
   void initState() {
     super.initState();
     ActiveDriverTripStore.instance.clear();
+    _razorpay = Razorpay();
+    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
+    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
+    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, (_) {});
     _checkPaymentStatus();
+  }
+
+  @override
+  void dispose() {
+    _razorpay.clear();
+    super.dispose();
+  }
+
+  Future<void> _startRazorpayCheckout() async {
+    final id = widget.bookingId;
+    if (id == null || id.trim().isEmpty || _isPaying || _isPaid) return;
+    setState(() => _isPaying = true);
+    try {
+      final init = await _bookingService.initiateBookingPayment(id);
+      if (!mounted) return;
+      _activeOrderId = init.orderId;
+      _razorpay.open({
+        'key': init.keyId,
+        'amount': init.amount,
+        'currency': init.currency,
+        'order_id': init.orderId,
+        'name': 'OBPARK',
+        'description': 'Trip Fare (${widget.bookingCode ?? id})',
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isPaying = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
+  }
+
+  Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
+    final id = widget.bookingId;
+    if (id == null || !mounted) return;
+    try {
+      await _bookingService.verifyBookingPayment(
+        bookingId: id,
+        razorpayOrderId: response.orderId ?? _activeOrderId ?? '',
+        razorpayPaymentId: response.paymentId ?? '',
+        razorpaySignature: response.signature ?? '',
+      );
+      if (!mounted) return;
+      setState(() {
+        _isPaid = true;
+        _isPaying = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Payment verified! Booking marked as PAID.'),
+          backgroundColor: AppColors.darkBackground,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isPaying = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
+  }
+
+  void _handlePaymentError(PaymentFailureResponse response) {
+    if (!mounted) return;
+    setState(() => _isPaying = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(response.message ?? 'Payment cancelled or failed.'),
+      ),
+    );
   }
 
   Future<void> _checkPaymentStatus() async {
@@ -272,6 +351,45 @@ class _BookDriverTripCompletedScreenState
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            if (!_isPaid &&
+                                widget.bookingId != null &&
+                                widget.bookingId!.trim().isNotEmpty) ...[
+                              SizedBox(
+                                width: double.infinity,
+                                height: 48,
+                                child: OutlinedButton.icon(
+                                  onPressed: _isPaying
+                                      ? null
+                                      : _startRazorpayCheckout,
+                                  icon: const Icon(
+                                    Icons.payment_rounded,
+                                    color: AppColors.brandContrast,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    _isPaying
+                                        ? 'Opening Razorpay...'
+                                        : 'Pay Fare Online${widget.estimatedFare != null && widget.estimatedFare! > 0 ? ' ($_displayFare)' : ''}',
+                                    style: const TextStyle(
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.brandContrast,
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(
+                                      color: AppColors.brandContrast,
+                                      width: 1.3,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                            ],
                             SizedBox(
                               width: double.infinity,
                               height: 48,
