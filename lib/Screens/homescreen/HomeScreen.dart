@@ -1565,13 +1565,7 @@ class _ObparkHomeScreenState extends ConsumerState<ObparkHomeScreen> {
                 duration: const Duration(milliseconds: 350),
                 curve: Curves.easeOutCubic,
                 opacity: (userState.isLoading && userState.user.id.isEmpty) ? 1.0 : 0.0,
-                child: Container(
-                  color: AppColors.background,
-                  child: const ObparkLoader(
-                    size: 110,
-                    message: 'Loading your dashboard...',
-                  ),
-                ),
+                child: const ObparkHomeDashboardSkeleton(),
               ),
             ),
           ),

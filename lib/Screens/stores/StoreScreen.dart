@@ -1464,7 +1464,14 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                               ],
                             );
                           },
-                          loading: () => _buildSectionHeader(null),
+                          loading: () => Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (!isFilterActive)
+                                const ObparkStoreFeaturedSkeleton(),
+                              _buildSectionHeader(null),
+                            ],
+                          ),
                           error: (_, __) => _buildSectionHeader(0),
                         ),
                       ),
@@ -1629,16 +1636,8 @@ class StoreScreenState extends ConsumerState<StoreScreen> {
                       ],
                     );
                   },
-                  loading: () => SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(16, 48, 16, bottomClearance),
-                      child: const Center(
-                        child: ObparkLoader(
-                          size: 64,
-                          message: 'Loading OBPARK Store...',
-                        ),
-                      ),
-                    ),
+                  loading: () => ObparkStoreProductGridSkeleton(
+                    bottomClearance: bottomClearance,
                   ),
                   error: (err, _) => SliverToBoxAdapter(
                     child: Padding(

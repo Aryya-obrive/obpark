@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/obpark_loader.dart';
 import 'package:ob_park/widgets/pressable.dart';
 import '../../data/models/store_models.dart';
 import '../../providers/cart_provider.dart';
@@ -55,7 +56,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   children: [
                     _buildDeliveryAddressStrip(cartState, cartNotifier),
                     const SizedBox(height: 14),
-                    if (cartItems.isNotEmpty) ...[
+                    if (cartState.isLoading && cartItems.isEmpty) ...[
+                      const ObparkCartSkeleton(),
+                      const SizedBox(height: 24),
+                    ] else if (cartItems.isNotEmpty) ...[
                       _buildSavingsBanner(cartNotifier.totalDiscount),
                       if (cartNotifier.totalDiscount > 0)
                         const SizedBox(height: 16),
@@ -71,7 +75,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                     const SizedBox(height: 12),
                     _buildSpecialOffers(cartState, cartNotifier),
                     const SizedBox(height: 12),
-                    if (cartItems.isNotEmpty) ...[
+                    if (cartState.isLoading && cartItems.isEmpty) ...[
+                      const ObparkCartSkeleton(),
+                      const SizedBox(height: 24),
+                    ] else if (cartItems.isNotEmpty) ...[
                       _buildCouponSection(cartState, cartNotifier),
                       const SizedBox(height: 22),
                       _buildPaymentSummary(cartState, cartNotifier),

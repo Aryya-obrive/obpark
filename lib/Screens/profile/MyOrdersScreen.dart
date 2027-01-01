@@ -281,7 +281,11 @@ class _MyOrdersScreenState extends ConsumerState<MyOrdersScreen> {
         onRefresh: _loadOrders,
         color: AppColors.brandContrast,
         child: _isLoading
-            ? const Center(child: ObparkLoader())
+            ? ListView.builder(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+                itemCount: 3,
+                itemBuilder: (_, __) => const ObparkOrderCardSkeleton(),
+              )
             : _error != null
                 ? ListView(
                     padding: const EdgeInsets.all(24),

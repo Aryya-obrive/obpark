@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/services/customer_garage_service.dart';
 import '../../providers/vehicle_provider.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/obpark_loader.dart';
 import 'package:ob_park/widgets/plate_scanner_sheet.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
 
@@ -226,7 +227,13 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                     ),
                     const SizedBox(height: 12),
                     if (_loadingGarage)
-                      const Center(child: CircularProgressIndicator())
+                      const Column(
+                        children: [
+                          ObparkShimmerCard(height: 82),
+                          SizedBox(height: 12),
+                          ObparkShimmerCard(height: 82),
+                        ],
+                      )
                     else if (_savedVehicles.isEmpty)
                       const Text(
                         'No vehicles saved in your garage yet.',

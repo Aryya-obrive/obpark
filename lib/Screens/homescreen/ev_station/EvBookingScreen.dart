@@ -229,26 +229,35 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
                                       color: AppColors.textSecondary,
                                     ),
                                   ),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        '$_selectedConnector (${_effectivePowerKw.toStringAsFixed(0)} kW)',
-                                        style: const TextStyle(
-                                          fontFamily: 'HelveticaNeue',
-                                          fontSize: 13.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: AppColors.textPrimary,
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            '$_selectedConnector (${_effectivePowerKw.toStringAsFixed(0)} kW)',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            textAlign: TextAlign.right,
+                                            style: const TextStyle(
+                                              fontFamily: 'HelveticaNeue',
+                                              fontSize: 13.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                      if (widget.station.evConnectors.length >
-                                          1) ...[
-                                        const SizedBox(width: 4),
-                                        const Icon(
-                                            Icons.keyboard_arrow_down_rounded,
-                                            size: 16,
-                                            color: AppColors.brandContrast),
+                                        if (widget.station.evConnectors.length >
+                                            1) ...[
+                                          const SizedBox(width: 4),
+                                          const Icon(
+                                              Icons.keyboard_arrow_down_rounded,
+                                              size: 16,
+                                              color: AppColors.brandContrast),
+                                        ],
                                       ],
-                                    ],
+                                    ),
                                   ),
                                 ],
                               ),
@@ -524,13 +533,19 @@ class _EvBookingScreenState extends State<EvBookingScreen> {
               color: AppColors.textSecondary,
             ),
           ),
-          Text(
-            value,
-            style: const TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 13.5,
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
         ],

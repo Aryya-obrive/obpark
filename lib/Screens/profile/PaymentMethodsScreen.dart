@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ob_park/data/services/customer_garage_service.dart';
 import 'package:ob_park/widgets/CustomBackButton.dart';
+import 'package:ob_park/widgets/obpark_loader.dart';
 import 'WalletScreen.dart';
 import 'AddCardScreen.dart';
 import 'package:ob_park/core/theme/app_colors.dart';
@@ -124,9 +125,12 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
             ),
             const SizedBox(height: 16),
             if (_loadingCards)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Center(child: CircularProgressIndicator()),
+              const Column(
+                children: [
+                  ObparkShimmerCard(height: 76),
+                  SizedBox(height: 12),
+                  ObparkShimmerCard(height: 76),
+                ],
               )
             else if (_savedCards.isEmpty)
               const Padding(

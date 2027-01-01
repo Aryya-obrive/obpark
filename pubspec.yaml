@@ -98,7 +98,6 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - .env
-    - assets/images/loading.json
     - assets/images/Car_straight.jpg
     - assets/images/Car1-3.png
     - assets/images/Car1-3.jpg

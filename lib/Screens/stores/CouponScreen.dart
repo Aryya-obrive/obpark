@@ -326,10 +326,7 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
               ),
               const SizedBox(height: 12),
               if (_isLoading)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 36),
-                  child: Center(child: ObparkLoader()),
-                )
+                const ObparkCouponListSkeleton()
               else if (_error != null)
                 Container(
                   width: double.infinity,

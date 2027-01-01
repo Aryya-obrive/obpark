@@ -316,6 +316,9 @@ class CartNotifier extends Notifier<CartState> {
     if (state.savedAddresses.isEmpty || state.selectedAddress == null) {
       loadPersistedAddress();
     }
+    if (state.items.isEmpty) {
+      state = state.copyWith(isLoading: true);
+    }
     try {
       final cartDto = await _repo.getCart();
       if (cartDto != null) {
@@ -325,12 +328,17 @@ class CartNotifier extends Notifier<CartState> {
             items: loadedItems,
             serverCart: cartDto,
             appliedCoupon: cartDto.appliedCoupon ?? state.appliedCoupon,
+            isLoading: false,
           );
         } else {
-          state = state.copyWith(serverCart: cartDto);
+          state = state.copyWith(serverCart: cartDto, isLoading: false);
         }
+      } else {
+        state = state.copyWith(isLoading: false);
       }
-    } catch (_) {}
+    } catch (_) {
+      state = state.copyWith(isLoading: false);
+    }
   }
 
   void addItem(CartItem item) {
